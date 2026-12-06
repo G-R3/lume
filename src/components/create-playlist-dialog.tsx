@@ -1,6 +1,7 @@
-import { ArrowElbowDownLeftIcon, MusicNotesIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowElbowDownLeftIcon, XIcon } from "@phosphor-icons/react";
 import { useNavigate } from "@tanstack/react-router";
 import { type ComponentProps, type KeyboardEvent, useRef, useState } from "react";
+import { PlaylistCoverArtwork } from "@/components/playlist-cover-artwork";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { FieldError } from "@/components/ui/field";
@@ -8,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { Textarea } from "@/components/ui/textarea";
 import { ariaKeyShortcuts, DIALOG_CHORDS, matchesChord } from "@/lib/keyboard-shortcuts";
+import { playlistCover } from "@/lib/playlist-cover";
 import { useCreatePlaylistMutation } from "@/lib/playlist-mutations";
 import {
   normalizePlaylistText,
@@ -135,12 +137,10 @@ export function CreatePlaylistDialog({
           onSubmit={handleSubmit}
           ref={formRef}
         >
-          <div
-            aria-hidden="true"
-            className="flex size-18 shrink-0 items-center justify-center rounded-lg bg-control inset-ring inset-ring-separator"
-          >
-            <MusicNotesIcon className="size-5.5 text-disabled" />
-          </div>
+          <PlaylistCoverArtwork
+            cover={playlistCover(entries.map((entry) => entry.artworkUrl))}
+            size="dialog"
+          />
           <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-1.5">
             <Input
               aria-describedby={titleError ? "title-error" : undefined}

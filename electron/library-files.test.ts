@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { createTemporaryFolder } from "../tests/helpers/temp-folder";
 import { basename, join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
+import { createId3Tag, createPictureFrame, createTextFrame } from "../tests/helpers/id3-tag";
 import { createWaveAudio } from "../tests/helpers/wave-audio";
 import { classifyFolderReadError, scanAudioFiles } from "./library-files";
 
@@ -114,42 +115,6 @@ describe("scanAudioFiles", () => {
     ]);
   });
 });
-
-function createId3Tag(frames: readonly Buffer[]) {
-  const body = Buffer.concat(frames);
-  const header = Buffer.alloc(10);
-  header.write("ID3", 0);
-  header.writeUInt8(3, 3);
-  writeSyncSafeInteger(header, body.length, 6);
-
-  return Buffer.concat([header, body]);
-}
-
-function createTextFrame(id: string, value: string) {
-  return createId3Frame(id, Buffer.concat([Buffer.from([3]), Buffer.from(value)]));
-}
-
-function createPictureFrame(data: Uint8Array) {
-  return createId3Frame(
-    "APIC",
-    Buffer.concat([Buffer.from([0]), Buffer.from("image/png\0"), Buffer.from([3, 0]), data]),
-  );
-}
-
-function createId3Frame(id: string, data: Uint8Array) {
-  const header = Buffer.alloc(10);
-  header.write(id, 0);
-  header.writeUInt32BE(data.byteLength, 4);
-
-  return Buffer.concat([header, data]);
-}
-
-function writeSyncSafeInteger(buffer: Buffer, value: number, offset: number) {
-  buffer[offset] = (value >> 21) & 0x7f;
-  buffer[offset + 1] = (value >> 14) & 0x7f;
-  buffer[offset + 2] = (value >> 7) & 0x7f;
-  buffer[offset + 3] = value & 0x7f;
-}
 
 describe("classifyFolderReadError", () => {
   it("classifies the errors a missing or unreadable folder throws", async () => {
