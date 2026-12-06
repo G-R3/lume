@@ -11,7 +11,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { type Ref, type RefObject, useRef, useState } from "react";
 import type { MusicLibrary, PlaylistSummary } from "@shared/library";
 import { DeletePlaylistDialog } from "@/components/delete-playlist-dialog";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Sidebar,
   SidebarContent,
@@ -44,20 +44,25 @@ export function AppSidebar() {
   const library = useMusicLibrary();
   const matchRoute = useMatchRoute();
   const isTracks = Boolean(matchRoute({ to: "/" }));
+  const isSettings = Boolean(matchRoute({ to: "/settings" }));
   const createTriggerRef = useRef<HTMLButtonElement>(null);
   const openPlaylistCreation = usePlaylistCreation();
 
   return (
-    <Sidebar className="border-separator bg-raised md:absolute! md:h-auto!">
+    <Sidebar className="bg-page group-data-[side=left]:border-r-0 md:absolute! md:h-auto!">
       <SidebarHeader className="h-12 shrink-0 p-0 [-webkit-app-region:drag]" />
 
-      <SidebarContent className="pb-2 scroll-area-scrollbar [scrollbar-width:auto]! [&::-webkit-scrollbar]:block!">
-        <SidebarGroup className="px-2 pt-2 pb-0">
+      <SidebarContent className="gap-3 pt-3 pb-2 scroll-area-scrollbar [scrollbar-width:auto]! [&::-webkit-scrollbar]:block!">
+        <SidebarGroup className="px-3 py-0">
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton isActive={isTracks} render={<Link to="/" />}>
-                  <MusicNotesIcon aria-hidden="true" weight={isTracks ? "fill" : "regular"} />
+                <SidebarMenuButton
+                  className="h-7.5 text-primary group-hover/menu-item:bg-raised [&_svg]:text-secondary data-active:[&_svg]:text-primary"
+                  isActive={isTracks}
+                  render={<Link to="/" />}
+                >
+                  <MusicNotesIcon aria-hidden="true" />
                   <span className="min-w-0 flex-1 truncate">Tracks</span>
 
                   <NavCount count={libraryRows(library.tracks).length} />
@@ -66,9 +71,11 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-        <SidebarGroup className="px-2 pt-6 pb-0">
-          <div className="flex items-center justify-between pr-1">
-            <SidebarGroupLabel render={<h2 />}>Playlists</SidebarGroupLabel>
+        <SidebarGroup className="gap-3 px-3 py-0">
+          <div className="flex h-7.5 items-center justify-between pr-0.75">
+            <SidebarGroupLabel className="h-auto" render={<h2 />}>
+              Playlists
+            </SidebarGroupLabel>
             <Button
               aria-keyshortcuts={ariaKeyShortcuts(GLOBAL_SHORTCUTS.newPlaylist.chord)}
               aria-label="Create playlist"
@@ -77,11 +84,11 @@ export function AppSidebar() {
               size="icon-sm"
               variant="ghost"
             >
-              <PlusIcon aria-hidden="true" />
+              <PlusIcon aria-hidden="true" className="size-3.5" />
             </Button>
           </div>
           <SidebarGroupContent>
-            <SidebarMenu className="relative">
+            <SidebarMenu className="relative gap-0.5">
               <AnimatePresence initial={false} mode="popLayout">
                 {library.playlists.map((playlist, index) => (
                   <PlaylistSidebarItem
@@ -97,15 +104,20 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="h-12 shrink-0 flex-row items-center gap-2 border-t border-separator py-0 pr-2 pl-4">
+      <SidebarFooter className="shrink-0 gap-1 px-3 pt-2 pb-4">
         <SourceFooter library={library} />
-        <Link
-          aria-label="Settings"
-          className={buttonVariants({ size: "icon", variant: "toolbar" })}
-          to="/settings"
-        >
-          <GearIcon aria-hidden="true" />
-        </Link>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              className="h-7.5 text-primary group-hover/menu-item:bg-raised [&_svg]:text-secondary data-active:[&_svg]:text-primary"
+              isActive={isSettings}
+              render={<Link to="/settings" />}
+            >
+              <GearIcon aria-hidden="true" />
+              Settings
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
   );
@@ -113,12 +125,7 @@ export function AppSidebar() {
 
 function NavCount({ count, className }: { count: number; className?: string }) {
   return (
-    <span
-      className={cn(
-        "shrink-0 font-mono text-meta font-normal text-secondary tabular-nums",
-        className,
-      )}
-    >
+    <span className={cn("shrink-0 text-meta font-normal text-secondary tabular-nums", className)}>
       {count.toLocaleString()}
     </span>
   );
@@ -167,6 +174,7 @@ function PlaylistSidebarItem({
         <ContextMenu.Trigger
           render={
             <SidebarMenuButton
+              className="h-7.5 text-primary group-hover/menu-item:bg-raised"
               data-playlist-id={playlist.id}
               isActive={isActive}
               render={<Link params={{ playlistId: playlist.id }} to="/playlists/$playlistId" />}
@@ -184,7 +192,7 @@ function PlaylistSidebarItem({
             render={
               <Button
                 aria-label={`More options for ${playlist.title}`}
-                className="absolute top-1 right-1 opacity-0 group-hover/menu-item:opacity-100 group-has-focus-visible/menu-item:opacity-100 data-popup-open:opacity-100"
+                className="absolute top-0.75 right-1 opacity-0 group-hover/menu-item:opacity-100 group-has-focus-visible/menu-item:opacity-100 data-popup-open:opacity-100"
                 onMouseDown={(event) => event.preventDefault()}
                 ref={menuTriggerRef}
                 size="icon-sm"
@@ -220,7 +228,7 @@ function SourceFooter({ library }: { library: MusicLibrary }) {
   const footer = presentLibrarySources(library, useScanningSources(), useMinuteClock()).footer;
 
   return (
-    <p className="min-w-0 flex-1 truncate text-meta text-secondary" title={footer.tooltip}>
+    <p className="truncate px-2 text-meta text-secondary" title={footer.tooltip}>
       {footer.text}
     </p>
   );
