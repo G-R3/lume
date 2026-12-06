@@ -1,6 +1,6 @@
 import { ContextMenu } from "@base-ui/react/context-menu";
 import { DotsThreeIcon } from "@phosphor-icons/react";
-import { memo } from "react";
+import { memo, useState } from "react";
 import type { Track } from "@shared/library";
 import { LikeButton } from "@/components/like-button";
 import { PlaybackPhaseIcon, TrackArtwork } from "@/components/track-artwork";
@@ -64,10 +64,15 @@ export const TrackRow = memo(function TrackRow({
   sourceEntryId,
   track,
 }: TrackRowProps) {
+  const [playlistPickerOpen, setPlaylistPickerOpen] = useState(false);
+
   const menuItems = menuTarget && (
     <TrackRowMenuItems
       canQueue={canQueue}
       menu={menuTarget}
+      onClose={() => actions.closeMenu(sourceEntryId, menuTarget.trigger)}
+      onPlaylistPickerOpenChange={setPlaylistPickerOpen}
+      playlistPickerOpen={playlistPickerOpen}
       playlistTitle={playlistTitle}
       run={actions.run}
     />
@@ -77,6 +82,9 @@ export const TrackRow = memo(function TrackRow({
     onOpenChange: (open: boolean) => {
       if (open) actions.openMenu(sourceEntryId, trigger);
       else actions.closeMenu(sourceEntryId, trigger);
+    },
+    onOpenChangeComplete: (open: boolean) => {
+      if (open && menuTarget?.opensPlaylistPicker) setPlaylistPickerOpen(true);
     },
     open: menuTarget?.open === true && menuTarget.trigger === trigger,
   });

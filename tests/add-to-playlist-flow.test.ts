@@ -26,9 +26,7 @@ const mix = { playlistId: 7, title: "Mix" };
 
 const road = { playlistId: 8, title: "Road" };
 
-const open = { target, type: "open" } as const;
-
-const pick = (destination = mix) => ({ destination, type: "pick" }) as const;
+const pick = (destination = mix) => ({ destination, target, type: "pick" }) as const;
 
 const duplicate = (alreadyInPlaylist: number, newTrackCount: number) =>
   ({
@@ -47,7 +45,7 @@ function send(state: AddToPlaylistFlow, ...events: AddToPlaylistEvent[]) {
 }
 
 it("checks the picked playlist with the whole ordered target, repeats included", () => {
-  const checking = run(open, pick());
+  const checking = run(pick());
 
   expect(checking.phase).toBe("checking");
   expect(requestOf(checking)).toEqual({
@@ -57,15 +55,12 @@ it("checks the picked playlist with the whole ordered target, repeats included",
   });
 });
 
-it("closes when the reject add finds no duplicates", () => {
-  const state = run(open, pick(), added);
-
-  expect(state).toMatchObject({ phase: "closed" });
-  expect(requestOf(state)).toBeNull();
+it("finishes without a dialog when the reject add finds no duplicates", () => {
+  expect(run(pick(), added)).toEqual(IDLE_FLOW);
 });
 
 it("asks about duplicates, then adds only the new tracks", () => {
-  const confirming = run(open, pick(), duplicate(2, 2));
+  const confirming = run(pick(), duplicate(2, 2));
 
   expect(confirming).toMatchObject({
     destination: mix,
@@ -85,13 +80,13 @@ it("asks about duplicates, then adds only the new tracks", () => {
 });
 
 it("adds the whole target anyway when chosen", () => {
-  const adding = run(open, pick(), duplicate(2, 2), { mode: "allow", type: "choose" });
+  const adding = run(pick(), duplicate(2, 2), { mode: "allow", type: "choose" });
 
   expect(requestOf(adding)).toMatchObject({ duplicates: "allow", trackIds: [10, 20, 10, 30] });
 });
 
 it("offers no add-only-new when every target is already there", () => {
-  const confirming = run(open, pick(), duplicate(4, 0));
+  const confirming = run(pick(), duplicate(4, 0));
 
   expect(send(confirming, { mode: "skip", type: "choose" })).toBe(confirming);
   expect(requestOf(send(confirming, { mode: "allow", type: "choose" }))).toMatchObject({
@@ -100,7 +95,7 @@ it("offers no add-only-new when every target is already there", () => {
 });
 
 it("submits each step at most once", () => {
-  const checking = run(open, pick());
+  const checking = run(pick());
 
   expect(send(checking, pick(road))).toBe(checking);
 
@@ -111,7 +106,7 @@ it("submits each step at most once", () => {
 });
 
 it("cannot be dismissed while a request is in flight", () => {
-  const checking = run(open, pick());
+  const checking = run(pick());
   const adding = send(checking, duplicate(2, 2), { mode: "allow", type: "choose" });
 
   expect(send(checking, { type: "dismiss" })).toBe(checking);
@@ -119,40 +114,17 @@ it("cannot be dismissed while a request is in flight", () => {
 });
 
 it("cancels the duplicate question without writing", () => {
-  const state = run(open, pick(), duplicate(2, 2), { type: "dismiss" });
+  const state = run(pick(), duplicate(2, 2), { type: "dismiss" });
 
   expect(state).toMatchObject({ phase: "closed" });
   expect(requestOf(state)).toBeNull();
 });
 
-it("hands off to creation from the picker", () => {
-  expect(run(open, { type: "createInstead" })).toMatchObject({
-    last: { phase: "picking", target },
-    phase: "closed",
-  });
-  expect(run(open, pick(), { type: "createInstead" }).phase).toBe("checking");
-});
+it("finishes without a dialog when the check fails, ready for the next pick", () => {
+  const failed = run(pick(), { message: "Playlist does not exist", type: "failed" });
 
-it("closes the picker for the queue without a playlist request", () => {
-  const state = run(open, { type: "queue" });
-
-  expect(state).toMatchObject({
-    last: { phase: "picking", target },
-    phase: "closed",
-  });
-  expect(requestOf(state)).toBeNull();
-  expect(run(open, pick(), { type: "queue" }).phase).toBe("checking");
-  expect(run({ type: "queue" })).toBe(IDLE_FLOW);
-});
-
-it("shows a failed check in the picker and starts fresh on the next destination", () => {
-  const failed = run(open, pick(), { message: "Playlist does not exist", type: "failed" });
-
-  expect(failed).toMatchObject({ error: "Playlist does not exist", phase: "picking" });
-
-  const retried = send(failed, pick(road), duplicate(1, 3));
-
-  expect(retried).toMatchObject({
+  expect(failed).toEqual(IDLE_FLOW);
+  expect(send(failed, pick(road), duplicate(1, 3))).toMatchObject({
     destination: road,
     duplicates: { alreadyInPlaylist: 1, newTrackCount: 3 },
     error: null,
@@ -162,7 +134,6 @@ it("shows a failed check in the picker and starts fresh on the next destination"
 
 it("keeps the duplicate question open after a failed add so it can be retried", () => {
   const failed = run(
-    open,
     pick(),
     duplicate(2, 2),
     { mode: "skip", type: "choose" },
@@ -178,12 +149,11 @@ it("keeps the duplicate question open after a failed add so it can be retried", 
   });
 });
 
-it("forgets the closed flow once its exit finishes and reopens from scratch", () => {
-  const closed = run(open, pick(), duplicate(2, 2), { type: "dismiss" });
+it("forgets the closed flow once its exit finishes and accepts a pick while it exits", () => {
+  const closed = run(pick(), duplicate(2, 2), { type: "dismiss" });
 
   expect(send(closed, { type: "exited" })).toEqual(IDLE_FLOW);
-  expect(send(closed, open)).toMatchObject({ error: null, phase: "picking" });
-  expect(run(open, open)).toEqual(run(open));
+  expect(send(closed, pick(road))).toMatchObject({ destination: road, phase: "checking" });
 });
 
 it("describes what the add did", () => {

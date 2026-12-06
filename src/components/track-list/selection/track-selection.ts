@@ -31,6 +31,7 @@ export type RowMenu = {
   readonly target: ActionTarget;
   readonly targetsSelection: boolean;
   readonly namesTarget: boolean;
+  readonly opensPlaylistPicker: boolean;
 };
 
 export type NavigationKey = "ArrowUp" | "ArrowDown" | "Home" | "End" | "PageUp" | "PageDown";
@@ -48,6 +49,7 @@ export type SelectionEvent =
   | { type: "selectAll" }
   | { type: "clear" }
   | { type: "openMenu"; entryId: number; trigger: RowMenuTrigger }
+  | { type: "openPlaylistPicker" }
   | { type: "closeMenu"; entryId: number; trigger: RowMenuTrigger };
 
 export type TargetEntry = {
@@ -147,11 +149,23 @@ export function reduceSelection(state: SelectionState, event: SelectionEvent): S
           entryId: event.entryId,
           namesTarget: !targetsSelection && state.selectedIds.size > 0,
           open: true,
+          opensPlaylistPicker: false,
           target,
           targetsSelection,
           trigger: event.trigger,
         },
       };
+    }
+
+    case "openPlaylistPicker": {
+      if (state.selectedIds.size !== 1) return state;
+
+      const [entryId] = state.selectedIds;
+      const opened = reduceSelection(state, { entryId, trigger: "overflow", type: "openMenu" });
+
+      return opened.menu
+        ? { ...opened, menu: { ...opened.menu, opensPlaylistPicker: true } }
+        : opened;
     }
 
     case "closeMenu":

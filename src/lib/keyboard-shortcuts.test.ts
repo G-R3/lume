@@ -281,7 +281,6 @@ describe("aria-keyshortcuts", () => {
     ["toggle sidebar", GLOBAL_SHORTCUTS.toggleSidebar.chord, "Meta+B", "Control+B"],
     ["new playlist", GLOBAL_SHORTCUTS.newPlaylist.chord, "Meta+N", "Control+N"],
     ["delete playlist", DIALOG_CHORDS.confirmDelete, "Meta+Backspace", "Control+Backspace"],
-    ["create from search", DIALOG_CHORDS.createFromSearch, "Meta+Enter", "Control+Enter"],
   ] as const)("%s announces %s on macOS and %s elsewhere", (_, chord, mac, other) => {
     expect(ariaKeyShortcuts(chord, true)).toBe(mac);
     expect(ariaKeyShortcuts(chord, false)).toBe(other);

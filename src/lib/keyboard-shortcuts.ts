@@ -83,7 +83,6 @@ function isGlobalShortcutId(id: string): id is GlobalShortcutId {
 
 export const DIALOG_CHORDS = {
   confirmDelete: { key: "Backspace", mod: true },
-  createFromSearch: { key: "Enter", mod: true },
   submitDescription: { key: "Enter", mod: true },
 } satisfies Record<string, Chord>;
 

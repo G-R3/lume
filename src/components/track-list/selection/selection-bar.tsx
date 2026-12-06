@@ -24,6 +24,8 @@ import { formatDuration } from "@/lib/format-duration";
 import { DURATION, EASE, SPRING } from "@/lib/motion";
 import { ariaKeyShortcuts } from "@/lib/keyboard-shortcuts";
 import { ShortcutKeys } from "@/components/shortcut-keys";
+import type { Destination } from "@/components/track-list/actions/add-to-playlist-flow";
+import { PlaylistPicker } from "@/components/track-list/actions/playlist-picker";
 import { SelectionMenuShortcut } from "@/components/track-list/selection/selection-menu-shortcut";
 import {
   type SelectionAction,
@@ -36,8 +38,11 @@ type SelectionBarProps = {
   canRemove: boolean;
   count: number;
   duration: number;
-  onAction: (action: SelectionAction) => void;
+  onAction: (action: Exclude<SelectionAction, "addToPlaylist">) => void;
   onClear: () => void;
+  onPickPlaylist: (destination: Destination) => void;
+  onPlaylistMenuOpenChange: (open: boolean) => void;
+  playlistMenuOpen: boolean;
 };
 
 type BarMotion = "instant" | "spring" | "reduced";
@@ -186,6 +191,9 @@ function SelectionBar({
   duration,
   onAction,
   onClear,
+  onPickPlaylist,
+  onPlaylistMenuOpenChange,
+  playlistMenuOpen,
 }: SelectionBarProps) {
   const countLabel = `${count.toLocaleString()} selected`;
 
@@ -200,21 +208,44 @@ function SelectionBar({
           <span className="text-meta text-secondary">{formatDuration(duration)}</span>
         </div>
         <Toolbar.Separator className="h-4 w-px shrink-0 bg-separator" />
-        <BarAction
-          action="addToPlaylist"
-          label="Add to playlist"
-          render={
-            <Button
-              className="rounded-lg pr-2.5 pl-2 text-body text-primary hover:not-data-disabled:text-primary has-data-[icon=inline-start]:pl-2 focus-visible:-outline-offset-2 [&_svg]:text-secondary"
-              size="compact"
-              onClick={() => onAction("addToPlaylist")}
-              variant="ghost"
+        <DropdownMenu open={playlistMenuOpen} onOpenChange={onPlaylistMenuOpenChange}>
+          <BarAction
+            action="addToPlaylist"
+            label="Add to playlist"
+            render={
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    className="rounded-lg pr-2.5 pl-2 text-body text-primary hover:not-data-disabled:text-primary has-data-[icon=inline-start]:pl-2 focus-visible:-outline-offset-2 data-popup-open:bg-control [&_svg]:text-secondary"
+                    size="compact"
+                    variant="ghost"
+                  />
+                }
+              />
+            }
+            tooltipDisabled={playlistMenuOpen}
+          >
+            <PlaylistIcon aria-hidden="true" data-icon="inline-start" />
+            Add to playlist
+          </BarAction>
+          <DropdownMenuContent
+            className="flex w-55 max-w-none flex-col inset-ring-0"
+            finalFocus
+            side="top"
+            sideOffset={8}
+          >
+            <PlaylistPicker
+              onCreate={() => {
+                onPlaylistMenuOpenChange(false);
+                onAction("createPlaylist");
+              }}
+              onPick={(destination) => {
+                onPlaylistMenuOpenChange(false);
+                onPickPlaylist(destination);
+              }}
             />
-          }
-        >
-          <PlaylistIcon aria-hidden="true" data-icon="inline-start" />
-          Add to playlist
-        </BarAction>
+          </DropdownMenuContent>
+        </DropdownMenu>
         {canQueue && (
           <BarAction
             action="addToQueue"
@@ -339,14 +370,17 @@ function BarAction({
   children,
   label,
   render,
+  tooltipDisabled = false,
 }: {
   action: SelectionAction;
   children: ReactNode;
   label: string;
   render: ReactElement;
+  tooltipDisabled?: boolean;
 }) {
   return (
     <Tooltip
+      disabled={tooltipDisabled}
       disableHoverablePopup
       onOpenChange={(open, details) => {
         if (
