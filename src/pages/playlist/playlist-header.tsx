@@ -135,8 +135,11 @@ function PlaylistMenu({ playlist }: { playlist: PlaylistDetails }) {
         >
           <DotsThreeIcon aria-hidden="true" className="size-3.5" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setDeleteOpen(true)} variant="danger">
+        <DropdownMenuContent align="end" className="inset-ring-0">
+          <DropdownMenuItem
+            className="h-6 pr-3 [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
+            onClick={() => setDeleteOpen(true)}
+          >
             <TrashIcon aria-hidden="true" />
             Delete playlist
           </DropdownMenuItem>

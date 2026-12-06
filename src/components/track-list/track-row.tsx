@@ -169,7 +169,7 @@ export const TrackRow = memo(function TrackRow({
                 >
                   <DotsThreeIcon aria-hidden="true" />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="max-w-80" finalFocus>
+                <DropdownMenuContent align="end" className="max-w-80 inset-ring-0" finalFocus>
                   {menuItems}
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -212,7 +212,7 @@ export const TrackRow = memo(function TrackRow({
           {formatDuration(track.duration)}
         </td>
       </ContextMenu.Trigger>
-      <DropdownMenuContent className="max-w-80" finalFocus side="right" sideOffset={0}>
+      <DropdownMenuContent className="max-w-80 inset-ring-0" finalFocus side="right" sideOffset={0}>
         {menuItems}
       </DropdownMenuContent>
     </ContextMenu.Root>

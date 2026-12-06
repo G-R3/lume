@@ -2,7 +2,7 @@ import { type ReactElement, type ReactNode, useLayoutEffect, useState } from "re
 import { Toolbar } from "@base-ui/react/toolbar";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react";
 import {
-  ArrowBendDownRightIcon,
+  ArrowElbowDownRightIcon,
   DotsThreeIcon,
   HeartBreakIcon,
   HeartIcon,
@@ -286,21 +286,26 @@ function SelectionBar({
           >
             <DotsThreeIcon aria-hidden="true" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="max-w-none" side="top" sideOffset={8}>
+          <DropdownMenuContent
+            align="end"
+            className="max-w-none inset-ring-0"
+            side="top"
+            sideOffset={8}
+          >
             {canQueue && (
               <DropdownMenuItem
                 aria-keyshortcuts={ariaKeyShortcuts(SELECTION_CHORDS.playNext)}
-                className="whitespace-nowrap"
+                className="h-6 pr-3 whitespace-nowrap [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
                 onClick={() => onAction("playNext")}
               >
-                <ArrowBendDownRightIcon aria-hidden="true" />
+                <ArrowElbowDownRightIcon aria-hidden="true" />
                 Play next
                 <SelectionMenuShortcut action="playNext" />
               </DropdownMenuItem>
             )}
             <DropdownMenuItem
               aria-keyshortcuts={ariaKeyShortcuts(SELECTION_CHORDS.createPlaylist)}
-              className="whitespace-nowrap"
+              className="h-6 pr-3 whitespace-nowrap [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
               onClick={() => onAction("createPlaylist")}
             >
               <PlusIcon aria-hidden="true" />
