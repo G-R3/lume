@@ -1,4 +1,5 @@
 import { ContextMenu } from "@base-ui/react/context-menu";
+import { Tabs } from "@base-ui/react/tabs";
 import { BackspaceIcon, DotsThreeIcon } from "@phosphor-icons/react";
 import { type ReactNode, type Ref, useRef, useState } from "react";
 import type { Track } from "@shared/library";
@@ -27,6 +28,7 @@ import { formatArtists } from "@/lib/format-artist";
 import type { PlaybackPhase } from "@/lib/playback-phase";
 import type { QueueItem, QueueLane } from "@/lib/queue/model";
 import { PlaybackNotices } from "@/pages/layout/playback-notices";
+import { TrackDetails } from "@/pages/layout/track-details";
 import { showTruncatedText } from "@/lib/show-truncated-text";
 import { getTracksById } from "@/lib/tracks-by-id";
 import { cn } from "@/lib/utils";
@@ -35,6 +37,17 @@ const VISIBLE_ROWS = 50;
 
 const RIGHT_SIDEBAR_WIDTH = "20rem";
 
+const TABS = [
+  { Content: QueuePanel, id: "queue", label: "Up next" },
+  { Content: TrackDetails, id: "details", label: "Details" },
+] as const;
+
+type RightSidebarTab = (typeof TABS)[number]["id"];
+
+function isRightSidebarTab(value: unknown): value is RightSidebarTab {
+  return TABS.some((tab) => tab.id === value);
+}
+
 export function RightSidebar({
   open,
   onOpenChange,
@@ -42,6 +55,7 @@ export function RightSidebar({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const [tab, setTab] = useState<RightSidebarTab>("queue");
   const style: SidebarStyle = { "--sidebar-width": RIGHT_SIDEBAR_WIDTH };
 
   return (
@@ -57,7 +71,34 @@ export function RightSidebar({
       side="right"
       style={style}
     >
-      {open && <QueuePanel />}
+      {open && (
+        <Tabs.Root
+          className="flex min-h-0 flex-1 flex-col"
+          onValueChange={(value) => {
+            if (isRightSidebarTab(value)) setTab(value);
+          }}
+          value={tab}
+        >
+          <SidebarHeader className="h-16 shrink-0 flex-row items-start p-0 px-5 pt-5 [-webkit-app-region:drag]">
+            <Tabs.List className="flex gap-1 [-webkit-app-region:no-drag]">
+              {TABS.map(({ id, label }) => (
+                <Tabs.Tab
+                  className="flex h-7 cursor-pointer items-center rounded-full px-3 text-meta font-medium text-secondary hover:text-primary data-active:bg-control data-active:text-primary"
+                  key={id}
+                  value={id}
+                >
+                  {label}
+                </Tabs.Tab>
+              ))}
+            </Tabs.List>
+          </SidebarHeader>
+          {TABS.map(({ Content, id }) => (
+            <Tabs.Panel className="flex min-h-0 flex-1 flex-col outline-none" key={id} value={id}>
+              <Content />
+            </Tabs.Panel>
+          ))}
+        </Tabs.Root>
+      )}
     </Sidebar>
   );
 }
@@ -119,11 +160,6 @@ function QueuePanel() {
       <p className="sr-only" role="status">
         {queueNotice}
       </p>
-      <SidebarHeader className="h-16 shrink-0 flex-row items-start p-0 px-5 pt-5 [-webkit-app-region:drag]">
-        <h2 className="flex h-7 items-center rounded-full bg-control px-3 text-meta font-medium text-primary">
-          Up next
-        </h2>
-      </SidebarHeader>
       <SidebarContent
         className="gap-4 pb-2 scroll-area-scrollbar [scrollbar-width:auto]! [&::-webkit-scrollbar]:block!"
         onPointerOver={showTruncatedText}
