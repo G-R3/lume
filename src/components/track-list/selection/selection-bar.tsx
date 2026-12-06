@@ -193,11 +193,11 @@ function SelectionBar({
     <TooltipProvider delay={500}>
       <Toolbar.Root
         aria-label={countLabel}
-        className="flex items-center gap-0.5 rounded-xl bg-overlay p-1 shadow-menu inset-ring inset-ring-separator surface-overlay"
+        className="flex items-center gap-0.5 rounded-xl bg-overlay p-1 shadow-menu surface-overlay"
       >
-        <div className="flex h-8 items-center gap-2 pr-2 pl-3 tabular-nums">
+        <div className="flex h-7 items-center gap-2 pr-2 pl-2.5 tabular-nums">
           <span className="text-body font-medium text-primary">{countLabel}</span>
-          <span className="font-mono text-meta text-secondary">{formatDuration(duration)}</span>
+          <span className="text-meta text-secondary">{formatDuration(duration)}</span>
         </div>
         <Toolbar.Separator className="h-4 w-px shrink-0 bg-separator" />
         <BarAction
@@ -205,7 +205,8 @@ function SelectionBar({
           label="Add to playlist"
           render={
             <Button
-              className="rounded-lg px-2 text-primary hover:not-data-disabled:text-primary has-data-[icon=inline-start]:pl-2 focus-visible:-outline-offset-2 [&_svg]:text-secondary"
+              className="rounded-lg pr-2.5 pl-2 text-body text-primary hover:not-data-disabled:text-primary has-data-[icon=inline-start]:pl-2 focus-visible:-outline-offset-2 [&_svg]:text-secondary"
+              size="compact"
               onClick={() => onAction("addToPlaylist")}
               variant="ghost"
             />
@@ -220,7 +221,8 @@ function SelectionBar({
             label="Add to queue"
             render={
               <Button
-                className="rounded-lg px-2 text-primary hover:not-data-disabled:text-primary has-data-[icon=inline-start]:pl-2 focus-visible:-outline-offset-2 [&_svg]:text-secondary"
+                className="rounded-lg pr-2.5 pl-2 text-body text-primary hover:not-data-disabled:text-primary has-data-[icon=inline-start]:pl-2 focus-visible:-outline-offset-2 [&_svg]:text-secondary"
+                size="compact"
                 onClick={() => onAction("addToQueue")}
                 variant="ghost"
               />
@@ -235,7 +237,8 @@ function SelectionBar({
           label={allLiked ? "Unlike" : "Like"}
           render={
             <Button
-              className="rounded-lg px-2 text-primary hover:not-data-disabled:text-primary has-data-[icon=inline-start]:pl-2 focus-visible:-outline-offset-2 [&_svg]:text-secondary"
+              className="rounded-lg pr-2.5 pl-2 text-body text-primary hover:not-data-disabled:text-primary has-data-[icon=inline-start]:pl-2 focus-visible:-outline-offset-2 [&_svg]:text-secondary"
+              size="compact"
               onClick={() => onAction("like")}
               variant="ghost"
             />
@@ -254,7 +257,8 @@ function SelectionBar({
             label="Remove from playlist"
             render={
               <Button
-                className="rounded-lg px-2 text-danger has-data-[icon=inline-start]:pl-2 hover:not-data-disabled:bg-danger/14 hover:not-data-disabled:text-danger focus-visible:text-danger focus-visible:-outline-offset-2 [&_svg]:fill-danger"
+                className="rounded-lg pr-2.5 pl-2 text-body text-danger has-data-[icon=inline-start]:pl-2 hover:not-data-disabled:bg-danger/14 hover:not-data-disabled:text-danger focus-visible:text-danger focus-visible:-outline-offset-2 [&_svg]:fill-danger"
+                size="compact"
                 onClick={() => onAction("removeFromPlaylist")}
                 variant="ghost"
               />
@@ -273,7 +277,7 @@ function SelectionBar({
                 render={
                   <Button
                     className="rounded-lg focus-visible:-outline-offset-2"
-                    size="icon"
+                    size="icon-compact"
                     variant="ghost"
                   />
                 }
@@ -312,7 +316,8 @@ function SelectionBar({
           onClick={onClear}
           render={
             <Button
-              className="rounded-lg px-2.5 font-mono text-meta focus-visible:-outline-offset-2"
+              className="rounded-lg px-2.5 font-normal focus-visible:-outline-offset-2"
+              size="compact"
               variant="ghost"
             />
           }
