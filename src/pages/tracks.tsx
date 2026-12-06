@@ -52,10 +52,13 @@ export function TracksPage() {
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <header className="flex h-14 shrink-0 items-center gap-4 pr-4 pl-6" data-slot="page-header">
-        <div className="flex min-w-0 flex-1 items-baseline gap-3">
-          <h1 className="shrink-0 text-heading font-semibold text-primary">Tracks</h1>
-          <p className="truncate text-meta text-secondary tabular-nums">
+      <header
+        className="flex h-13 shrink-0 items-center gap-2 pr-(--page-end) pl-(--page-start)"
+        data-slot="page-header"
+      >
+        <div className="flex min-w-0 flex-1 items-baseline gap-4">
+          <h1 className="shrink-0 text-title font-bold text-primary">Tracks</h1>
+          <p className="truncate text-body/4.5 text-secondary tabular-nums">
             {filter ? (
               <>
                 {formatTrackCount(items.length)}
@@ -74,7 +77,7 @@ export function TracksPage() {
         </div>
         <FilterField
           aria-label="Filter tracks"
-          className="w-56"
+          className="w-50"
           onValueChange={setFilterText}
           placeholder="Filter tracks"
           ref={filterRef}

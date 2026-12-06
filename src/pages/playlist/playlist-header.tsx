@@ -1,5 +1,6 @@
 import {
-  DotsThreeVerticalIcon,
+  DotsThreeIcon,
+  MusicNotesIcon,
   PlayIcon,
   ShuffleAngularIcon,
   TrashIcon,
@@ -44,30 +45,42 @@ export function PlaylistHeader({
   const canPlay = playback.isInitialized && items.some((item) => item.track.available);
 
   return (
-    <header className="flex h-22 shrink-0 items-center gap-4 pr-4 pl-6" data-slot="page-header">
-      <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1">
-        <h1 className="truncate text-title font-semibold text-primary">{playlist.title}</h1>
-        {(playlist.description || showsCount) && (
-          <p className="col-start-1 row-start-2 flex items-baseline gap-2 text-secondary">
-            {playlist.description && (
-              <span className="truncate text-body" title={playlist.description}>
-                {playlist.description}
-              </span>
-            )}
-            {showsCount && (
-              <span className="shrink-0 text-meta tabular-nums">
-                {formatTrackCount(trackCount)}
-                {" · "}
-                {formatTotalDuration(items.map((item) => item.track))}
-              </span>
-            )}
-          </p>
-        )}
-        <div className="col-start-2 row-start-1 flex translate-y-0.75 items-center gap-2">
-          {filterField}
-          {playlist.tracks.length > 0 && <SortMenu onStepSort={onStepSort} sort={sort} />}
-          <div aria-label="Playback actions" className="flex items-center gap-2" role="group">
+    <header className="shrink-0">
+      <div
+        className="flex h-13 items-center justify-end gap-2 pr-(--page-end) pl-(--page-start)"
+        data-slot="page-header"
+      >
+        {filterField}
+        {playlist.tracks.length > 0 && <SortMenu onStepSort={onStepSort} sort={sort} />}
+      </div>
+      <div className="flex items-start gap-5 px-6 pt-1 pb-6">
+        <div
+          className="flex size-26 shrink-0 items-center justify-center rounded-lg bg-control inset-ring inset-ring-separator"
+          data-slot="playlist-cover"
+        >
+          <MusicNotesIcon aria-hidden="true" className="size-7 text-disabled" />
+        </div>
+        <div className="flex h-26 min-w-0 flex-1 flex-col gap-1">
+          <h1 className="-mt-1 truncate text-title/7 font-bold text-primary">{playlist.title}</h1>
+          {playlist.description && (
+            <p className="truncate text-body/4.5 text-primary" title={playlist.description}>
+              {playlist.description}
+            </p>
+          )}
+          {showsCount && (
+            <p className="text-body/4.5 text-secondary tabular-nums">
+              {formatTrackCount(trackCount)}
+              {" · "}
+              {formatTotalDuration(items.map((item) => item.track))}
+            </p>
+          )}
+          <div
+            aria-label="Playback actions"
+            className="mt-auto flex items-center gap-2"
+            role="group"
+          >
             <Button
+              className="h-7 font-semibold"
               disabled={!canPlay}
               onClick={() => playback.playSource(sessionSource(source, items, filter, sort))}
               type="button"
@@ -75,7 +88,7 @@ export function PlaylistHeader({
             >
               <PlayIcon
                 aria-hidden="true"
-                className="size-3.5"
+                className="size-3"
                 data-icon="inline-start"
                 weight="fill"
               />
@@ -83,6 +96,7 @@ export function PlaylistHeader({
             </Button>
             <Button
               aria-label="Shuffle play"
+              className="h-7"
               disabled={!canPlay}
               onClick={() => playback.shufflePlay(sessionSource(source, items, filter, sort))}
               type="button"
@@ -113,13 +127,13 @@ function PlaylistMenu({ playlist }: { playlist: PlaylistDetails }) {
           render={
             <Button
               aria-label={`More options for ${playlist.title}`}
+              className="size-7"
               ref={menuTriggerRef}
               size="icon"
-              variant="toolbar"
             />
           }
         >
-          <DotsThreeVerticalIcon aria-hidden="true" />
+          <DotsThreeIcon aria-hidden="true" className="size-3.5" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => setDeleteOpen(true)} variant="danger">
