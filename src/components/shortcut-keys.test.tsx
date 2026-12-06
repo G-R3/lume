@@ -27,7 +27,6 @@ describe("shortcut labels on Windows and Linux", () => {
     ["play or pause", GLOBAL_SHORTCUTS.togglePlayback.chord, "Space"],
     ["toggle sidebar", GLOBAL_SHORTCUTS.toggleSidebar.chord, "Ctrl+B"],
     ["delete playlist", DIALOG_CHORDS.confirmDelete, "Ctrl+Backspace"],
-    ["create from search", DIALOG_CHORDS.createFromSearch, "Ctrl+Enter"],
     ["add to playlist", SELECTION_CHORDS.addToPlaylist, "Ctrl+Shift+P"],
     ["play next", SELECTION_CHORDS.playNext, "Shift+Alt+Enter"],
     ["remove from playlist", SELECTION_CHORDS.removeFromPlaylist, "Delete"],

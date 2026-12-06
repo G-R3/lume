@@ -12,7 +12,7 @@ const searchKeys = new WeakMap<Track, string>();
 // left decomposed, "か" would match inside "が".
 const DIACRITICS = /[\u0300-\u036f]/g;
 
-function normalize(text: string) {
+export function normalizeSearchText(text: string) {
   return text.normalize("NFD").replace(DIACRITICS, "").normalize("NFC").toLowerCase();
 }
 
@@ -21,7 +21,7 @@ function searchKeyOf(track: Track) {
 
   if (cached !== undefined) return cached;
 
-  const key = normalize([track.title, ...track.artists, track.album ?? ""].join("\n"));
+  const key = normalizeSearchText([track.title, ...track.artists, track.album ?? ""].join("\n"));
   searchKeys.set(track, key);
 
   return key;
@@ -32,7 +32,7 @@ export function parseTrackFilter(text: string): TrackFilter | null {
 
   if (!trimmed) return null;
 
-  const terms = normalize(trimmed).split(/\s+/);
+  const terms = normalizeSearchText(trimmed).split(/\s+/);
 
   return { normalizedText: terms.join(" "), terms, text: trimmed };
 }

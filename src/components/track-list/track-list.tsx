@@ -20,6 +20,7 @@ import {
   SELECT_ALL_CHORD,
   type SelectionAction,
 } from "@/components/track-list/selection/selection-shortcuts";
+import type { Destination } from "@/components/track-list/actions/add-to-playlist-flow";
 import { useTrackActions } from "@/components/track-list/actions/track-actions";
 import { TrackListBody, type TrackListBodyHandle } from "@/components/track-list/track-list-body";
 import { TrackListHead } from "@/components/track-list/track-list-head";
@@ -78,7 +79,7 @@ export function TrackList({
   const bodyRef = useRef<TrackListBodyHandle>(null);
   const regionRef = useRef<HTMLDivElement>(null);
   const listOwnsFocusRef = useRef(false);
-  const { playlistPicker, run } = useTrackActions(source);
+  const { duplicatesDialog, run } = useTrackActions(source);
   const playlistId = source.kind === "playlist" ? source.playlistId : null;
   const playlistTitle = source.kind === "playlist" ? source.title : null;
   const isPlaylist = playlistId !== null;
@@ -87,7 +88,7 @@ export function TrackList({
     bodyRef.current?.scrollToTop();
   }, [sort]);
 
-  const runOnSelection = (kind: SelectionAction) => {
+  const runOnSelection = (kind: Exclude<SelectionAction, "addToPlaylist">) => {
     const target = captureSelectionInDisplayedOrder(selection);
 
     if (!target) return false;
@@ -95,6 +96,12 @@ export function TrackList({
     run({ kind, target });
 
     return true;
+  };
+
+  const addSelectionToPlaylist = (destination: Destination) => {
+    const target = captureSelectionInDisplayedOrder(selection);
+
+    if (target) run({ destination, kind: "addToPlaylist", target });
   };
 
   const playRowAt = (index: number) => {
@@ -111,6 +118,8 @@ export function TrackList({
   const tabStopEntryId = items[tabStopIndex]?.sourceEntryId;
   const summary = summarizeSelection(selection);
   const showsBar = summary.count >= 2;
+  const [playlistMenuRequested, setPlaylistMenuRequested] = useState(false);
+  const playlistMenuOpen = playlistMenuRequested && showsBar;
   const [lastInput, setLastInput] = useState<"keyboard" | "pointer">("pointer");
 
   useEffect(() => {
@@ -187,6 +196,19 @@ export function TrackList({
     const shortcut = isEditableElement(target)
       ? null
       : matchSelectionShortcut(event, { playlist: isPlaylist, queue: canQueue });
+
+    if (shortcut === "addToPlaylist") {
+      if (!event.repeat && summary.count === 0) return;
+
+      event.preventDefault();
+
+      if (event.repeat) return;
+
+      if (showsBar) setPlaylistMenuRequested(true);
+      else dispatchSelection({ type: "openPlaylistPicker" });
+
+      return;
+    }
 
     if (shortcut) {
       if (event.repeat || runOnSelection(shortcut)) event.preventDefault();
@@ -346,9 +368,12 @@ export function TrackList({
         lastInput={lastInput}
         onAction={runOnSelection}
         onClear={() => dispatchSelection({ type: "clear" })}
+        onPickPlaylist={addSelectionToPlaylist}
+        onPlaylistMenuOpenChange={setPlaylistMenuRequested}
+        playlistMenuOpen={playlistMenuOpen}
         shown={showsBar}
       />
-      {playlistPicker}
+      {duplicatesDialog}
     </div>
   );
 }

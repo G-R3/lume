@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import { AddToPlaylistDialog } from "@/components/track-list/actions/add-to-playlist-dialog";
 import { DuplicateTracksDialog } from "@/components/track-list/actions/duplicate-tracks-dialog";
 import { toast } from "@/components/ui/toast";
 import { usePlayback } from "@/hooks/use-playback";
@@ -16,6 +15,7 @@ import {
   type AddToPlaylistEvent,
   type AddToPlaylistFlow,
   describeAddition,
+  type Destination,
   IDLE_FLOW,
   reduceAddToPlaylist,
   requestOf,
@@ -23,16 +23,19 @@ import {
 import type { SelectionAction } from "@/components/track-list/selection/selection-shortcuts";
 import type { ActionTarget } from "@/components/track-list/selection/track-selection";
 
-export type TrackAction = { kind: SelectionAction; target: ActionTarget };
+export type TrackAction =
+  | { kind: Exclude<SelectionAction, "addToPlaylist">; target: ActionTarget }
+  | { kind: "addToPlaylist"; target: ActionTarget; destination: Destination };
 
 export function useTrackActions(source: PlayableSource) {
-  const { enqueueTracks, queue } = usePlayback();
+  const { enqueueTracks } = usePlayback();
   const { mutateAsync: setTracksLiked } = useSetTracksLiked();
   const { mutateAsync: removePlaylistTracks } = useRemovePlaylistTracksMutation();
   const { mutateAsync: addTracksToPlaylist } = useAddTracksToPlaylistMutation();
   const openPlaylistCreation = usePlaylistCreation();
   const [flow, setFlow] = useState<AddToPlaylistFlow>(IDLE_FLOW);
   const flowRef = useRef(flow);
+  const queuedPicksRef = useRef<Extract<AddToPlaylistEvent, { type: "pick" }>[]>([]);
   const playlistTitle = source.kind === "playlist" ? source.title : null;
 
   const removeFromPlaylist = async (playlistId: number, target: ActionTarget) => {
@@ -86,10 +89,19 @@ export function useTrackActions(source: PlayableSource) {
         });
       }
     } catch (error) {
-      applyFlowEvent({
-        message: error instanceof Error ? error.message : String(error),
-        type: "failed",
-      });
+      const message = error instanceof Error ? error.message : String(error);
+      const failedWhileChecking = flowRef.current.phase === "checking";
+
+      applyFlowEvent({ message, type: "failed" });
+
+      if (failedWhileChecking) {
+        toast.add({
+          description: message,
+          priority: "high",
+          title: `Could not add to ${request.destination.title}`,
+          type: "error",
+        });
+      }
     }
   };
 
@@ -97,7 +109,11 @@ export function useTrackActions(source: PlayableSource) {
     const previous = flowRef.current;
     const next = reduceAddToPlaylist(previous, event);
 
-    if (next === previous) return false;
+    if (next === previous) {
+      if (event.type === "pick") queuedPicksRef.current.push(event);
+
+      return false;
+    }
 
     flowRef.current = next;
     setFlow(next);
@@ -105,6 +121,13 @@ export function useTrackActions(source: PlayableSource) {
     const request = requestOf(next);
 
     if (request) void submitAddition(request);
+
+    const queuedPick = queuedPicksRef.current[0];
+
+    if (queuedPick && (next.phase === "idle" || next.phase === "closed")) {
+      queuedPicksRef.current.shift();
+      applyFlowEvent(queuedPick);
+    }
 
     return true;
   };
@@ -148,7 +171,7 @@ export function useTrackActions(source: PlayableSource) {
 
         return;
       case "addToPlaylist":
-        applyFlowEvent({ target, type: "open" });
+        applyFlowEvent({ destination: action.destination, target, type: "pick" });
 
         return;
       case "createPlaylist":
@@ -164,33 +187,8 @@ export function useTrackActions(source: PlayableSource) {
 
   const shown = flow.phase === "closed" ? flow.last : flow;
 
-  const playlistPicker =
-    shown.phase === "picking" || shown.phase === "checking" ? (
-      <AddToPlaylistDialog
-        error={shown.phase === "picking" ? shown.error : null}
-        onQueue={
-          queue === null
-            ? null
-            : (position) => {
-                if (applyFlowEvent({ type: "queue" })) enqueue(shown.target, position);
-              }
-        }
-        onCreatePlaylist={() => {
-          if (applyFlowEvent({ type: "createInstead" }))
-            openPlaylistCreation({ target: shown.target });
-        }}
-        onDismiss={() => applyFlowEvent({ type: "dismiss" })}
-        onExited={() => applyFlowEvent({ type: "exited" })}
-        onPick={(playlist) =>
-          applyFlowEvent({
-            destination: { playlistId: playlist.id, title: playlist.title },
-            type: "pick",
-          })
-        }
-        open={flow.phase === "picking" || flow.phase === "checking"}
-        target={shown.target}
-      />
-    ) : shown.phase === "confirmingDuplicates" || shown.phase === "adding" ? (
+  const duplicatesDialog =
+    shown.phase === "confirmingDuplicates" || shown.phase === "adding" ? (
       <DuplicateTracksDialog
         addingMode={flow.phase === "adding" ? flow.mode : null}
         confirmation={shown}
@@ -202,5 +200,5 @@ export function useTrackActions(source: PlayableSource) {
       />
     ) : null;
 
-  return { playlistPicker, run };
+  return { duplicatesDialog, run };
 }

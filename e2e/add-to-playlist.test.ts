@@ -1,0 +1,143 @@
+import type { Locator, Page } from "playwright";
+import { expect, it } from "vite-plus/test";
+import { launchWithLibrary } from "./launch";
+
+const letters = ["alpha", "bravo", "charlie"];
+
+function picker(window: Page) {
+  const search = window.getByRole("combobox", { name: "Find a playlist" });
+
+  const highlighted = async () => {
+    const id = await search.getAttribute("aria-activedescendant");
+
+    return id === null ? null : window.locator(`[id="${id}"]`).textContent();
+  };
+
+  return { highlighted, search };
+}
+
+async function isFocused(locator: Locator) {
+  return (await locator.and(locator.page().locator(":focus")).count()) === 1;
+}
+
+function rowIn(window: Page, grid: string, title: string) {
+  return window
+    .getByRole("grid", { name: grid })
+    .getByRole("row", { name: new RegExp(`\\b${title}\\b`) });
+}
+
+async function playlistTitles(window: Page, playlist: string) {
+  await window.getByRole("link", { name: playlist }).click();
+
+  const grid = window.getByRole("grid", { name: playlist });
+
+  await grid.waitFor();
+
+  return grid.locator("tr[data-entry-id] td:nth-child(2) p:first-child").allTextContents();
+}
+
+it("adds a track from its menu by searching for a playlist and pressing Enter", async () => {
+  const window = await launchWithLibrary("lume-electron-submenu-add-", letters, {
+    "Night Drive": [],
+    "Road Trip": [],
+    "Sunday Morning": [],
+  });
+
+  const { highlighted, search } = picker(window);
+
+  await rowIn(window, "Tracks", "bravo").click({ button: "right" });
+  await window.getByRole("menuitem", { name: /^Add to playlist/ }).click();
+  await expect.poll(() => isFocused(search)).toBe(true);
+  expect(await window.getByRole("option").allTextContents()).toEqual([
+    "New playlist…",
+    "Night Drive0",
+    "Road Trip0",
+    "Sunday Morning0",
+  ]);
+  expect(await highlighted()).toBeNull();
+
+  await window.keyboard.type("zz");
+  expect(await window.getByRole("option").allTextContents()).toEqual(["New playlist…"]);
+  await window.getByText("No playlists found").waitFor();
+
+  await search.fill("");
+  await window.keyboard.type("RIV");
+  expect(await window.getByRole("option").allTextContents()).toEqual([
+    "New playlist…",
+    "Night Drive0",
+  ]);
+  expect(await highlighted()).toBe("Night Drive0");
+
+  await search.fill("");
+  await window.keyboard.type("r");
+  expect(await highlighted()).toBe("Night Drive0");
+  await window.keyboard.press("ArrowDown");
+  expect(await highlighted()).toBe("Road Trip0");
+  await window.keyboard.press("Enter");
+
+  await window.getByText("Added to Road Trip").waitFor();
+  await window.getByRole("menu").waitFor({ state: "detached" });
+  expect(await playlistTitles(window, "Road Trip")).toEqual(["bravo"]);
+});
+
+it("closes only the playlist submenu on Escape", async () => {
+  const window = await launchWithLibrary("lume-electron-submenu-escape-", letters, { Mix: [] });
+  const { search } = picker(window);
+
+  await rowIn(window, "Tracks", "bravo").click({ button: "right" });
+  await window.getByRole("menuitem", { name: /^Add to playlist/ }).click();
+  await search.waitFor();
+  await window.keyboard.press("Escape");
+
+  await search.waitFor({ state: "detached" });
+  expect(await window.getByRole("menuitem", { name: /^Add to playlist/ }).isVisible()).toBe(true);
+});
+
+it("adds the selection from the selection bar's menu opened with ⇧⌘P", async () => {
+  const window = await launchWithLibrary("lume-electron-bar-add-", letters, { Mix: [], Road: [] });
+  const { search } = picker(window);
+
+  await rowIn(window, "Tracks", "alpha").click();
+  await rowIn(window, "Tracks", "charlie").click({ modifiers: ["Shift"] });
+  await window.getByRole("toolbar").waitFor();
+  await window.keyboard.press("Meta+Shift+p");
+  await expect.poll(() => isFocused(search)).toBe(true);
+  await window.keyboard.type("mix");
+  await window.keyboard.press("Enter");
+
+  await window.getByText("Added 3 tracks to Mix").waitFor();
+  expect(await playlistTitles(window, "Mix")).toEqual(["alpha", "bravo", "charlie"]);
+});
+
+it("asks about tracks already in the picked playlist", async () => {
+  const window = await launchWithLibrary("lume-electron-bar-duplicates-", letters, {
+    Mix: ["alpha"],
+  });
+
+  const alert = window.getByRole("alertdialog", { name: "Add to Mix?" });
+
+  await rowIn(window, "Tracks", "alpha").click();
+  await rowIn(window, "Tracks", "bravo").click({ modifiers: ["Shift"] });
+  await window.keyboard.press("Meta+Shift+p");
+  await window.keyboard.type("mix");
+  await window.keyboard.press("Enter");
+
+  await alert.getByText("1 of 2 tracks is already in Mix.").waitFor();
+  await alert.getByRole("button", { name: "Add only new" }).click();
+  await window.getByText("Added 1 track to Mix").waitFor();
+  expect(await playlistTitles(window, "Mix")).toEqual(["alpha", "bravo"]);
+});
+
+it("starts a new playlist with the track from the submenu", async () => {
+  const window = await launchWithLibrary("lume-electron-submenu-create-", letters, { Mix: [] });
+  const creation = window.getByRole("dialog", { name: /^New playlist/ });
+
+  await rowIn(window, "Tracks", "bravo").click({ button: "right" });
+  await window.getByRole("menuitem", { name: /^Add to playlist/ }).click();
+  await window.getByRole("option", { name: "New playlist…" }).click();
+  await creation.getByLabel("Title").fill("Road");
+  await window.keyboard.press("Enter");
+
+  await creation.waitFor({ state: "detached" });
+  expect(await playlistTitles(window, "Road")).toEqual(["bravo"]);
+});

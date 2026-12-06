@@ -11,34 +11,21 @@ export type DuplicateCounts = {
   readonly newTrackCount: number;
 };
 
-type PlaylistPick = { readonly target: ActionTarget };
+type PlaylistPick = { readonly target: ActionTarget; readonly destination: Destination };
 
-export type PickerPhase = PlaylistPick &
-  (
-    | { readonly phase: "picking"; readonly error: string | null }
-    | { readonly phase: "checking"; readonly destination: Destination }
-  );
-
-export type ConfirmationPhase = PlaylistPick & {
-  readonly destination: Destination;
-  readonly duplicates: DuplicateCounts;
-} & (
+export type ConfirmationPhase = PlaylistPick & { readonly duplicates: DuplicateCounts } & (
     | { readonly phase: "confirmingDuplicates"; readonly error: string | null }
     | { readonly phase: "adding"; readonly mode: DuplicateChoice }
   );
 
-export type OpenPhase = PickerPhase | ConfirmationPhase;
-
 export type AddToPlaylistFlow =
   | { readonly phase: "idle" }
-  | { readonly phase: "closed"; readonly last: OpenPhase }
-  | OpenPhase;
+  | (PlaylistPick & { readonly phase: "checking" })
+  | ConfirmationPhase
+  | { readonly phase: "closed"; readonly last: ConfirmationPhase };
 
 export type AddToPlaylistEvent =
-  | { type: "open"; target: ActionTarget }
-  | { type: "pick"; destination: Destination }
-  | { type: "createInstead" }
-  | { type: "queue" }
+  | { type: "pick"; target: ActionTarget; destination: Destination }
   | { type: "choose"; mode: DuplicateChoice }
   | { type: "settled"; result: AddTracksToPlaylistResult }
   | { type: "failed"; message: string }
@@ -58,30 +45,10 @@ export function reduceAddToPlaylist(
   event: AddToPlaylistEvent,
 ): AddToPlaylistFlow {
   switch (event.type) {
-    case "open":
+    case "pick":
       if (state.phase !== "idle" && state.phase !== "closed") return state;
 
-      return {
-        error: null,
-        phase: "picking",
-        target: event.target,
-      };
-    case "pick":
-      if (state.phase !== "picking") return state;
-
-      return {
-        destination: event.destination,
-        phase: "checking",
-        target: state.target,
-      };
-    case "createInstead":
-      if (state.phase !== "picking") return state;
-
-      return { last: state, phase: "closed" };
-    case "queue":
-      if (state.phase !== "picking") return state;
-
-      return { last: state, phase: "closed" };
+      return { destination: event.destination, phase: "checking", target: event.target };
     case "choose":
       if (state.phase !== "confirmingDuplicates") return state;
 
@@ -93,7 +60,7 @@ export function reduceAddToPlaylist(
 
       if (state.phase !== "checking") return state;
 
-      if (event.result.kind === "added") return { last: state, phase: "closed" };
+      if (event.result.kind === "added") return IDLE_FLOW;
 
       return {
         destination: state.destination,
@@ -106,27 +73,19 @@ export function reduceAddToPlaylist(
         target: state.target,
       };
     case "failed":
-      if (state.phase === "checking") {
-        return {
-          error: event.message,
-          phase: "picking",
-          target: state.target,
-        };
-      }
+      if (state.phase === "checking") return IDLE_FLOW;
 
-      if (state.phase === "adding") {
-        return {
-          destination: state.destination,
-          duplicates: state.duplicates,
-          error: event.message,
-          phase: "confirmingDuplicates",
-          target: state.target,
-        };
-      }
+      if (state.phase !== "adding") return state;
 
-      return state;
+      return {
+        destination: state.destination,
+        duplicates: state.duplicates,
+        error: event.message,
+        phase: "confirmingDuplicates",
+        target: state.target,
+      };
     case "dismiss":
-      if (state.phase !== "picking" && state.phase !== "confirmingDuplicates") return state;
+      if (state.phase !== "confirmingDuplicates") return state;
 
       return { last: state, phase: "closed" };
     case "exited":
@@ -135,23 +94,13 @@ export function reduceAddToPlaylist(
 }
 
 export function requestOf(state: AddToPlaylistFlow): AddRequest | null {
-  if (state.phase === "checking") {
-    return {
-      destination: state.destination,
-      duplicates: "reject",
-      trackIds: state.target.entries.map((entry) => entry.trackId),
-    };
-  }
+  if (state.phase !== "checking" && state.phase !== "adding") return null;
 
-  if (state.phase === "adding") {
-    return {
-      destination: state.destination,
-      duplicates: state.mode,
-      trackIds: state.target.entries.map((entry) => entry.trackId),
-    };
-  }
-
-  return null;
+  return {
+    destination: state.destination,
+    duplicates: state.phase === "adding" ? state.mode : "reject",
+    trackIds: state.target.entries.map((entry) => entry.trackId),
+  };
 }
 
 export function describeAddition(request: AddRequest, addedCount: number): string {

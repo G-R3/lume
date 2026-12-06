@@ -450,6 +450,30 @@ it("closes only the menu that is open, and forgets it when its row leaves the li
   expect(removed.menu).toBeNull();
 });
 
+it("opens the selected row's menu at its playlist picker when one row is selected", () => {
+  const state = run(createSelection({ context: allTracks, rows: rows(1, 2, 3) }), click(2), {
+    type: "openPlaylistPicker",
+  });
+
+  expect(targetIds(state)).toEqual([2]);
+  expect(state.menu).toMatchObject({
+    entryId: 2,
+    open: true,
+    opensPlaylistPicker: true,
+    targetsSelection: true,
+    trigger: "overflow",
+  });
+  expect(run(state, openMenu(2)).menu?.opensPlaylistPicker).toBe(false);
+});
+
+it("opens no playlist picker without exactly one selected row", () => {
+  const empty = createSelection({ context: allTracks, rows: rows(1, 2, 3) });
+  const several = run(empty, click(1), click(2, "range"));
+
+  expect(reduceSelection(empty, { type: "openPlaylistPicker" })).toBe(empty);
+  expect(reduceSelection(several, { type: "openPlaylistPicker" })).toBe(several);
+});
+
 it("summarizes the count, total duration and liked state of the selected rows only", () => {
   const view = {
     context: allTracks,

@@ -40,12 +40,11 @@ it("keeps the delete dialog open while the playlist is being deleted", async () 
 it("keeps the duplicates dialog open while the tracks are being added", async () => {
   const window = await launchWithLibrary("lume-electron-hold-add-", letters, { Mix: ["alpha"] });
   const grid = window.getByRole("grid", { name: "Tracks" });
-  const picker = window.getByRole("dialog", { name: "Add to playlist" });
   const alert = window.getByRole("alertdialog");
 
   await grid.getByRole("row", { name: /\balpha\b/ }).click();
   await window.keyboard.press("Meta+Shift+p");
-  await picker.getByRole("option", { name: /Mix/ }).click();
+  await window.getByRole("option", { name: /Mix/ }).click();
   await alert.waitFor();
   await holdReplies(window, LUME_CHANNELS.addTracksToPlaylist);
   await alert.getByRole("button", { name: "Add anyway" }).click();

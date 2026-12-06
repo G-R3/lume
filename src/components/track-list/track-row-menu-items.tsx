@@ -1,5 +1,7 @@
+import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import {
   ArrowElbowDownRightIcon,
+  CaretRightIcon,
   HeartBreakIcon,
   HeartIcon,
   ListPlusIcon,
@@ -12,6 +14,8 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
 } from "@/components/ui/dropdown-menu";
 import { ariaKeyShortcuts } from "@/lib/keyboard-shortcuts";
 import { SelectionMenuShortcut } from "@/components/track-list/selection/selection-menu-shortcut";
@@ -19,17 +23,24 @@ import {
   type SelectionAction,
   SELECTION_CHORDS,
 } from "@/components/track-list/selection/selection-shortcuts";
+import { PlaylistPicker } from "@/components/track-list/actions/playlist-picker";
 import type { TrackAction } from "@/components/track-list/actions/track-actions";
 import type { RowMenu } from "@/components/track-list/selection/track-selection";
 
 export function TrackRowMenuItems({
   canQueue,
   menu,
+  onClose,
+  onPlaylistPickerOpenChange,
+  playlistPickerOpen,
   playlistTitle,
   run,
 }: {
   canQueue: boolean;
   menu: RowMenu;
+  onClose: () => void;
+  onPlaylistPickerOpenChange: (open: boolean) => void;
+  playlistPickerOpen: boolean;
   playlistTitle: string | null;
   run: (action: TrackAction) => void;
 }) {
@@ -69,15 +80,34 @@ export function TrackRowMenuItems({
           <DropdownMenuSeparator className="mx-2 my-[5px]" />
         </>
       )}
-      <DropdownMenuItem
-        aria-keyshortcuts={keyShortcuts("addToPlaylist")}
-        className="h-6 pr-3 whitespace-nowrap [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
-        onClick={() => run({ kind: "addToPlaylist", target })}
-      >
-        <PlaylistIcon aria-hidden="true" />
-        Add to playlist
-        {shortcut("addToPlaylist")}
-      </DropdownMenuItem>
+      <DropdownMenuSub onOpenChange={onPlaylistPickerOpenChange} open={playlistPickerOpen}>
+        <MenuPrimitive.SubmenuTrigger
+          aria-keyshortcuts={keyShortcuts("addToPlaylist")}
+          className="flex h-6 cursor-default items-center gap-2 rounded-sm pr-[11px] pl-2 text-body whitespace-nowrap text-primary outline-none select-none data-highlighted:bg-hover data-popup-open:bg-hover"
+        >
+          <PlaylistIcon aria-hidden="true" className="size-4 shrink-0" />
+          Add to playlist
+          <span className="ml-auto flex items-center gap-2.5">
+            {shortcut("addToPlaylist")}
+            <CaretRightIcon aria-hidden="true" className="size-2.5 text-secondary" weight="bold" />
+          </span>
+        </MenuPrimitive.SubmenuTrigger>
+        <DropdownMenuSubContent
+          className="flex w-55 max-w-none flex-col inset-ring-0"
+          sideOffset={2}
+        >
+          <PlaylistPicker
+            onCreate={() => {
+              onClose();
+              run({ kind: "createPlaylist", target });
+            }}
+            onPick={(destination) => {
+              onClose();
+              run({ destination, kind: "addToPlaylist", target });
+            }}
+          />
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
       <DropdownMenuItem
         aria-keyshortcuts={keyShortcuts("createPlaylist")}
         className="h-6 pr-3 whitespace-nowrap [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
