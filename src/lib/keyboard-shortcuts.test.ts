@@ -187,6 +187,18 @@ describe("global shortcut event policy", () => {
     expect(event.defaultPrevented).toBe(false);
   });
 
+  it.each(["radio", "switch", "checkbox", "tab"])("lets a focused %s handle Space", (role) => {
+    const [calls, action] = counter();
+    const control = document.body.appendChild(document.createElement("span"));
+    control.setAttribute("role", role);
+    mountShortcuts({ togglePlayback: action });
+
+    const event = press(control, { key: " " });
+
+    expect(calls.count).toBe(0);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it.each(["dialog", "alertdialog", "menu", "listbox"])(
     "yields to an open %s when the shortcut asks to",
     (role) => {

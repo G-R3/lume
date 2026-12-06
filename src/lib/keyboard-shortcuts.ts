@@ -16,7 +16,7 @@ export type ShortcutSection = "Playback" | "Library and window";
 type GlobalShortcut = {
   readonly chord: PlatformChord;
   readonly allowInEditable?: true;
-  readonly yieldToButtons?: true;
+  readonly yieldToControls?: true;
   readonly yieldToOverlays?: true;
 } & ({ readonly label: string; readonly section: ShortcutSection } | { readonly aliasOf: string });
 
@@ -25,7 +25,7 @@ export const GLOBAL_SHORTCUTS = {
     chord: { key: " " },
     label: "Play or pause",
     section: "Playback",
-    yieldToButtons: true,
+    yieldToControls: true,
   },
   nextTrack: { chord: { key: "ArrowRight", mod: true }, label: "Next track", section: "Playback" },
   previousTrack: {
@@ -122,7 +122,8 @@ export function ariaKeyShortcuts(chord: PlatformChord, isMac = window.lume.isMac
 const EDITABLE_SELECTOR =
   "input:not([type='range']), textarea, select, [contenteditable]:not([contenteditable='false'])";
 
-const BUTTON_SELECTOR = "button, [role='button']";
+const CONTROL_SELECTOR =
+  "button, [role='button'], [role='checkbox'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option'], [role='radio'], [role='switch'], [role='tab']";
 
 const OVERLAY_SELECTOR = "[role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']";
 
@@ -139,7 +140,7 @@ function isEligible(shortcut: GlobalShortcut, target: EventTarget | null) {
 
   return !(
     (!shortcut.allowInEditable && isEditableElement(target)) ||
-    (shortcut.yieldToButtons && target.closest(BUTTON_SELECTOR)) ||
+    (shortcut.yieldToControls && target.closest(CONTROL_SELECTOR)) ||
     (shortcut.yieldToOverlays && isInOverlay(target))
   );
 }
