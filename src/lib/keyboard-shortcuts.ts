@@ -11,25 +11,69 @@ export type PlatformChord = Chord | { readonly mac: Chord; readonly other: Chord
 
 export type KeyPress = Pick<KeyboardEvent, "key" | "altKey" | "ctrlKey" | "metaKey" | "shiftKey">;
 
+export type ShortcutSection = "Playback" | "Library and window";
+
 type GlobalShortcut = {
   readonly chord: PlatformChord;
   readonly allowInEditable?: true;
   readonly yieldToButtons?: true;
   readonly yieldToOverlays?: true;
-};
+} & ({ readonly label: string; readonly section: ShortcutSection } | { readonly aliasOf: string });
 
 export const GLOBAL_SHORTCUTS = {
-  togglePlayback: { chord: { key: " " }, yieldToButtons: true },
-  nextTrack: { chord: { key: "ArrowRight", mod: true } },
-  previousTrack: { chord: { key: "ArrowLeft", mod: true } },
-  toggleSidebar: { chord: { key: "b", mod: true } },
-  newPlaylist: { chord: { key: "n", mod: true }, yieldToOverlays: true },
-  toggleMute: { chord: { key: "m" } },
-  toggleQueue: { chord: { key: "q" } },
-  focusFilter: { chord: { key: "/" }, yieldToOverlays: true },
+  togglePlayback: {
+    chord: { key: " " },
+    label: "Play or pause",
+    section: "Playback",
+    yieldToButtons: true,
+  },
+  nextTrack: { chord: { key: "ArrowRight", mod: true }, label: "Next track", section: "Playback" },
+  previousTrack: {
+    chord: { key: "ArrowLeft", mod: true },
+    label: "Previous track",
+    section: "Playback",
+  },
+  toggleMute: { chord: { key: "m" }, label: "Mute", section: "Playback" },
+  focusFilter: {
+    chord: { key: "/" },
+    label: "Filter tracks",
+    section: "Library and window",
+    yieldToOverlays: true,
+  },
   // Layouts such as German or French AZERTY type "/" with Shift.
-  focusFilterWithShift: { chord: { key: "/", shift: true }, yieldToOverlays: true },
+  focusFilterWithShift: {
+    aliasOf: "focusFilter",
+    chord: { key: "/", shift: true },
+    yieldToOverlays: true,
+  },
+  newPlaylist: {
+    chord: { key: "n", mod: true },
+    label: "New playlist",
+    section: "Library and window",
+    yieldToOverlays: true,
+  },
+  toggleSidebar: {
+    chord: { key: "b", mod: true },
+    label: "Show or hide library",
+    section: "Library and window",
+  },
+  toggleQueue: { chord: { key: "q" }, label: "Show or hide queue", section: "Library and window" },
+  openSettings: {
+    chord: { key: ",", mod: true },
+    label: "Settings",
+    section: "Library and window",
+  },
 } satisfies Record<string, GlobalShortcut>;
+
+export type ListedShortcut = { readonly label: string; readonly chord: PlatformChord };
+
+export function listShortcuts(section: ShortcutSection): ListedShortcut[] {
+  return Object.values<GlobalShortcut>(GLOBAL_SHORTCUTS).flatMap((shortcut) =>
+    "label" in shortcut && shortcut.section === section
+      ? [{ chord: shortcut.chord, label: shortcut.label }]
+      : [],
+  );
+}
 
 export type GlobalShortcutId = keyof typeof GLOBAL_SHORTCUTS;
 
@@ -62,6 +106,8 @@ export function matchesChord(chord: PlatformChord, event: KeyPress, isMac = wind
 }
 
 export function keyName(key: string) {
+  if (key === " ") return "Space";
+
   return key.length === 1 ? key.toUpperCase() : key;
 }
 
