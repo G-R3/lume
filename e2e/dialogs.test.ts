@@ -5,8 +5,8 @@ import { holdReplies, launchWithLibrary } from "./launch";
 
 const letters = ["alpha", "bravo", "charlie"];
 
-async function expectStaysOpenWhileSaving(window: Page, dialog: Locator) {
-  await expect.poll(() => dialog.getByRole("button", { name: "Cancel" }).isDisabled()).toBe(true);
+async function expectStaysOpenWhileSaving(window: Page, dialog: Locator, closeName = "Cancel") {
+  await expect.poll(() => dialog.getByRole("button", { name: closeName }).isDisabled()).toBe(true);
   await window.keyboard.press("Escape");
   await window.mouse.click(4, 4);
   await window.waitForTimeout(400);
@@ -22,7 +22,7 @@ it("keeps the create dialog open while the playlist is being created", async () 
   await holdReplies(window, LUME_CHANNELS.createPlaylist);
   await window.keyboard.press("Enter");
 
-  await expectStaysOpenWhileSaving(window, creation);
+  await expectStaysOpenWhileSaving(window, creation, "Close");
 });
 
 it("keeps the delete dialog open while the playlist is being deleted", async () => {

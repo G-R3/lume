@@ -1,20 +1,12 @@
-import { ArrowElbowDownLeftIcon } from "@phosphor-icons/react";
+import { ArrowElbowDownLeftIcon, MusicNotesIcon, XIcon } from "@phosphor-icons/react";
 import { useNavigate } from "@tanstack/react-router";
 import { type ComponentProps, type KeyboardEvent, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogBody,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Field, FieldError, FieldGroup } from "@/components/ui/field";
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { ariaKeyShortcuts, DIALOG_CHORDS, matchesChord } from "@/lib/keyboard-shortcuts";
 import { useCreatePlaylistMutation } from "@/lib/playlist-mutations";
 import {
@@ -108,6 +100,7 @@ export function CreatePlaylistDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
+        className="top-33 w-120 translate-y-0 bg-overlay p-0 inset-ring-0 surface-overlay"
         finalFocus={
           createdId === undefined
             ? finalFocus
@@ -120,72 +113,87 @@ export function CreatePlaylistDialog({
           return false;
         }}
       >
-        <DialogBody>
-          <DialogTitle>
+        <div className="flex h-11 items-center pr-2.5 pl-5">
+          <DialogTitle className="flex h-5.5 items-center rounded-full bg-separator px-2 text-meta font-normal text-secondary">
             {isGroup
               ? `New playlist from ${entries.length.toLocaleString()} tracks`
               : "New playlist"}
           </DialogTitle>
-          <form id="create-playlist" noValidate onSubmit={handleSubmit} ref={formRef}>
-            <FieldGroup>
-              <Field>
-                <Label htmlFor="title">Title</Label>
-                <Input
-                  aria-describedby={titleError ? "title-error" : undefined}
-                  aria-invalid={titleError ? true : undefined}
-                  defaultValue={
-                    isGroup
-                      ? "Playlist"
-                      : (entries[0]?.title.trim().slice(0, PLAYLIST_TITLE_MAX_LENGTH) ?? "")
-                  }
-                  id="title"
-                  maxLength={PLAYLIST_TITLE_MAX_LENGTH}
-                  name="title"
-                  onChange={() => setTitleError(null)}
-                  ref={titleRef}
-                  required
-                />
-                {titleError && (
-                  <p className="text-meta text-danger" id="title-error">
-                    {titleError}
-                  </p>
-                )}
-              </Field>
-              <Field>
-                <Label htmlFor="description">
-                  Description <span className="font-normal">Optional</span>
-                </Label>
-                <Textarea
-                  id="description"
-                  maxLength={PLAYLIST_DESCRIPTION_MAX_LENGTH}
-                  name="description"
-                  ref={descriptionRef}
-                  aria-keyshortcuts={ariaKeyShortcuts(DIALOG_CHORDS.submitDescription)}
-                  onKeyDown={handleDescriptionKeyDown}
-                  placeholder="What’s it for?"
-                />
-              </Field>
-            </FieldGroup>
-          </form>
-          <FieldError>{createPlaylist.error?.message}</FieldError>
-        </DialogBody>
-        <DialogFooter>
           <DialogClose
             disabled={createPlaylist.isPending}
-            render={<Button variant="ghost">Cancel</Button>}
+            render={
+              <Button aria-label="Close" className="ml-auto" size="icon-compact" variant="ghost">
+                <XIcon className="size-3" weight="bold" />
+              </Button>
+            }
           />
+        </div>
+        <form
+          className="flex gap-4 px-5 pt-1 pb-2"
+          id="create-playlist"
+          noValidate
+          onSubmit={handleSubmit}
+          ref={formRef}
+        >
+          <div
+            aria-hidden="true"
+            className="flex size-18 shrink-0 items-center justify-center rounded-lg bg-control inset-ring inset-ring-separator"
+          >
+            <MusicNotesIcon className="size-5.5 text-disabled" />
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-1.5">
+            <Input
+              aria-describedby={titleError ? "title-error" : undefined}
+              aria-invalid={titleError ? true : undefined}
+              aria-label="Title"
+              className="h-7 bg-transparent px-0 text-dialog font-bold caret-primary inset-ring-0 hover:not-disabled:bg-transparent"
+              defaultValue={
+                isGroup
+                  ? "Playlist"
+                  : (entries[0]?.title.trim().slice(0, PLAYLIST_TITLE_MAX_LENGTH) ?? "")
+              }
+              maxLength={PLAYLIST_TITLE_MAX_LENGTH}
+              name="title"
+              onChange={() => setTitleError(null)}
+              ref={titleRef}
+              required
+            />
+            {titleError && (
+              <p className="text-meta text-danger" id="title-error">
+                {titleError}
+              </p>
+            )}
+            <Textarea
+              aria-keyshortcuts={ariaKeyShortcuts(DIALOG_CHORDS.submitDescription)}
+              aria-label="Description"
+              className="min-h-0 bg-transparent p-0 text-body leading-4.5 caret-primary inset-ring-0 hover:not-disabled:bg-transparent"
+              maxLength={PLAYLIST_DESCRIPTION_MAX_LENGTH}
+              name="description"
+              onKeyDown={handleDescriptionKeyDown}
+              placeholder="What’s it for?"
+              ref={descriptionRef}
+            />
+          </div>
+        </form>
+        <FieldError className="px-5">{createPlaylist.error?.message}</FieldError>
+        <div className="flex justify-end px-5 pt-4 pb-5">
           <Button
             busy={createPlaylist.isPending}
+            className="h-7 font-semibold has-data-[slot=kbd]:pr-1.5"
             form="create-playlist"
             type="submit"
             variant="primary"
           >
             Create
-            <Kbd aria-hidden="true" variant="inverse">
+            <Kbd
+              aria-hidden="true"
+              className="h-4.5 min-w-4.5 rounded-xs px-0.75 bg-(--color-text-inverse)/10 text-inverse/60"
+              variant="inverse"
+            >
               <ArrowElbowDownLeftIcon className="size-3" weight="bold" />
             </Kbd>
           </Button>
-        </DialogFooter>
+        </div>
       </DialogContent>
     </Dialog>
   );
