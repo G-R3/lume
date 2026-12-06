@@ -12,3 +12,7 @@ export const SetTracksLikedInputSchema = z.object({
   liked: z.boolean("Invalid track like input"),
   trackIds: DatabaseIdsSchema.min(1).readonly(),
 });
+
+export const THEME_PREFERENCES = ["system", "light", "dark"] as const;
+
+export const ThemePreferenceSchema = z.enum(THEME_PREFERENCES);

@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type {
   AddTracksToPlaylistInput,
   LibraryEvent,
@@ -12,6 +13,9 @@ import type {
   TracksLikedResult,
 } from "./library";
 import type { LibrarySnapshotJson } from "./library-json";
+import type { ThemePreferenceSchema } from "./schemas";
+
+export type ThemePreference = z.infer<typeof ThemePreferenceSchema>;
 
 export type SavedPlaybackSession = {
   payload: string;
@@ -37,6 +41,7 @@ export type LumeInvokeApi = {
   rescanSources: () => Promise<LibraryRevision>;
   savePlaybackPosition: (position: number) => Promise<void>;
   savePlaybackSession: (session: SavedPlaybackSession) => Promise<void>;
+  setThemePreference: (theme: ThemePreference) => Promise<void>;
   setTracksLiked: (input: SetTracksLikedInput) => Promise<TracksLikedResult>;
 };
 
@@ -73,6 +78,7 @@ export const LUME_CHANNELS = {
   rescanSources: "lume:rescan-sources",
   savePlaybackPosition: "lume:save-playback-position",
   savePlaybackSession: "lume:save-playback-session",
+  setThemePreference: "lume:set-theme-preference",
   setTracksLiked: "lume:set-tracks-liked",
 } as const satisfies Record<keyof LumeInvokeApi, `lume:${string}`>;
 

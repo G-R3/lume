@@ -11,6 +11,7 @@ import {
   unique,
 } from "drizzle-orm/sqlite-core";
 import { PLAYLIST_DESCRIPTION_MAX_LENGTH, PLAYLIST_TITLE_MAX_LENGTH } from "@shared/playlist-text";
+import { THEME_PREFERENCES } from "@shared/schemas";
 
 const SOURCE_STATUSES = ["active", "off", "forgotten"] as const;
 
@@ -179,4 +180,16 @@ export const AppStateTable = sqliteTable(
     onboardedAt: integer("onboarded_at").notNull(),
   },
   (table) => [check("app_state_singleton_check", sql`${table.id} = 1`)],
+);
+
+export const AppSettingsTable = sqliteTable(
+  "app_settings",
+  {
+    id: integer("id").primaryKey(),
+    theme: text("theme", { enum: THEME_PREFERENCES }).notNull().default("system"),
+  },
+  (table) => [
+    check("app_settings_singleton_check", sql`${table.id} = 1`),
+    check("app_settings_theme_check", sql`${table.theme} IN (${sqlList(THEME_PREFERENCES)})`),
+  ],
 );

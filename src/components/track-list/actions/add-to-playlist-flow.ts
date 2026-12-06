@@ -11,15 +11,15 @@ export type DuplicateCounts = {
   readonly newTrackCount: number;
 };
 
-type Origin = { readonly target: ActionTarget };
+type PlaylistPick = { readonly target: ActionTarget };
 
-export type PickerPhase = Origin &
+export type PickerPhase = PlaylistPick &
   (
     | { readonly phase: "picking"; readonly error: string | null }
     | { readonly phase: "checking"; readonly destination: Destination }
   );
 
-export type ConfirmationPhase = Origin & {
+export type ConfirmationPhase = PlaylistPick & {
   readonly destination: Destination;
   readonly duplicates: DuplicateCounts;
 } & (

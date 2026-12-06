@@ -24,7 +24,9 @@ import {
   PlaybackPositionSchema,
   PlaylistDuplicatesSchema,
   SetTracksLikedInputSchema,
+  ThemePreferenceSchema,
 } from "@shared/schemas";
+import { applyThemePreference, saveThemePreference } from "./app-settings";
 import {
   disableSource,
   enableSource,
@@ -156,6 +158,12 @@ export function registerIpc(options: { rendererUrl: string; userDataDirectory: s
     },
     savePlaybackSession: (_window, session) => {
       savePlaybackSession(PlaybackSessionSchema.parse(session));
+    },
+    setThemePreference: (_window, input) => {
+      const theme = ThemePreferenceSchema.parse(input);
+
+      saveThemePreference(theme);
+      applyThemePreference(theme);
     },
     setTracksLiked: (_window, input) => setTracksLiked(SetTracksLikedInputSchema.parse(input)),
   } satisfies LumeHandlers;
