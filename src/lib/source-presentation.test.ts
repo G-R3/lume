@@ -111,13 +111,13 @@ describe("folder rows", () => {
       status: scanned(5 * minute, 0),
       row: { enabled: true, hasIssue: false, scanLabel: "Rescan", statusText: "No audio found" },
       tooltip: undefined,
-      trackCountText: "0",
+      trackCountText: null,
     },
     {
       status: scanned(30_000),
       row: { enabled: true, hasIssue: false, scanLabel: "Rescan", statusText: "Scanned just now" },
       tooltip: undefined,
-      trackCountText: "12",
+      trackCountText: "12 tracks",
     },
     {
       status: scanned(minute),
@@ -128,7 +128,7 @@ describe("folder rows", () => {
         statusText: "Scanned 1 minute ago",
       },
       tooltip: undefined,
-      trackCountText: "12",
+      trackCountText: "12 tracks",
     },
     {
       status: scanned(5 * minute),
@@ -139,7 +139,7 @@ describe("folder rows", () => {
         statusText: "Scanned 5 minutes ago",
       },
       tooltip: undefined,
-      trackCountText: "12",
+      trackCountText: "12 tracks",
     },
     {
       status: scanned(hour),
@@ -150,7 +150,7 @@ describe("folder rows", () => {
         statusText: "Scanned 1 hour ago",
       },
       tooltip: undefined,
-      trackCountText: "12",
+      trackCountText: "12 tracks",
     },
     {
       status: scanned(3 * hour),
@@ -161,7 +161,7 @@ describe("folder rows", () => {
         statusText: "Scanned 3 hours ago",
       },
       tooltip: undefined,
-      trackCountText: "12",
+      trackCountText: "12 tracks",
     },
     {
       status: scanned(3 * day),
@@ -172,7 +172,7 @@ describe("folder rows", () => {
         statusText: `Scanned ${shortDate.format(now - 3 * day)}`,
       },
       tooltip: undefined,
-      trackCountText: "12",
+      trackCountText: "12 tracks",
     },
     {
       status: scanned(now - lastYear),
@@ -183,7 +183,7 @@ describe("folder rows", () => {
         statusText: `Scanned ${shortDateWithYear.format(lastYear)}`,
       },
       tooltip: undefined,
-      trackCountText: "12",
+      trackCountText: "12 tracks",
     },
     {
       status: missing(now - 2 * hour),
@@ -454,7 +454,11 @@ describe("while main scans a folder", () => {
       now,
     ).folders;
 
-    expect(row).toMatchObject({ scanning: true, statusText: "Scanning…", trackCountText: "40" });
+    expect(row).toMatchObject({
+      scanning: true,
+      statusText: "Scanning…",
+      trackCountText: "40 tracks",
+    });
   });
 
   it("keeps a folder's issue notice and marks its scan as running", () => {

@@ -6,9 +6,17 @@ function trackRow(window: Page, title: string) {
   return window.getByRole("grid", { name: "Tracks" }).getByRole("row", { name: new RegExp(title) });
 }
 
-async function openPage(window: Page, link: RegExp, heading: string) {
-  await window.getByRole("link", { name: link }).click();
-  await window.getByRole("heading", { exact: true, name: heading }).waitFor();
+async function openFolderSettings(window: Page) {
+  await window.getByRole("button", { name: "Settings" }).click();
+  await window
+    .getByRole("dialog", { name: "Settings" })
+    .getByRole("heading", { name: "Folders" })
+    .waitFor();
+}
+
+async function closeSettings(window: Page) {
+  await window.keyboard.press("Escape");
+  await window.getByRole("dialog", { name: "Settings" }).waitFor({ state: "detached" });
 }
 
 it("labels an off folder's tracks, plays them once it is on, and empties Tracks when it is forgotten", async () => {
@@ -16,17 +24,17 @@ it("labels an off folder's tracks, plays them once it is on, and empties Tracks 
   await trackRow(window, "alpha").waitFor();
   const folderSwitch = window.getByRole("switch", { name: "Enable music" });
 
-  await openPage(window, /^Settings$/, "Folders");
+  await openFolderSettings(window);
   await folderSwitch.click();
   await expect.poll(() => folderSwitch.getAttribute("aria-checked")).toBe("false");
-  await openPage(window, /^Tracks/, "Tracks");
+  await closeSettings(window);
   await trackRow(window, "alpha").getByText("Folder off").waitFor();
   await trackRow(window, "bravo").getByText("Folder off").waitFor();
 
-  await openPage(window, /^Settings$/, "Folders");
+  await openFolderSettings(window);
   await folderSwitch.click();
   await expect.poll(() => folderSwitch.getAttribute("aria-checked")).toBe("true");
-  await openPage(window, /^Tracks/, "Tracks");
+  await closeSettings(window);
   await expect.poll(() => trackRow(window, "alpha").getByText("Folder off").count()).toBe(0);
   await trackRow(window, "alpha").dblclick();
   await window.getByRole("button", { name: "Pause" }).waitFor();
@@ -34,10 +42,10 @@ it("labels an off folder's tracks, plays them once it is on, and empties Tracks 
     .poll(() => window.evaluate<number>('document.querySelector("audio").currentTime'))
     .toBeGreaterThan(0);
 
-  await openPage(window, /^Settings$/, "Folders");
+  await openFolderSettings(window);
   await window.getByRole("button", { name: "More options for music" }).click();
   await window.getByRole("menuitem", { name: "Forget folder" }).click();
   await window.getByRole("heading", { name: "No folders" }).waitFor();
-  await window.getByRole("link", { name: /^Tracks/ }).click();
+  await closeSettings(window);
   await window.getByRole("heading", { name: "Add your music" }).waitFor();
 });

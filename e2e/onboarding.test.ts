@@ -4,7 +4,9 @@ import type { ElectronApplication, Page } from "playwright";
 import { expect, it, onTestFinished } from "vite-plus/test";
 import { createTemporaryFolder } from "../tests/helpers/temp-folder";
 import { createWaveAudio } from "../tests/helpers/wave-audio";
-import { launchLume } from "./launch";
+import { closeDatabase } from "../electron/database";
+import { createPlaylist } from "../electron/playlists";
+import { launchLume, openDatabase } from "./launch";
 
 type PickerAnswer = { delay?: number; error?: string; folder?: string };
 
@@ -180,12 +182,18 @@ it("shows the scan error in the library after choosing an unreadable folder", as
 });
 
 it("finishes first run when a folder is chosen away from the tracks page", async () => {
-  const { application, profile, window } = await launchFirstRun("lume-onboarding-route-");
+  const profile = await createTemporaryFolder("lume-onboarding-route-");
+  await openDatabase(profile);
+  const playlist = createPlaylist({ description: null, title: "Road trip", trackIds: [] });
+  closeDatabase();
+  const application = await launchLume(profile);
+  const window = await application.firstWindow();
+  await window.getByRole("heading", { name: "Add your music" }).waitFor();
   await answerPicker(application, { folder: await musicFolder(profile, "music", ["alpha"]) });
-  await window.evaluate('location.hash = "#/settings"');
+  await window.evaluate(`location.hash = "#/playlists/${playlist.id}"`);
 
   await chooseFolder(window).click();
-  await window.getByRole("heading", { exact: true, name: "Folders" }).waitFor();
+  await window.getByRole("heading", { exact: true, name: "Road trip" }).waitFor();
   await expect.poll(() => onboardingScreen(window).count(), { timeout: 5_000 }).toBe(0);
 });
 
@@ -196,7 +204,7 @@ it("keeps the library shell after its only folder is forgotten and Lume restarts
   await chooseFolder(window).click();
   await expectSettledLibrary(window, titles);
 
-  await window.evaluate('location.hash = "#/settings"');
+  await window.getByRole("button", { name: "Settings" }).click();
   await window.getByRole("button", { name: "More options for music" }).click();
   await window.getByRole("menuitem", { name: "Forget folder" }).click();
   await window.getByRole("heading", { name: "No folders" }).waitFor();
@@ -204,5 +212,5 @@ it("keeps the library shell after its only folder is forgotten and Lume restarts
 
   const restartedWindow = await (await launchLume(profile)).firstWindow();
   await restartedWindow.getByRole("heading", { name: "Add your music" }).waitFor();
-  expect(await restartedWindow.getByRole("link", { name: "Settings" }).count()).toBe(1);
+  expect(await restartedWindow.getByRole("button", { name: "Settings" }).count()).toBe(1);
 });

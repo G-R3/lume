@@ -24,9 +24,11 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { ShortcutKeys } from "@/components/shortcut-keys";
 import { useMinuteClock } from "@/hooks/use-minute-clock";
 import { useMusicLibrary } from "@/hooks/use-music-library";
 import { usePlaylistCreation } from "@/hooks/use-playlist-creation";
+import { useOpenSettings } from "@/hooks/use-settings";
 import { ariaKeyShortcuts, GLOBAL_SHORTCUTS } from "@/lib/keyboard-shortcuts";
 import { DURATION, EASE } from "@/lib/motion";
 import { useScanningSources } from "@/lib/library-query";
@@ -44,9 +46,9 @@ export function AppSidebar() {
   const library = useMusicLibrary();
   const matchRoute = useMatchRoute();
   const isTracks = Boolean(matchRoute({ to: "/" }));
-  const isSettings = Boolean(matchRoute({ to: "/settings" }));
   const createTriggerRef = useRef<HTMLButtonElement>(null);
   const openPlaylistCreation = usePlaylistCreation();
+  const openSettings = useOpenSettings();
 
   return (
     <Sidebar className="bg-page group-data-[side=left]:border-r-0 md:absolute! md:h-auto!">
@@ -109,12 +111,15 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              className="h-7.5 text-primary group-hover/menu-item:bg-raised [&_svg]:text-secondary data-active:[&_svg]:text-primary"
-              isActive={isSettings}
-              render={<Link to="/settings" />}
+              aria-keyshortcuts={ariaKeyShortcuts(GLOBAL_SHORTCUTS.openSettings.chord)}
+              className="h-7.5 text-primary group-hover/menu-item:bg-raised [&_span_svg]:size-3 [&_svg]:text-secondary"
+              onClick={() => openSettings("folders")}
             >
               <GearIcon aria-hidden="true" />
-              Settings
+              <span className="min-w-0 flex-1 truncate">Settings</span>
+              <span className="shrink-0 text-meta text-secondary">
+                <ShortcutKeys chord={GLOBAL_SHORTCUTS.openSettings.chord} />
+              </span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

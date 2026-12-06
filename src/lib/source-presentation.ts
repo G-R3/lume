@@ -1,6 +1,7 @@
 import { AUDIO_FORMATS } from "@shared/audio-formats";
 import type { LibrarySource, MusicLibrary, TrackUnavailableReason } from "@shared/library";
 import { formatDayMonth, formatShortDate } from "./format-short-date";
+import { formatTrackCount } from "./format-track-count";
 import { libraryRows } from "./track-sort";
 
 export const TRACK_UNAVAILABLE_LABELS: Record<TrackUnavailableReason, string> = {
@@ -127,7 +128,7 @@ function presentFolder(source: LibrarySource, now: number): FolderFacts {
               ? "No audio found"
               : `Scanned ${formatScanTime(status.scannedAt, now)}`,
           tooltip: undefined,
-          trackCountText: status.trackCount.toLocaleString(),
+          trackCountText: status.trackCount === 0 ? null : formatTrackCount(status.trackCount),
         },
         issue: null,
         scannedAt: status.scannedAt,

@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { WarningIcon } from "@phosphor-icons/react";
-import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import { useOpenSettings } from "@/hooks/use-settings";
 import { useLibraryMutation } from "@/lib/library-query";
 import type { SourceNotice } from "@/lib/source-presentation";
 
 export function LibraryStatus({ notice }: { notice: SourceNotice }) {
   const libraryMutation = useLibraryMutation();
+  const openSettings = useOpenSettings();
 
   const scanAgain = (command: Parameters<typeof libraryMutation.mutate>[0], scanning: boolean) => (
     <Button
@@ -21,7 +22,7 @@ export function LibraryStatus({ notice }: { notice: SourceNotice }) {
   );
 
   const manageFolders = (variant: "ghost" | "secondary") => (
-    <Button nativeButton={false} render={<Link to="/settings" />} size="sm" variant={variant}>
+    <Button onClick={() => openSettings("folders")} size="sm" type="button" variant={variant}>
       Manage folders
     </Button>
   );
