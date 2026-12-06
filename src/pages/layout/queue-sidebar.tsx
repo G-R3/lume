@@ -24,8 +24,6 @@ import {
 import { usePlayback } from "@/hooks/use-playback";
 import { useMusicLibrary } from "@/hooks/use-music-library";
 import { formatArtists } from "@/lib/format-artist";
-import { formatDuration, formatTotalDuration } from "@/lib/format-duration";
-import { formatTrackCount } from "@/lib/format-track-count";
 import type { PlaybackPhase } from "@/lib/playback-phase";
 import type { QueueItem, QueueLane } from "@/lib/queue/model";
 import { PlaybackNotices } from "@/pages/layout/playback-notices";
@@ -50,7 +48,7 @@ export function QueueSidebar({
     <Sidebar
       aria-label="Playback queue"
       aria-hidden={!open}
-      className="border-separator bg-raised md:absolute! md:h-auto!"
+      className="bg-page group-data-[side=right]:border-l-0 md:absolute! md:h-auto!"
       id="queue-sidebar"
       inert={!open}
       onOpenChange={onOpenChange}
@@ -91,10 +89,6 @@ function QueuePanel() {
     { name: "source" as const, title: `Next from ${sourceName}`, items: queue?.sourceQueue ?? [] },
   ].filter((lane) => lane.items.length > 0 || (lane.name === "source" && !finished));
 
-  const queuedItems = queue
-    ? [...(queue.current ? [queue.current] : []), ...queue.manualQueue, ...queue.sourceQueue]
-    : [];
-
   const remove = (
     queueItemId: string,
     items: readonly QueueItem[],
@@ -125,34 +119,29 @@ function QueuePanel() {
       <p className="sr-only" role="status">
         {queueNotice}
       </p>
-      <SidebarHeader className="h-14 shrink-0 flex-row items-center gap-2 p-0 pr-2 pl-4">
-        <h2 className="text-heading font-semibold text-primary">Queue</h2>
-        <p className="min-w-0 flex-1 truncate text-meta text-secondary">
-          {queuedItems.length > 0 &&
-            `${formatTrackCount(queuedItems.length)} · ${formatTotalDuration(queuedItems.flatMap((item) => tracksById.get(item.trackId) ?? []))}`}
-        </p>
+      <SidebarHeader className="h-16 shrink-0 flex-row items-start p-0 px-5 pt-5 [-webkit-app-region:drag]">
+        <h2 className="flex h-7 items-center rounded-full bg-control px-3 text-meta font-medium text-primary">
+          Up next
+        </h2>
       </SidebarHeader>
       <SidebarContent
         className="gap-4 pb-2 scroll-area-scrollbar [scrollbar-width:auto]! [&::-webkit-scrollbar]:block!"
         onPointerOver={showTruncatedText}
       >
-        <PlaybackNotices aria-hidden className="px-4 empty:hidden" notices={playback.notices} />
+        <PlaybackNotices aria-hidden className="px-5 empty:hidden" notices={playback.notices} />
         {!queue ? (
-          <div className="flex flex-col gap-1 px-4 py-2">
+          <div className="flex flex-col gap-1 px-5">
             <p className="text-body font-medium text-primary">Nothing queued</p>
             <p className="text-meta text-secondary">Double-click a track to play it.</p>
           </div>
         ) : (
           <>
-            <SidebarGroup className="px-3 py-0">
+            <SidebarGroup className="gap-1 px-5 py-0">
               <QueueSectionHeading headingRef={currentHeading} id="queue-current">
                 Now playing
               </QueueSectionHeading>
               {queue.current ? (
-                <div
-                  className="flex h-10 items-center gap-2 rounded-lg px-1"
-                  data-slot="queue-current"
-                >
+                <div className="flex h-11 items-center gap-3" data-slot="queue-current">
                   <QueueTrack
                     item={queue.current}
                     phase={playback.phase}
@@ -160,7 +149,7 @@ function QueuePanel() {
                   />
                 </div>
               ) : (
-                <div className="flex h-10 items-center gap-2 px-1" data-slot="queue-finished">
+                <div className="flex h-11 items-center" data-slot="queue-finished">
                   <p
                     className="min-w-0 flex-1 truncate text-body font-medium text-primary"
                     data-truncate
@@ -172,7 +161,7 @@ function QueuePanel() {
             </SidebarGroup>
 
             {lanes.map((lane) => (
-              <SidebarGroup className="px-3 py-0" key={lane.name}>
+              <SidebarGroup className="gap-1 px-5 py-0" key={lane.name}>
                 <QueueSectionHeading
                   headingRef={(element) => {
                     laneHeadings.current[lane.name] = element;
@@ -183,13 +172,13 @@ function QueuePanel() {
                   {lane.title}
                 </QueueSectionHeading>
                 {lane.name === "source" && queue.source.kind === "deleted-playlist" && (
-                  <p className="px-1 pb-2 text-meta text-secondary">Playlist deleted</p>
+                  <p className="text-meta text-secondary">Playlist deleted</p>
                 )}
                 {lane.items.length === 0 ? (
-                  <p className="px-1 text-meta text-secondary">Nothing up next</p>
+                  <p className="text-meta text-secondary">Nothing up next</p>
                 ) : (
                   <>
-                    <SidebarMenu>
+                    <SidebarMenu className="gap-1">
                       {lane.items.slice(0, VISIBLE_ROWS).map((item, index) => (
                         <QueueRow
                           item={item}
@@ -208,7 +197,7 @@ function QueuePanel() {
                       ))}
                     </SidebarMenu>
                     {lane.items.length > VISIBLE_ROWS && (
-                      <p className="flex h-8 items-center px-1 text-meta text-secondary">
+                      <p className="flex h-8 items-center text-meta text-secondary">
                         {(lane.items.length - VISIBLE_ROWS).toLocaleString()} more
                       </p>
                     )}
@@ -235,9 +224,9 @@ function QueueSectionHeading({
   onClear?: () => void;
 }) {
   return (
-    <div className="flex items-center gap-2 pr-1">
+    <div className="flex items-center gap-2">
       <SidebarGroupLabel
-        className="min-w-0 flex-1 px-1"
+        className="h-6 min-w-0 flex-1 px-0"
         id={id}
         render={<h3 ref={headingRef} />}
         tabIndex={-1}
@@ -249,7 +238,7 @@ function QueueSectionHeading({
       {onClear && (
         <button
           aria-label="Clear manual queue"
-          className="h-6 shrink-0 cursor-pointer rounded-sm text-meta text-secondary"
+          className="h-6 shrink-0 cursor-pointer rounded-sm text-meta text-primary"
           onClick={onClear}
           type="button"
         >
@@ -288,25 +277,18 @@ function QueueRow({
 
   return (
     <ContextMenu.Root>
-      <ContextMenu.Trigger render={<SidebarMenuItem className="rounded-lg hover:bg-hover" />}>
+      <ContextMenu.Trigger
+        render={<SidebarMenuItem className="-mx-2 rounded-lg hover:bg-raised" />}
+      >
         <button
           aria-disabled={unavailable}
           aria-label={unavailable ? `${title} unavailable` : `Play ${title} now`}
-          className="flex h-10 w-full items-center gap-2 rounded-lg px-1 text-left focus-visible:-outline-offset-2"
+          className="flex h-11 w-full items-center gap-3 rounded-lg px-2 text-left focus-visible:-outline-offset-2"
           onClick={unavailable ? undefined : onJump}
           ref={playRef}
           type="button"
         >
           <QueueTrack item={item} track={track} />
-          <span
-            className={cn(
-              "min-w-10 shrink-0 text-right font-mono text-meta tabular-nums group-hover/menu-item:invisible group-has-focus-visible/menu-item:invisible group-has-data-popup-open/menu-item:invisible",
-              unavailable ? "text-disabled" : "text-secondary",
-            )}
-            data-slot="queue-time"
-          >
-            {track && formatDuration(track.duration)}
-          </span>
         </button>
         <QueueRowMenu title={title}>{menuItems}</QueueRowMenu>
       </ContextMenu.Trigger>
@@ -338,7 +320,7 @@ function QueueTrack({
       <span className="min-w-0 flex-1">
         <span
           className={cn(
-            "block truncate text-left text-body font-medium",
+            "block truncate text-left text-body",
             unavailable ? "text-disabled" : phase ? "text-accent" : "text-primary",
           )}
           data-truncate
@@ -369,9 +351,9 @@ function QueueRowMenu({ children, title }: { children: ReactNode; title: string 
         render={
           <Button
             aria-label={`More options for ${title}`}
-            className="absolute top-2 right-1 opacity-0 group-hover/menu-item:opacity-100 group-has-focus-visible/menu-item:opacity-100 data-popup-open:opacity-100"
+            className="absolute top-2 right-2 size-7 opacity-0 group-hover/menu-item:opacity-100 group-has-focus-visible/menu-item:opacity-100 hover:not-data-disabled:bg-track data-popup-open:bg-track data-popup-open:opacity-100"
             onMouseDown={(event) => event.preventDefault()}
-            size="icon-sm"
+            size="icon"
             static
             variant="row-action"
           />
