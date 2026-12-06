@@ -24,6 +24,7 @@ function render(chord: PlatformChord, isMac: boolean) {
 
 describe("shortcut labels on Windows and Linux", () => {
   it.each([
+    ["play or pause", GLOBAL_SHORTCUTS.togglePlayback.chord, "Space"],
     ["toggle sidebar", GLOBAL_SHORTCUTS.toggleSidebar.chord, "Ctrl+B"],
     ["delete playlist", DIALOG_CHORDS.confirmDelete, "Ctrl+Backspace"],
     ["create from search", DIALOG_CHORDS.createFromSearch, "Ctrl+Enter"],
@@ -41,6 +42,9 @@ describe("shortcut labels on Windows and Linux", () => {
 
 describe("shortcut labels on macOS", () => {
   it.each([
+    ["play or pause", GLOBAL_SHORTCUTS.togglePlayback.chord, 0, "Space"],
+    ["next track", GLOBAL_SHORTCUTS.nextTrack.chord, 2, ""],
+    ["settings", GLOBAL_SHORTCUTS.openSettings.chord, 1, ","],
     ["toggle sidebar", GLOBAL_SHORTCUTS.toggleSidebar.chord, 1, "B"],
     ["delete playlist", DIALOG_CHORDS.confirmDelete, 2, ""],
     ["add to playlist", SELECTION_CHORDS.addToPlaylist, 2, "P"],

@@ -13,6 +13,7 @@ import {
   DIALOG_CHORDS,
   type GlobalShortcutId,
   GLOBAL_SHORTCUTS,
+  listShortcuts,
   matchesChord,
   type PlatformChord,
   resolveChord,
@@ -186,6 +187,18 @@ describe("global shortcut event policy", () => {
     expect(event.defaultPrevented).toBe(false);
   });
 
+  it.each(["radio", "switch", "checkbox", "tab"])("lets a focused %s handle Space", (role) => {
+    const [calls, action] = counter();
+    const control = document.body.appendChild(document.createElement("span"));
+    control.setAttribute("role", role);
+    mountShortcuts({ togglePlayback: action });
+
+    const event = press(control, { key: " " });
+
+    expect(calls.count).toBe(0);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it.each(["dialog", "alertdialog", "menu", "listbox"])(
     "yields to an open %s when the shortcut asks to",
     (role) => {
@@ -264,6 +277,7 @@ describe("global shortcut event policy", () => {
 
 describe("aria-keyshortcuts", () => {
   it.each([
+    ["play or pause", GLOBAL_SHORTCUTS.togglePlayback.chord, "Space", "Space"],
     ["toggle sidebar", GLOBAL_SHORTCUTS.toggleSidebar.chord, "Meta+B", "Control+B"],
     ["new playlist", GLOBAL_SHORTCUTS.newPlaylist.chord, "Meta+N", "Control+N"],
     ["delete playlist", DIALOG_CHORDS.confirmDelete, "Meta+Backspace", "Control+Backspace"],
@@ -322,5 +336,33 @@ describe.each([
 
   it("keeps dialog chords off global shortcuts that fire inside dialogs", () => {
     expect(clashes(DIALOG_CHORDS, globalChordsInsideOverlays, isMac)).toEqual([]);
+  });
+});
+
+describe("shortcut list in Settings", () => {
+  it("lists playback and library shortcuts under their sections in reading order", () => {
+    expect(listShortcuts("Playback").map((shortcut) => shortcut.label)).toEqual([
+      "Play or pause",
+      "Next track",
+      "Previous track",
+      "Mute",
+    ]);
+    expect(listShortcuts("Library and window").map((shortcut) => shortcut.label)).toEqual([
+      "Filter tracks",
+      "New playlist",
+      "Show or hide library",
+      "Show or hide queue",
+      "Settings",
+    ]);
+  });
+
+  it("lists every global chord once and leaves out layout aliases", () => {
+    const listed = [...listShortcuts("Playback"), ...listShortcuts("Library and window")];
+    const aliases = Object.values(GLOBAL_SHORTCUTS).filter((shortcut) => "aliasOf" in shortcut);
+
+    expect(listed).toHaveLength(Object.keys(GLOBAL_SHORTCUTS).length - aliases.length);
+    expect(listed.map((shortcut) => shortcut.chord)).not.toContainEqual(
+      GLOBAL_SHORTCUTS.focusFilterWithShift.chord,
+    );
   });
 });

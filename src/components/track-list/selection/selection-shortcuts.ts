@@ -1,6 +1,7 @@
 import {
   type Chord,
   type KeyPress,
+  type ListedShortcut,
   matchesChord,
   type PlatformChord,
 } from "@/lib/keyboard-shortcuts";
@@ -8,15 +9,28 @@ import {
 export type SelectionCapabilities = { readonly queue: boolean; readonly playlist: boolean };
 
 export const SELECTION_CHORDS = {
-  addToPlaylist: { key: "p", mod: true, shift: true },
-  addToQueue: { key: "Enter", alt: true },
   playNext: { key: "Enter", alt: true, shift: true },
-  like: { key: "l", mod: true },
+  addToQueue: { key: "Enter", alt: true },
+  addToPlaylist: { key: "p", mod: true, shift: true },
   createPlaylist: { key: "n", mod: true, shift: true },
+  like: { key: "l", mod: true },
   removeFromPlaylist: { mac: { key: "Backspace", mod: true }, other: { key: "Delete" } },
 } satisfies Record<string, PlatformChord>;
 
 export type SelectionAction = keyof typeof SELECTION_CHORDS;
+
+const SELECTION_LABELS: Record<SelectionAction, string> = {
+  playNext: "Play next",
+  addToQueue: "Add to queue",
+  addToPlaylist: "Add to playlist",
+  createPlaylist: "New playlist from selection",
+  like: "Like or unlike",
+  removeFromPlaylist: "Remove from playlist",
+};
+
+export const SELECTION_SHORTCUTS: readonly ListedShortcut[] = Object.keys(SELECTION_CHORDS)
+  .filter(isSelectionAction)
+  .map((action) => ({ chord: SELECTION_CHORDS[action], label: SELECTION_LABELS[action] }));
 
 function isSelectionAction(action: string): action is SelectionAction {
   return Object.hasOwn(SELECTION_CHORDS, action);

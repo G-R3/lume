@@ -26,7 +26,7 @@ import {
   SetTracksLikedInputSchema,
   ThemePreferenceSchema,
 } from "@shared/schemas";
-import { applyThemePreference, saveThemePreference } from "./app-settings";
+import { applyThemePreference, loadThemePreference, saveThemePreference } from "./app-settings";
 import {
   disableSource,
   enableSource,
@@ -128,6 +128,7 @@ export function registerIpc(options: { rendererUrl: string; userDataDirectory: s
 
       return currentLibraryRevision();
     },
+    getThemePreference: () => loadThemePreference(),
     hasTrackFile: (_window, trackId) => hasTrackFile(DatabaseIdSchema.parse(trackId)),
     loadLibrary: () => getLibrarySnapshotJson(),
     loadLibraryState: () => getLibraryState(),

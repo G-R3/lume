@@ -30,6 +30,7 @@ export type LumeInvokeApi = {
   disableSource: (sourceId: number) => Promise<LibraryRevision>;
   enableSource: (sourceId: number) => Promise<LibraryRevision>;
   forgetSource: (sourceId: number) => Promise<LibraryRevision>;
+  getThemePreference: () => Promise<ThemePreference>;
   hasTrackFile: (trackId: number) => Promise<boolean>;
   loadLibrary: () => Promise<LibrarySnapshotJson>;
   loadLibraryState: () => Promise<LibraryState>;
@@ -67,6 +68,7 @@ export const LUME_CHANNELS = {
   disableSource: "lume:disable-source",
   enableSource: "lume:enable-source",
   forgetSource: "lume:forget-source",
+  getThemePreference: "lume:get-theme-preference",
   hasTrackFile: "lume:has-track-file",
   loadLibrary: "lume:load-library",
   loadLibraryState: "lume:load-library-state",

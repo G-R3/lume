@@ -1,6 +1,8 @@
 import {
   ArrowElbowDownLeftIcon,
   ArrowFatUpIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
   BackspaceIcon,
   CommandIcon,
   type Icon,
@@ -9,6 +11,8 @@ import {
 import { keyName, type PlatformChord, resolveChord } from "@/lib/keyboard-shortcuts";
 
 const KEY_ICONS = new Map<string, Icon>([
+  ["ArrowLeft", ArrowLeftIcon],
+  ["ArrowRight", ArrowRightIcon],
   ["Backspace", BackspaceIcon],
   ["Enter", ArrowElbowDownLeftIcon],
 ]);
