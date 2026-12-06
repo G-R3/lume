@@ -46,7 +46,7 @@ export function PlaylistHeader({
   return (
     <header className="flex h-22 shrink-0 items-center gap-4 pr-4 pl-6" data-slot="page-header">
       <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1">
-        <h1 className="truncate text-display font-semibold text-primary">{playlist.title}</h1>
+        <h1 className="truncate text-title font-semibold text-primary">{playlist.title}</h1>
         {(playlist.description || showsCount) && (
           <p className="col-start-1 row-start-2 flex items-baseline gap-2 text-secondary">
             {playlist.description && (

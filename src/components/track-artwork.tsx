@@ -18,12 +18,12 @@ export function TrackArtwork({
   return (
     <span
       className={cn(
-        "relative grid shrink-0 place-items-center overflow-hidden rounded-sm bg-raised outline -outline-offset-1 outline-image",
+        "relative grid shrink-0 place-items-center overflow-hidden rounded-sm bg-raised outline -outline-offset-1 outline-separator",
         className,
       )}
       data-slot="track-artwork"
     >
-      <MusicNoteIcon aria-hidden="true" className="size-[43.75%] text-faint" />
+      <MusicNoteIcon aria-hidden="true" className="size-[43.75%] text-disabled" />
       {artworkUrl && artworkUrl !== failedArtworkUrl && (
         <img
           alt=""

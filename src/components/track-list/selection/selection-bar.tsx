@@ -193,7 +193,7 @@ function SelectionBar({
     <TooltipProvider delay={500}>
       <Toolbar.Root
         aria-label={countLabel}
-        className="flex items-center gap-0.5 rounded-xl bg-overlay p-1 shadow-menu inset-ring inset-ring-strong surface-overlay"
+        className="flex items-center gap-0.5 rounded-xl bg-overlay p-1 shadow-menu inset-ring inset-ring-separator surface-overlay"
       >
         <div className="flex h-8 items-center gap-2 pr-2 pl-3 tabular-nums">
           <span className="text-body font-medium text-primary">{countLabel}</span>
@@ -254,7 +254,7 @@ function SelectionBar({
             label="Remove from playlist"
             render={
               <Button
-                className="rounded-lg px-2 text-danger has-data-[icon=inline-start]:pl-2 hover:not-data-disabled:bg-danger-subtle hover:not-data-disabled:text-danger focus-visible:text-danger focus-visible:-outline-offset-2 [&_svg]:fill-danger"
+                className="rounded-lg px-2 text-danger has-data-[icon=inline-start]:pl-2 hover:not-data-disabled:bg-danger/14 hover:not-data-disabled:text-danger focus-visible:text-danger focus-visible:-outline-offset-2 [&_svg]:fill-danger"
                 onClick={() => onAction("removeFromPlaylist")}
                 variant="ghost"
               />

@@ -50,7 +50,7 @@ export function QueueSidebar({
     <Sidebar
       aria-label="Playback queue"
       aria-hidden={!open}
-      className="border-separator bg-raised surface-raised md:absolute! md:h-auto!"
+      className="border-separator bg-raised md:absolute! md:h-auto!"
       id="queue-sidebar"
       inert={!open}
       onOpenChange={onOpenChange}
@@ -126,7 +126,7 @@ function QueuePanel() {
         {queueNotice}
       </p>
       <SidebarHeader className="h-14 shrink-0 flex-row items-center gap-2 p-0 pr-2 pl-4">
-        <h2 className="text-title font-semibold text-primary">Queue</h2>
+        <h2 className="text-heading font-semibold text-primary">Queue</h2>
         <p className="min-w-0 flex-1 truncate text-meta text-secondary">
           {queuedItems.length > 0 &&
             `${formatTrackCount(queuedItems.length)} · ${formatTotalDuration(queuedItems.flatMap((item) => tracksById.get(item.trackId) ?? []))}`}

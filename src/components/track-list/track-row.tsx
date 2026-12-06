@@ -110,7 +110,7 @@ export const TrackRow = memo(function TrackRow({
         }
       >
         {isPlaylist && (
-          <td className="pl-4 font-mono text-meta text-tertiary tabular-nums">{index + 1}</td>
+          <td className="pl-4 font-mono text-meta text-secondary tabular-nums">{index + 1}</td>
         )}
         <td className="pl-4">
           <div className="flex min-w-0 items-center gap-2">

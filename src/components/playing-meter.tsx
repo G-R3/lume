@@ -20,7 +20,7 @@ export function PlayingMeter({ playing }: { playing: boolean }) {
   return (
     <span aria-hidden="true" className="relative grid size-3.5 grid-cols-4 grid-rows-4 gap-0.5">
       {Array.from({ length: 16 }, (_, index) => (
-        <span className="rounded-[0.5px] bg-meter-off" key={index} />
+        <span className="rounded-[0.5px] bg-[#FFFFFF33]" key={index} />
       ))}
       <span
         className={cn(

@@ -136,7 +136,7 @@ export function AddToPlaylistDialog({
       <DialogPrimitive.Portal>
         <DialogOverlay className="transition-none" />
         <DialogPrimitive.Popup
-          className="fixed top-24 left-1/2 z-50 flex w-140 max-w-[calc(100%-2rem)] -translate-x-1/2 flex-col overflow-clip rounded-xl bg-raised p-px surface-raised text-primary shadow-dialog inset-ring inset-ring-default outline-none"
+          className="fixed top-24 left-1/2 z-50 flex w-140 max-w-[calc(100%-2rem)] -translate-x-1/2 flex-col overflow-clip rounded-xl bg-raised p-px text-primary shadow-dialog inset-ring inset-ring-separator outline-none"
           data-slot="palette"
         >
           <DialogTitle className="sr-only">Add to playlist</DialogTitle>
@@ -181,7 +181,7 @@ export function AddToPlaylistDialog({
               <Autocomplete.Input
                 aria-keyshortcuts={ariaKeyShortcuts(DIALOG_CHORDS.createFromSearch)}
                 aria-label="Find a playlist"
-                className="h-full min-w-0 flex-1 bg-transparent text-title font-normal tracking-normal text-primary caret-accent outline-none placeholder:text-placeholder"
+                className="h-full min-w-0 flex-1 bg-transparent text-heading font-normal tracking-normal text-primary caret-accent outline-none placeholder:text-secondary"
                 onKeyDown={(event) => {
                   if (matchesChord(DIALOG_CHORDS.createFromSearch, event)) {
                     event.preventDefault();
@@ -229,7 +229,7 @@ export function AddToPlaylistDialog({
               )}
             </Autocomplete.List>
             <FieldError className="px-4 pb-2">{error}</FieldError>
-            <div className="flex h-10 shrink-0 items-center gap-4 rounded-b-[11px] border-t border-separator bg-inset px-4 font-mono text-meta text-secondary">
+            <div className="flex h-10 shrink-0 items-center gap-4 rounded-b-[11px] border-t border-separator bg-page px-4 font-mono text-meta text-secondary">
               <span className="flex items-center gap-1">
                 <span className="flex">
                   <ArrowUpIcon aria-hidden="true" className="size-3" weight="bold" />
