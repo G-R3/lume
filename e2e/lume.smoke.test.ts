@@ -90,8 +90,8 @@ it("keeps a scanned track and playlist working after restart", async () => {
     await firstWindow.getByRole("menuitem", { name: "Remove from Smoke playlist" }).count(),
   ).toBe(1);
   await firstWindow.getByRole("menuitem", { name: "Add to queue" }).click();
-  await firstWindow.getByRole("button", { name: "Open queue sidebar" }).click();
-  const queue = firstWindow.getByRole("complementary", { name: "Playback queue" });
+  await firstWindow.getByRole("button", { name: "Open right sidebar" }).click();
+  const queue = firstWindow.getByRole("complementary", { name: "Right sidebar" });
   await queue.getByRole("button", { name: "Play smoke now" }).click({ button: "right" });
   await firstWindow.getByRole("menuitem", { name: "Remove from queue" }).click();
   await queue.getByRole("button", { name: "Play smoke now" }).waitFor({ state: "detached" });

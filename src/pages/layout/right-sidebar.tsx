@@ -33,23 +33,23 @@ import { cn } from "@/lib/utils";
 
 const VISIBLE_ROWS = 50;
 
-const QUEUE_SIDEBAR_WIDTH = "20rem";
+const RIGHT_SIDEBAR_WIDTH = "20rem";
 
-export function QueueSidebar({
+export function RightSidebar({
   open,
   onOpenChange,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const style: SidebarStyle = { "--sidebar-width": QUEUE_SIDEBAR_WIDTH };
+  const style: SidebarStyle = { "--sidebar-width": RIGHT_SIDEBAR_WIDTH };
 
   return (
     <Sidebar
-      aria-label="Playback queue"
+      aria-label="Right sidebar"
       aria-hidden={!open}
       className="bg-page group-data-[side=right]:border-l-0 md:absolute! md:h-auto!"
-      id="queue-sidebar"
+      id="right-sidebar"
       inert={!open}
       onOpenChange={onOpenChange}
       open={open}
