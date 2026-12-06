@@ -1,13 +1,8 @@
-import {
-  DotsThreeIcon,
-  MusicNotesIcon,
-  PlayIcon,
-  ShuffleAngularIcon,
-  TrashIcon,
-} from "@phosphor-icons/react";
+import { DotsThreeIcon, PlayIcon, ShuffleAngularIcon, TrashIcon } from "@phosphor-icons/react";
 import { type ReactNode, useRef, useState } from "react";
 import type { PlaylistDetails } from "@shared/library";
 import { DeletePlaylistDialog } from "@/components/delete-playlist-dialog";
+import { PlaylistCoverArtwork } from "@/components/playlist-cover-artwork";
 import { SortMenu } from "@/components/sort-menu";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,10 +14,12 @@ import {
 import { usePlayback } from "@/hooks/use-playback";
 import { formatTotalDuration } from "@/lib/format-duration";
 import { formatTrackCount } from "@/lib/format-track-count";
+import type { PlaylistCover } from "@/lib/playlist-cover";
 import { sessionSource } from "@/lib/queue/source";
 import type { SortField, TrackRow, TrackSort } from "@/lib/track-sort";
 
 export function PlaylistHeader({
+  cover,
   filter,
   filterField,
   items,
@@ -30,6 +27,7 @@ export function PlaylistHeader({
   playlist,
   sort,
 }: {
+  cover: PlaylistCover;
   filter: string | null;
   filterField: ReactNode;
   items: readonly TrackRow[];
@@ -54,12 +52,7 @@ export function PlaylistHeader({
         {playlist.tracks.length > 0 && <SortMenu onStepSort={onStepSort} sort={sort} />}
       </div>
       <div className="flex items-start gap-5 px-6 pt-1 pb-6">
-        <div
-          className="flex size-26 shrink-0 items-center justify-center rounded-lg bg-control inset-ring inset-ring-separator"
-          data-slot="playlist-cover"
-        >
-          <MusicNotesIcon aria-hidden="true" className="size-7 text-disabled" />
-        </div>
+        <PlaylistCoverArtwork cover={cover} size="header" />
         <div className="flex h-26 min-w-0 flex-1 flex-col gap-1">
           <h1 className="-mt-1 truncate text-title/7 font-bold text-primary">{playlist.title}</h1>
           {playlist.description && (

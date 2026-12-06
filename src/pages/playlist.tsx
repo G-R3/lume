@@ -6,6 +6,7 @@ import { FilterNoResults } from "@/components/filter-no-results";
 import { buttonVariants } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useMusicLibrary } from "@/hooks/use-music-library";
+import { playlistCover } from "@/lib/playlist-cover";
 import { usePlaylist } from "@/lib/playlist-query";
 import { matchesTrackFilter, parseTrackFilter } from "@/lib/track-filter";
 import { getTracksById } from "@/lib/tracks-by-id";
@@ -55,7 +56,8 @@ export function PlaylistContent({ playlist }: { playlist: PlaylistDetails }) {
   const filterRef = useRef<FilterFieldHandle>(null);
   const source = { kind: "playlist", playlistId: playlist.id, title: playlist.title } as const;
   const [sort, stepSort] = useViewSort(source);
-  const sorted = sortRows(source, playlistRows(playlist, getTracksById(library.tracks)), sort);
+  const rows = playlistRows(playlist, getTracksById(library.tracks));
+  const sorted = sortRows(source, rows, sort);
   const items = filter ? sorted.filter((row) => matchesTrackFilter(row.track, filter)) : sorted;
 
   const clearFilter = () => {
@@ -66,6 +68,7 @@ export function PlaylistContent({ playlist }: { playlist: PlaylistDetails }) {
   return (
     <main className="relative flex min-h-0 flex-1 flex-col">
       <PlaylistHeader
+        cover={playlistCover(rows.map((row) => row.track.artworkUrl))}
         filter={filter?.normalizedText ?? null}
         filterField={
           playlist.tracks.length > 0 && (
