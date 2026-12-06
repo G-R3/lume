@@ -74,6 +74,7 @@ export function TracksPage() {
               </TrackCount>
             )}
           </p>
+          <LibraryStatus notice={sources.notice} />
         </div>
         <FilterField
           aria-label="Filter tracks"
@@ -85,7 +86,6 @@ export function TracksPage() {
         />
         <SortMenu onStepSort={stepSort} sort={sort} />
       </header>
-      <LibraryStatus notice={sources.notice} />
       {(items.length > 0 || filter) && (
         <TrackList
           caption="Tracks"
