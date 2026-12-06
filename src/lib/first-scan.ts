@@ -19,8 +19,6 @@ const ROW_BLUR = 1.5;
 
 const MINIMUM_LENGTH = 0.8;
 
-const EASE_CSS_DEFAULT = [0.25, 0.1, 0.25, 1] as const;
-
 const INLINE_STYLES_TO_CLEAR = ["opacity", "transform", "filter", "background-color"];
 
 type Targets = Element | Element[] | null | undefined;
@@ -57,7 +55,6 @@ export function playFirstScan(
   };
 
   const revealLibrary = (list: HTMLElement) => {
-    const screenBackground = firstRunScreen.querySelector("main") ?? firstRunScreen;
     const scroller = list.closest<HTMLElement>("[data-scroll-container]");
     const pageHeader = document.querySelector("[data-slot=page-header]");
     const titleGroup = pageHeader?.children[0];
@@ -67,32 +64,21 @@ export function playFirstScan(
       { delay: stagger(0.03), duration: EXIT_DURATION, ease: EASE.out },
     );
 
-    const shimmer = firstRunScreen.querySelector("[data-slot=scan-glyph-shimmer]");
-
-    if (shimmer)
-      [shimmer, ...shimmer.querySelectorAll("rect")].forEach((dot) => {
-        const opacity = Number(getComputedStyle(dot).opacity);
-
-        if (dot instanceof SVGElement) dot.style.animation = "none";
-
-        animateElements(
-          dot,
-          { opacity: [opacity, 1] },
-          { duration: EXIT_DURATION, ease: EASE_CSS_DEFAULT },
-        );
-      });
-
     animateElements(
-      firstRunScreen.querySelector("[data-slot=scan-glyph]"),
+      firstRunScreen.querySelector("[data-slot=onboarding-grooves]"),
       { opacity: [1, 0] },
       { duration: EXIT_DURATION, ease: EASE.out },
     );
-    const pageColor = getComputedStyle(screenBackground).backgroundColor;
-    animateElements(
-      screenBackground,
-      { backgroundColor: [pageColor, `color-mix(in oklab, ${pageColor} 0%, transparent)`] },
-      { delay: CLEAR_DELAY, duration: CLEAR_DURATION, ease: EASE.out },
-    );
+
+    for (const background of firstRunScreen.querySelectorAll("main, [data-slot=first-run-sheet]")) {
+      const color = getComputedStyle(background).backgroundColor;
+      animateElements(
+        background,
+        { backgroundColor: [color, `color-mix(in oklab, ${color} 0%, transparent)`] },
+        { delay: CLEAR_DELAY, duration: CLEAR_DURATION, ease: EASE.out },
+      );
+    }
+
     animateElements(
       document.querySelector("[data-slot=sidebar-container][data-side=left]"),
       { opacity: [0, 1], transform: ["translateX(-12px)", "none"] },

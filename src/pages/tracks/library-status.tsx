@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { WarningIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useLibraryMutation } from "@/lib/library-query";
@@ -67,21 +68,20 @@ function Notice({
 }) {
   return (
     <div
-      className="flex h-10 shrink-0 items-center gap-3 pr-4 pl-6"
+      className="flex min-w-0 items-baseline gap-1.5 pl-1"
       data-slot="library-notice"
       role={role}
     >
-      <p className="flex min-w-0 flex-1 items-baseline gap-2">
-        <span className="max-w-full shrink-0 truncate text-body font-medium text-primary">
-          {title}
-        </span>
+      <WarningIcon aria-hidden="true" className="size-3.5 shrink-0 self-center fill-warning" />
+      <p className="flex min-w-0 items-baseline gap-2">
+        <span className="max-w-full shrink-0 truncate text-body/[18px] text-primary">{title}</span>
         {detail && (
           <span className="truncate text-meta text-secondary" title={detail}>
             {detail}
           </span>
         )}
       </p>
-      {children}
+      <div className="-my-1 flex shrink-0 items-center gap-1 self-center pl-1.5">{children}</div>
     </div>
   );
 }

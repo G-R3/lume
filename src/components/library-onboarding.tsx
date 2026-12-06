@@ -1,106 +1,69 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const GLYPH_COLUMNS = [
-  1, 2, 3, 3, 3, 2, 2, 1, 2, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 2, 2, 1, 1, 1, 2, 2, 3, 2, 2, 2, 2, 2, 1,
-  2, 2, 3, 3, 3, 2, 1,
-];
+const GROOVE_RADII = Array.from({ length: 21 }, (_, index) => 230 + index * 30);
 
-const GLYPH_ROWS = [[], [10], [8, 13], [5, 10, 15]];
+const GROOVE_FADE =
+  "repeating-conic-gradient(rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.78) 30deg, #000 60deg, rgb(0 0 0 / 0.53) 90deg, rgb(0 0 0 / 0.14) 120deg, rgb(0 0 0 / 0.1) 150deg, rgb(0 0 0 / 0.22) 180deg)";
 
-function hash(column: number, y: number, salt: number) {
-  const value = Math.sin(column * 12.9898 + y * 78.233 + salt * 37.719) * 43758.5453;
-
-  return value - Math.floor(value);
-}
-
-function twinkle(
-  column: number,
-  y: number,
-): CSSProperties & {
-  "--twinkle-duration": string;
-  "--twinkle-delay": string;
-  "--twinkle-low": number;
-} {
-  return {
-    "--twinkle-duration": `${900 + hash(column, y, 1) * 1500}ms`,
-    "--twinkle-delay": `${-hash(column, y, 2) * 2400}ms`,
-    "--twinkle-low": 0.1 + hash(column, y, 3) * 0.3,
-  };
-}
-
-function ScanGlyph({ busy }: { busy: boolean }) {
-  return (
-    <div className="relative shrink-0" data-slot="scan-glyph">
-      <GlyphDots className="fill-track" />
-      <GlyphDots
-        className={cn(
-          "absolute inset-0 fill-accent transition-opacity ease-[ease]",
-          busy ? "opacity-100 duration-250" : "opacity-0 duration-200",
-        )}
-        shimmer={busy ? "running" : "paused"}
-      />
-    </div>
-  );
-}
-
-function GlyphDots({ className, shimmer }: { className: string; shimmer?: "paused" | "running" }) {
+function DottedGrooves() {
   return (
     <svg
       aria-hidden="true"
-      className={className}
-      data-slot={shimmer ? "scan-glyph-shimmer" : undefined}
-      height="24"
-      viewBox="0 0 198 24"
-      width="198"
+      className="pointer-events-none absolute top-[calc(50%+12px)] left-1/2 -translate-x-1/2 -translate-y-1/2 stroke-primary/70"
+      data-slot="onboarding-grooves"
+      fill="none"
+      height="1680"
+      style={{ maskImage: GROOVE_FADE }}
+      viewBox="0 0 1680 1680"
+      width="1680"
     >
-      {GLYPH_COLUMNS.flatMap((dots, column) =>
-        (GLYPH_ROWS[dots] ?? []).map((y) => (
-          <rect
-            className={cn(
-              shimmer && "motion-safe:animate-glyph-twinkle",
-              shimmer === "paused" && "motion-safe:[animation-play-state:paused]",
-            )}
-            height="3"
-            key={`${column}-${y}`}
-            rx="1"
-            style={shimmer ? twinkle(column, y) : undefined}
-            width="3"
-            x={column * 5}
-            y={y}
-          />
-        )),
-      )}
+      {GROOVE_RADII.map((radius) => (
+        <circle
+          cx="840"
+          cy="840"
+          key={radius}
+          r={radius}
+          strokeDasharray="0 9.6"
+          strokeLinecap="round"
+          strokeWidth="1.25"
+        />
+      ))}
     </svg>
   );
 }
 
 export function LibraryOnboarding({
   actions,
-  busy = false,
   description,
   errorMessage,
   title,
 }: {
   actions: ReactNode;
-  busy?: boolean;
   description: string;
   errorMessage?: string | null;
   title: string;
 }) {
   return (
-    <div className="flex w-100 max-w-full flex-col items-start" data-slot="library-onboarding">
-      <ScanGlyph busy={busy} />
-      <div className="flex flex-col gap-2 pt-8" data-onboarding-part>
-        <h1 className="text-title font-semibold text-primary">{title}</h1>
-        <p className="text-copy text-secondary">{description}</p>
+    <div
+      className="relative flex w-100 max-w-full flex-col items-center text-center"
+      data-slot="library-onboarding"
+    >
+      <DottedGrooves />
+      <div className="relative flex flex-col items-center gap-2" data-onboarding-part>
+        <h1 className="text-title font-bold text-primary">{title}</h1>
+        <p className="text-body/[18px] text-secondary">{description}</p>
       </div>
-      <div className="flex items-center gap-2 pt-6" data-onboarding-part>
+      <div className="relative flex items-center gap-2 pt-6" data-onboarding-part>
         {actions}
       </div>
       {errorMessage && (
-        <p className="pt-4 text-meta text-danger" data-onboarding-part role="alert">
+        <p
+          className="absolute inset-x-0 top-full pt-4 text-meta text-danger"
+          data-onboarding-part
+          role="alert"
+        >
           {errorMessage}
         </p>
       )}
@@ -120,20 +83,32 @@ export function FirstRunScreen({
   onAddSource: () => void;
 }) {
   return (
-    <main className="flex min-h-screen flex-col bg-page text-primary">
-      <div className={cn("h-12 shrink-0", isMac && "[-webkit-app-region:drag]")} />
-      <div className="flex flex-1 justify-center px-6 pt-54">
-        <LibraryOnboarding
-          actions={
-            <Button busy={isLoading} onClick={onAddSource} type="button" variant="primary">
-              Choose folder
-            </Button>
-          }
-          busy={isLoading}
-          description="Choose a folder of audio files. Lume plays them where they are."
-          errorMessage={errorMessage}
-          title="Add your music"
+    <main className="flex min-h-screen flex-col bg-page p-2 text-primary">
+      <div
+        className="relative flex flex-1 flex-col overflow-clip rounded-xl bg-raised ring-[0.5px] ring-separator"
+        data-slot="first-run-sheet"
+      >
+        <div
+          className={cn("absolute inset-x-0 top-0 h-12", isMac && "[-webkit-app-region:drag]")}
         />
+        <div className="flex flex-1 items-center justify-center px-6 pb-6">
+          <LibraryOnboarding
+            actions={
+              <Button
+                busy={isLoading}
+                className="h-7 font-[590]"
+                onClick={onAddSource}
+                type="button"
+                variant="primary"
+              >
+                Choose folder
+              </Button>
+            }
+            description="Choose a folder of audio files. Lume plays them where they are."
+            errorMessage={errorMessage}
+            title="Add your music"
+          />
+        </div>
       </div>
     </main>
   );
