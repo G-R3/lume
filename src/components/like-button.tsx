@@ -67,7 +67,7 @@ export function LikeButton({
       type="button"
       variant="row-action"
     >
-      <span className="relative size-4">
+      <span className="relative size-3.5">
         {showsEffects && (
           <span aria-hidden="true" key={`rings-${runKey}`}>
             {pulse && (
@@ -118,7 +118,7 @@ export function LikeButton({
               showsEffects ? { duration: outline.duration, ease: outline.curve } : { duration: 0 }
             }
           >
-            <HeartIcon aria-hidden="true" className="size-4" weight="regular" />
+            <HeartIcon aria-hidden="true" className="size-3.5" weight="regular" />
           </motion.span>
         )}
         {liked && (
@@ -158,7 +158,7 @@ export function LikeButton({
                   }
             }
           >
-            <HeartIcon aria-hidden="true" className="size-4" weight="fill" />
+            <HeartIcon aria-hidden="true" className="size-3.5" weight="fill" />
           </motion.span>
         )}
         {showsEffects && sparks && (

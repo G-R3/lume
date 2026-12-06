@@ -1,3 +1,4 @@
+import { ArrowsDownUpIcon } from "@phosphor-icons/react";
 import { SortArrow } from "@/components/sort-arrow";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +15,7 @@ import {
   type SortField,
   type TrackSort,
 } from "@/lib/track-sort";
+import { cn } from "@/lib/utils";
 
 const FIELD_LABELS = SORT_FIELDS.map(({ label }) => label);
 
@@ -21,9 +23,17 @@ const DIRECTION_LABELS = [
   ...new Set(SORT_FIELDS.flatMap(({ directions }) => [directions.asc, directions.desc])),
 ];
 
-function WidestLabelSlot({ labels, shown }: { labels: readonly string[]; shown: string | null }) {
+function WidestLabelSlot({
+  className,
+  labels,
+  shown,
+}: {
+  className: string;
+  labels: readonly string[];
+  shown: string | null;
+}) {
   return (
-    <span className="grid justify-items-end">
+    <span className={cn("grid", className)}>
       {labels.map((label) => (
         <span
           aria-hidden={label !== shown}
@@ -50,13 +60,17 @@ export function SortMenu({
         render={
           <Button
             aria-label={`Sort: ${sortName(sort, sort.field)}`}
-            className="gap-1 pr-1.5 pl-2 font-normal"
+            className="h-7 gap-1.5 pr-2 pl-2.5 font-normal text-primary"
             variant="ghost"
           />
         }
       >
-        <WidestLabelSlot labels={FIELD_LABELS} shown={sortFieldInfo(sort.field).label} />
-        <SortArrow direction={sort.direction} />
+        <ArrowsDownUpIcon aria-hidden="true" className="size-3.5 text-secondary" />
+        <WidestLabelSlot
+          className="justify-items-start"
+          labels={FIELD_LABELS}
+          shown={sortFieldInfo(sort.field).label}
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" finalFocus>
         <DropdownMenuRadioGroup value={sort.field}>
@@ -74,6 +88,7 @@ export function SortMenu({
                 {option.label}
                 <span className="ml-auto flex items-center gap-1 text-meta whitespace-nowrap text-secondary">
                   <WidestLabelSlot
+                    className="justify-items-end"
                     labels={DIRECTION_LABELS}
                     shown={isSorted ? option.directions[sort.direction] : null}
                   />

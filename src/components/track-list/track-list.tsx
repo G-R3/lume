@@ -308,15 +308,15 @@ export function TrackList({
       ref={regionRef}
     >
       <div
-        className="min-h-0 flex-1 scroll-pb-18 overflow-y-auto scroll-area-scrollbar scroll-mask-end"
+        className="min-h-0 flex-1 scroll-pb-17 overflow-y-auto scroll-area-scrollbar scroll-mask-end"
         data-scroll-container
         onPointerDown={(event) => {
           if (isListBackgroundPointerDown(event)) dispatchSelection({ type: "clear" });
         }}
       >
-        <div className="@container pb-18">
+        <div className="@container pb-17">
           <table
-            className="w-full table-fixed border-separate border-spacing-0 px-2 select-none"
+            className="w-full table-fixed border-separate border-spacing-0 px-4 select-none"
             onClick={handleGridClick}
             onDoubleClick={handleGridDoubleClick}
             onPointerOver={showTruncatedText}
@@ -325,7 +325,7 @@ export function TrackList({
             role="grid"
           >
             <caption className="sr-only">{caption}</caption>
-            <TrackListHead isPlaylist={isPlaylist} onStepSort={onStepSort} sort={sort} />
+            <TrackListHead onStepSort={onStepSort} sort={sort} />
             <TrackListBody
               count={items.length}
               onReady={onReady}

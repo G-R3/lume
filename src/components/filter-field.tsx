@@ -1,4 +1,4 @@
-import { FunnelSimpleIcon } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import {
   type ComponentProps,
   type KeyboardEvent,
@@ -56,7 +56,12 @@ export function FilterField({
   };
 
   return (
-    <InputGroup className={cn("bg-raised", className)}>
+    <InputGroup
+      className={cn(
+        "h-7 inset-ring-0 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5",
+        className,
+      )}
+    >
       <InputGroupInput
         {...props}
         onBlur={(event) => {
@@ -72,10 +77,10 @@ export function FilterField({
         ref={inputRef}
         value={value}
       />
-      <InputGroupAddon>
-        <FunnelSimpleIcon aria-hidden="true" />
+      <InputGroupAddon className="pl-2">
+        <MagnifyingGlassIcon aria-hidden="true" />
       </InputGroupAddon>
-      <InputGroupAddon align="inline-end">
+      <InputGroupAddon align="inline-end" className="has-[>kbd]:pr-2">
         <FilterFieldHint clearsOnEscape={isFocused && value !== ""} />
       </InputGroupAddon>
     </InputGroup>
@@ -83,5 +88,9 @@ export function FilterField({
 }
 
 function FilterFieldHint({ clearsOnEscape }: { clearsOnEscape: boolean }) {
-  return <Kbd aria-hidden="true">{clearsOnEscape ? "esc" : "/"}</Kbd>;
+  return (
+    <Kbd aria-hidden="true" className="min-w-0 px-0 font-sans inset-ring-0">
+      {clearsOnEscape ? "esc" : "/"}
+    </Kbd>
+  );
 }
