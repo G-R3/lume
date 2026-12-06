@@ -2,7 +2,6 @@ import { Slider } from "@base-ui/react/slider";
 import {
   PauseIcon,
   PlayIcon,
-  QueueIcon,
   ShuffleAngularIcon,
   SkipBackIcon,
   SkipForwardIcon,
@@ -10,53 +9,33 @@ import {
   SpeakerSlashIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { Track } from "@shared/library";
 import { TrackArtwork } from "@/components/track-artwork";
 import { Button } from "@/components/ui/button";
-import { useSidebar } from "@/components/ui/sidebar";
 import { usePlayback, usePlaybackTime } from "@/hooks/use-playback";
 import { pausesOnToggle } from "@/lib/playback-phase";
 import { formatArtists } from "@/lib/format-artist";
 import { formatDuration } from "@/lib/format-duration";
 import { cn } from "@/lib/utils";
 
-const WAVEFORM = [
-  1, 1, 2, 2, 3, 3, 2, 3, 2, 3, 2, 2, 2, 2, 1, 2, 2, 3, 2, 2, 3, 2, 3, 3, 2, 2, 2, 2, 1, 2, 2, 2, 2,
-  1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4, 4, 3, 2, 3, 1, 2, 2, 1, 1, 1, 2, 2, 2, 3, 2, 3, 3, 3, 3,
-  4, 4, 3, 3, 2, 2, 2, 2, 2, 2, 2, 3, 2, 3, 2, 2, 2, 2, 1,
-];
-
-export function AudioPlayerControls({
-  queueOpen,
-  toggleQueue,
-}: {
-  queueOpen: boolean;
-  toggleQueue: () => void;
-}) {
+export function AudioPlayerControls() {
   const playback = usePlayback();
-  const sidebar = useSidebar();
 
   return (
     <header
       aria-label="Player"
-      className={cn(
-        "@container/player flex h-12 w-full shrink-0 items-center border-b border-separator bg-page px-4 pt-px select-none [&_button]:motion-reduce:transition-none [&_button]:motion-reduce:active:not-data-disabled:scale-100",
-        window.lume.isMac && "[-webkit-app-region:drag]",
-      )}
+      className="flex h-18 w-full shrink-0 items-center px-5 select-none [&_button]:motion-reduce:transition-none [&_button]:motion-reduce:active:not-data-disabled:scale-100"
       data-slot="player"
     >
-      {sidebar.state === "collapsed" && <div aria-hidden="true" className="w-52 shrink-0" />}
-      <div aria-hidden="true" className="flex-1" />
-      <div className="flex min-w-0 items-center gap-4" data-slot="player-unit">
-        <div
-          className="flex shrink-0 items-center gap-1 [&_button]:[-webkit-app-region:no-drag]"
-          data-slot="player-transport"
-        >
+      <PlayerMetadata track={playback.activeTrack} />
+      <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5" data-slot="player-unit">
+        <div className="flex items-center gap-1.25" data-slot="player-transport">
           <Button
             aria-label="Shuffle"
             aria-pressed={playback.shuffleEnabled}
             className={cn(
+              "size-7",
               playback.shuffleEnabled &&
                 "text-accent hover:not-data-disabled:text-accent focus-visible:text-accent",
             )}
@@ -70,18 +49,18 @@ export function AudioPlayerControls({
           </Button>
           <Button
             aria-label="Previous track"
-            className="text-primary"
+            className="size-7 text-primary"
             disabled={!playback.activeTrack}
             onClick={playback.previous}
             size="icon"
             type="button"
             variant="ghost"
           >
-            <SkipBackIcon aria-hidden="true" weight="fill" />
+            <SkipBackIcon aria-hidden="true" className="size-4.5" weight="fill" />
           </Button>
           <Button
             aria-label={pausesOnToggle(playback.phase) ? "Pause" : "Play"}
-            className="relative rounded-full"
+            className="relative mx-1.5 size-8.5 rounded-full"
             data-phase={playback.phase.kind}
             disabled={!playback.activeTrack}
             onClick={playback.togglePlayback}
@@ -105,154 +84,99 @@ export function AudioPlayerControls({
           </Button>
           <Button
             aria-label="Next track"
-            className="text-primary"
+            className="size-7 text-primary"
             disabled={!playback.canGoNext}
             onClick={playback.next}
             size="icon"
             type="button"
             variant="ghost"
           >
-            <SkipForwardIcon aria-hidden="true" weight="fill" />
+            <SkipForwardIcon aria-hidden="true" className="size-4.5" weight="fill" />
           </Button>
+          <span aria-hidden="true" className="size-7" />
         </div>
-        <PlayerDisplay />
-        <div
-          className="flex shrink-0 items-center gap-1 [&_button]:[-webkit-app-region:no-drag]"
-          data-slot="player-utilities"
-        >
-          <Button
-            aria-label={playback.isMuted ? "Unmute audio" : "Mute audio"}
-            aria-pressed={playback.isMuted}
-            onClick={playback.toggleMute}
-            size="icon"
-            type="button"
-            variant="toolbar"
-          >
-            {playback.isMuted ? (
-              <SpeakerSlashIcon aria-hidden="true" />
-            ) : (
-              <SpeakerHighIcon aria-hidden="true" />
-            )}
-          </Button>
-          <Slider.Root
-            aria-label="Volume"
-            className="mr-2 hidden w-12 @min-[700px]/player:block [-webkit-app-region:no-drag]"
-            data-slot="player-volume"
-            format={{ style: "percent" }}
-            largeStep={0.1}
-            max={1}
-            min={0}
-            onValueChange={playback.setVolume}
-            step={0.01}
-            thumbAlignment="center"
-            value={playback.isMuted ? 0 : playback.volume}
-          >
-            <Slider.Control className="group/volume relative flex h-8 cursor-pointer touch-none items-center rounded-xs has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
-              <Slider.Track className="relative h-0.5 w-full overflow-hidden rounded-xs bg-track">
-                <Slider.Indicator className="h-full bg-inverse" />
-              </Slider.Track>
-              <Slider.Thumb
-                aria-label="Volume"
-                className="absolute size-2 rounded-full bg-inverse opacity-0 group-hover/volume:opacity-100 group-has-focus-visible/volume:opacity-100 data-dragging:opacity-100 [&_input]:outline-none"
-              />
-            </Slider.Control>
-          </Slider.Root>
-          <Button
-            aria-controls="queue-sidebar"
-            aria-expanded={queueOpen}
-            aria-label={queueOpen ? "Close queue sidebar" : "Open queue sidebar"}
-            onClick={toggleQueue}
-            size="icon"
-            type="button"
-            variant="toolbar"
-          >
-            <QueueIcon aria-hidden="true" weight={queueOpen ? "fill" : "regular"} />
-          </Button>
-        </div>
+        <PlayerProgress key={playback.activeQueueItemId} />
       </div>
-      <div aria-hidden="true" className="flex-1" />
-      <span aria-hidden="true" className="hidden w-13 shrink-0 @min-[984px]/player:block" />
       <div
-        aria-hidden="true"
-        className={cn(
-          "shrink-[100000]",
-          sidebar.state === "collapsed"
-            ? "w-52 @min-[984px]/player:w-39"
-            : "w-(--sidebar-width) @min-[984px]/player:w-[calc(var(--sidebar-width)-var(--spacing)*13)]",
-        )}
-      />
+        className="flex w-[clamp(--spacing(75),25vw,--spacing(90))] shrink-0 items-center justify-end gap-1"
+        data-slot="player-utilities"
+      >
+        <Button
+          aria-label={playback.isMuted ? "Unmute audio" : "Mute audio"}
+          aria-pressed={playback.isMuted}
+          className="size-7 [&_svg]:size-3.5"
+          onClick={playback.toggleMute}
+          size="icon"
+          type="button"
+          variant="toolbar"
+        >
+          {playback.isMuted ? (
+            <SpeakerSlashIcon aria-hidden="true" />
+          ) : (
+            <SpeakerHighIcon aria-hidden="true" />
+          )}
+        </Button>
+        <Slider.Root
+          aria-label="Volume"
+          className="w-25"
+          data-slot="player-volume"
+          format={{ style: "percent" }}
+          largeStep={0.1}
+          max={1}
+          min={0}
+          onValueChange={playback.setVolume}
+          step={0.01}
+          thumbAlignment="center"
+          value={playback.isMuted ? 0 : playback.volume}
+        >
+          <Slider.Control className="group/volume relative flex h-4 cursor-pointer touch-none items-center">
+            <Slider.Track className="relative h-1 w-full overflow-hidden rounded-xs bg-track">
+              <Slider.Indicator className="h-full rounded-xs bg-(--color-text-secondary)" />
+            </Slider.Track>
+            <Slider.Thumb
+              aria-label="Volume"
+              className="absolute size-3 rounded-full bg-inverse-hover opacity-0 group-hover/volume:opacity-100 has-focus-visible:opacity-100 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus data-dragging:opacity-100 [&_input]:outline-none"
+            />
+          </Slider.Control>
+        </Slider.Root>
+      </div>
     </header>
   );
 }
 
-function PlayerDisplay() {
-  const playback = usePlayback();
-
+function PlayerMetadata({ track }: { track: Track | null }) {
   return (
     <div
-      className="@container/display relative flex h-10 w-130 min-w-0 max-w-full items-center gap-2 overflow-hidden rounded-lg bg-raised py-1 pr-3 pl-1 ring-1 ring-separator ring-inset"
-      data-slot="player-display"
+      className="flex w-[clamp(--spacing(75),25vw,--spacing(90))] shrink-0 items-center gap-3"
+      data-slot="player-track"
     >
-      <div className="absolute inset-x-0 top-1 grid px-3 pl-1">
-        <PlayerMetadata track={playback.activeTrack} />
-      </div>
-      <span aria-hidden="true" className="size-8 shrink-0" />
-      <div className="min-w-0 flex-1 pt-4">
-        <PlayerProgress key={playback.activeQueueItemId} />
-      </div>
-    </div>
-  );
-}
-
-function PlayerMetadata({ track }: { track: Track | null }) {
-  const artist = formatArtists(track?.artists);
-
-  const format = track
-    ? [
-        track.format.toUpperCase(),
-        track.sampleRate
-          ? `${track.sampleRate / 1000}${track.bitsPerSample ? `/${track.bitsPerSample}` : ""}`
-          : null,
-      ]
-        .filter(Boolean)
-        .join(" ")
-    : null;
-
-  return (
-    <div className="flex min-w-0 items-start gap-2">
       {track ? (
-        <TrackArtwork artworkUrl={track.artworkUrl} className="size-8 bg-selected" />
+        <TrackArtwork artworkUrl={track.artworkUrl} className="size-12" />
       ) : (
         <span
-          className="block size-8 shrink-0 rounded-sm bg-selected"
+          className="block size-12 shrink-0 rounded-sm bg-raised"
           data-slot="player-idle-artwork"
         />
       )}
-      <div className="flex h-4 min-w-0 flex-1 items-center gap-2 text-meta">
+      <div className="flex min-w-0 flex-col">
         <bdi
-          className={cn("min-w-0 truncate", track ? "font-medium text-primary" : "text-secondary")}
+          className={cn(
+            "truncate",
+            track ? "text-body font-semibold text-primary" : "text-meta text-secondary",
+          )}
           data-slot="player-title"
           title={track?.title}
         >
           {track?.title ?? "Double-click a track to play"}
         </bdi>
         {track && (
-          <>
-            <bdi
-              className="min-w-[min(--spacing(24),50%)] flex-1 truncate text-left text-secondary"
-              data-slot="player-artist"
-              title={artist}
-            >
-              {artist}
-            </bdi>
-            <span
-              className="hidden shrink-0 font-mono text-secondary @min-[900px]/player:block"
-              data-slot="player-format"
-              title={format ?? undefined}
-            >
-              {format}
-            </span>
-          </>
+          <bdi
+            className="truncate text-meta text-secondary"
+            data-slot="player-artist"
+            title={formatArtists(track.artists)}
+          >
+            {formatArtists(track.artists)}
+          </bdi>
         )}
       </div>
     </div>
@@ -263,7 +187,6 @@ function PlayerProgress() {
   const playback = usePlayback();
   const currentTime = usePlaybackTime();
   const [previewTime, setPreviewTime] = useState<number | null>(null);
-  const [hoverProgress, setHoverProgress] = useState<number | null>(null);
   const displayedTime = Math.max(0, Math.min(previewTime ?? currentTime, playback.duration));
 
   const elapsed = !playback.activeTrack
@@ -279,10 +202,13 @@ function PlayerProgress() {
       : "--:--";
 
   return (
-    <div className="group/progress flex h-4 min-w-0 items-center gap-2" data-slot="player-progress">
+    <div
+      className="group/progress flex w-120 max-w-full items-center gap-3"
+      data-slot="player-progress"
+    >
       <span
         className={cn(
-          "shrink-0 font-mono text-meta tabular-nums group-has-data-dragging/progress:text-primary",
+          "w-8.5 shrink-0 text-right text-small tabular-nums group-has-data-dragging/progress:text-primary",
           !playback.activeTrack
             ? "text-disabled"
             : previewTime !== null
@@ -296,48 +222,29 @@ function PlayerProgress() {
       {playback.activeTrack ? (
         <Slider.Root
           aria-label="Playback position in seconds"
-          className="w-85 min-w-0 shrink @min-[504px]/display:shrink-0 [-webkit-app-region:no-drag]"
+          className="min-w-0 flex-1"
           data-slot="player-seek"
           disabled={playback.duration <= 0}
           largeStep={10}
           max={playback.duration > 0 ? playback.duration : 1}
           min={0}
-          onPointerCancel={() => {
-            setPreviewTime(null);
-            setHoverProgress(null);
-          }}
+          onPointerCancel={() => setPreviewTime(null)}
           onValueChange={setPreviewTime}
           onValueCommitted={(value) => {
             playback.seek(value);
             setPreviewTime(null);
-            setHoverProgress(null);
           }}
           step={0.001}
           thumbAlignment="edge"
           value={displayedTime}
         >
-          <Slider.Control
-            className="group/seek relative -my-1 flex h-6 cursor-pointer touch-none items-center data-disabled:cursor-default data-disabled:opacity-disabled"
-            onPointerDown={() => setHoverProgress(null)}
-            onPointerLeave={() => setHoverProgress(null)}
-            onPointerMove={(event) => {
-              if (playback.duration <= 0) return;
-              const bounds = event.currentTarget.getBoundingClientRect();
-              setHoverProgress(
-                Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width)),
-              );
-            }}
-            onPointerUp={() => setHoverProgress(null)}
-          >
-            <Slider.Track className="relative h-3 w-full overflow-clip rounded-xs group-has-focus-visible/seek:outline-2 group-has-focus-visible/seek:outline-offset-2 group-has-focus-visible/seek:outline-focus">
-              <PlayerWaveform
-                hoverProgress={previewTime === null ? hoverProgress : null}
-                progress={playback.duration > 0 ? displayedTime / playback.duration : 0}
-              />
+          <Slider.Control className="group/seek relative flex h-3.5 cursor-pointer touch-none items-center data-disabled:cursor-default data-disabled:opacity-disabled">
+            <Slider.Track className="relative h-1 w-full overflow-hidden rounded-xs bg-track">
+              <Slider.Indicator className="h-full rounded-xs bg-inverse" />
             </Slider.Track>
             <Slider.Thumb
               aria-label="Playback position in seconds"
-              className="absolute size-0 opacity-0 [&_input]:outline-none"
+              className="absolute size-3 rounded-full bg-inverse-hover opacity-0 group-hover/seek:not-data-disabled:opacity-100 has-focus-visible:opacity-100 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus data-dragging:opacity-100 [&_input]:outline-none"
               onKeyDown={(event) => {
                 if (playback.duration <= 0) return;
 
@@ -359,22 +266,16 @@ function PlayerProgress() {
                 event.stopPropagation();
                 playback.seek(Math.max(0, Math.min(value, playback.duration)));
                 setPreviewTime(null);
-                setHoverProgress(null);
               }}
             />
           </Slider.Control>
         </Slider.Root>
       ) : (
-        <span
-          className="relative h-3 w-85 min-w-0 shrink overflow-clip @min-[504px]/display:shrink-0"
-          data-slot="player-idle-progress"
-        >
-          <PlayerWaveform hoverProgress={null} idle progress={0} />
-        </span>
+        <span className="h-1 min-w-0 flex-1 rounded-xs bg-track" data-slot="player-idle-progress" />
       )}
       <span
         className={cn(
-          "shrink-0 font-mono text-meta tabular-nums",
+          "w-8.5 shrink-0 text-small tabular-nums",
           playback.activeTrack ? "text-secondary" : "text-disabled",
         )}
         data-slot="player-remaining"
@@ -382,75 +283,5 @@ function PlayerProgress() {
         {remaining}
       </span>
     </div>
-  );
-}
-
-function PlayerWaveform({
-  progress,
-  hoverProgress,
-  idle = false,
-}: {
-  progress: number;
-  hoverProgress: number | null;
-  idle?: boolean;
-}) {
-  const ref = useRef<SVGSVGElement>(null);
-  const id = useId();
-  const [width, setWidth] = useState(340);
-  const columns = Math.max(0, Math.min(WAVEFORM.length, Math.floor(width / 4)));
-  const playedEnd = Math.min(progress, hoverProgress ?? progress) * width;
-  const hoverEnd = Math.max(progress, hoverProgress ?? progress) * width;
-
-  useLayoutEffect(() => {
-    const track = ref.current?.parentElement;
-
-    if (!track) return;
-
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) setWidth(entry.contentRect.width);
-    });
-
-    observer.observe(track);
-
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <svg
-      aria-hidden="true"
-      className="absolute top-0 left-0 fill-none"
-      height="12"
-      ref={ref}
-      width="340"
-    >
-      <defs>
-        <clipPath id={`${id}-played`}>
-          <rect height="12" width={playedEnd} />
-        </clipPath>
-        <clipPath id={`${id}-hover`}>
-          <rect height="12" width={hoverEnd - playedEnd} x={playedEnd} />
-        </clipPath>
-        <clipPath id={`${id}-remaining`}>
-          <rect height="12" width={Math.max(0, width - hoverEnd)} x={hoverEnd} />
-        </clipPath>
-        <g id={`${id}-dots`}>
-          {WAVEFORM.slice(0, columns).flatMap((level, column) =>
-            Array.from({ length: idle ? 1 : level }, (_, row) => (
-              <rect
-                height="2"
-                key={`${column}-${row}`}
-                rx="0.5"
-                width="2"
-                x={column * 4 + 1}
-                y={idle ? 5 : Math.floor((12 - (level * 3 - 1)) / 2) + row * 3}
-              />
-            )),
-          )}
-        </g>
-      </defs>
-      <use className="fill-accent" clipPath={`url(#${id}-played)`} href={`#${id}-dots`} />
-      <use className="fill-accent/60" clipPath={`url(#${id}-hover)`} href={`#${id}-dots`} />
-      <use className="fill-track" clipPath={`url(#${id}-remaining)`} href={`#${id}-dots`} />
-    </svg>
   );
 }

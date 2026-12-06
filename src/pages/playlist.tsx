@@ -14,6 +14,7 @@ import { useViewSort } from "@/lib/view-sort";
 import { PlaylistHeader } from "@/pages/playlist/playlist-header";
 import { TrackList } from "@/components/track-list/track-list";
 import { TrackListSkeleton } from "@/components/track-list/track-list-skeleton";
+import { cn } from "@/lib/utils";
 
 export function PlaylistPage() {
   const navigate = useNavigate();
@@ -70,7 +71,7 @@ export function PlaylistContent({ playlist }: { playlist: PlaylistDetails }) {
           playlist.tracks.length > 0 && (
             <FilterField
               aria-label={`Filter ${playlist.title}`}
-              className="w-56"
+              className="w-50"
               onValueChange={setFilterText}
               placeholder="Filter tracks"
               ref={filterRef}
@@ -84,18 +85,16 @@ export function PlaylistContent({ playlist }: { playlist: PlaylistDetails }) {
         sort={sort}
       />
       {playlist.tracks.length === 0 ? (
-        <div className="flex flex-1 justify-center border-t border-separator px-6 pt-24">
-          <div className="flex w-100 flex-col gap-2" data-slot="playlist-empty">
-            <h2 className="text-heading font-semibold text-primary">Nothing here yet</h2>
-            <p className="text-copy text-secondary">
+        <div className="flex flex-col items-center gap-4 px-6 pt-18" data-slot="playlist-empty">
+          <div className="flex flex-col items-center gap-1 text-center">
+            <h2 className="text-heading font-semibold text-primary">No tracks yet</h2>
+            <p className="text-body/4.5 text-secondary">
               Open a track’s menu and choose Add to playlist.
             </p>
-            <div className="pt-4">
-              <Link className={buttonVariants({ variant: "secondary" })} to="/">
-                Browse tracks
-              </Link>
-            </div>
           </div>
+          <Link className={cn(buttonVariants({ variant: "secondary" }), "h-7")} to="/">
+            Browse tracks
+          </Link>
         </div>
       ) : (
         <TrackList
@@ -120,14 +119,18 @@ export function PlaylistPageSkeleton({ playlistId }: { playlistId: number }) {
 
   return (
     <main aria-busy="true" aria-label="Loading playlist" className="flex min-h-0 flex-1 flex-col">
-      <header aria-hidden="true" className="flex h-22 shrink-0 items-center gap-4 pr-4 pl-6">
-        <span className="grid flex-1 grid-cols-[minmax(0,1fr)_auto] items-center justify-items-start gap-x-4 gap-y-1">
-          <span className="h-4 w-50 rounded-sm bg-raised" />
-          <span className="flex translate-y-0.75 items-center gap-2 pr-10">
-            <span className="h-8 w-17 rounded-md bg-raised" />
-            <span className="h-8 w-22 rounded-md bg-raised" />
+      <header aria-hidden="true" className="shrink-0">
+        <span className="block h-13" />
+        <span className="flex items-start gap-5 px-6 pt-1 pb-6">
+          <span className="size-26 shrink-0 rounded-lg bg-control" />
+          <span className="flex h-26 flex-1 flex-col gap-3">
+            <span className="mt-1 h-4 w-50 rounded-sm bg-control" />
+            <span className="h-2 w-30 rounded-xs bg-control" />
+            <span className="mt-auto flex gap-2">
+              <span className="h-7 w-17 rounded-md bg-control" />
+              <span className="h-7 w-22 rounded-md bg-control" />
+            </span>
           </span>
-          <span className="col-start-1 my-1 h-2 w-80 rounded-xs bg-raised" />
         </span>
       </header>
       <TrackListSkeleton isPlaylist sort={sort} />

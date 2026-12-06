@@ -21,20 +21,20 @@ export function TrackListSkeleton({ isPlaylist, sort }: { isPlaylist: boolean; s
               {isPlaylist && <td />}
               <td className="pl-4">
                 <div className="flex items-center gap-2">
-                  <span className="size-8 shrink-0 rounded-sm bg-raised" />
+                  <span className="size-8 shrink-0 rounded-sm bg-control" />
                   <span className="flex flex-col gap-1.5">
-                    <span className="h-2 rounded-xs bg-raised" style={{ width: title }} />
-                    <span className="h-2 rounded-xs bg-raised" style={{ width: artist }} />
+                    <span className="h-2 rounded-xs bg-control" style={{ width: title }} />
+                    <span className="h-2 rounded-xs bg-control" style={{ width: artist }} />
                   </span>
                 </div>
               </td>
               <td className="hidden pl-4 @3xl:table-cell">
-                <span className="block h-2 rounded-xs bg-raised" style={{ width: album }} />
+                <span className="block h-2 rounded-xs bg-control" style={{ width: album }} />
               </td>
               <td className="hidden @3xl:table-cell" />
               <td />
               <td className="pr-4">
-                <span className="ml-auto block h-2 w-7 rounded-xs bg-raised" />
+                <span className="ml-auto block h-2 w-7 rounded-xs bg-control" />
               </td>
             </tr>
           ))}
