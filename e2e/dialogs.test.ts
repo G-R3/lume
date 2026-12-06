@@ -32,7 +32,7 @@ it("keeps the delete dialog open while the playlist is being deleted", async () 
   await window.getByRole("link", { name: "Mix" }).click({ button: "right" });
   await window.getByRole("menuitem", { name: "Delete playlist" }).click();
   await holdReplies(window, LUME_CHANNELS.deletePlaylist);
-  await alert.getByRole("button", { name: /Delete playlist/ }).click();
+  await alert.getByRole("button", { exact: true, name: "Delete" }).click();
 
   await expectStaysOpenWhileSaving(window, alert);
 });
