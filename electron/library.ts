@@ -1,4 +1,5 @@
 import { realpath, stat } from "node:fs/promises";
+import { homedir } from "node:os";
 import { isAbsolute, relative } from "node:path";
 import {
   and,
@@ -16,6 +17,7 @@ import {
   type LibrarySource,
   type SetTracksLikedInput,
   type SourceStatus,
+  type TrackFile,
   type TracksLikedResult,
 } from "@shared/library";
 import {
@@ -540,16 +542,46 @@ export function getTrackPath(trackId: number) {
   );
 }
 
-export async function hasTrackFile(trackId: number) {
+export function getTrackFile(trackId: number, homeDirectory = homedir()): TrackFile | null {
+  const file = getDatabase()
+    .select({ path: TracksTable.path, size: TracksTable.fileSize })
+    .from(TracksTable)
+    .where(eq(TracksTable.id, trackId))
+    .get();
+
+  return file ? { displayPath: shortenHome(file.path, homeDirectory), size: file.size } : null;
+}
+
+function shortenHome(path: string, homeDirectory: string) {
+  const fromHome = relative(homeDirectory, path);
+
+  if (
+    process.platform === "win32" ||
+    !fromHome ||
+    fromHome.startsWith("..") ||
+    isAbsolute(fromHome)
+  ) {
+    return path;
+  }
+
+  return `~/${fromHome}`;
+}
+
+export async function getExistingTrackPath(trackId: number) {
   const path = getTrackPath(trackId);
 
-  return (
-    path !== null &&
-    (await stat(path).then(
-      (file) => file.isFile(),
-      () => false,
-    ))
+  if (path === null) return null;
+
+  const isFile = await stat(path).then(
+    (file) => file.isFile(),
+    () => false,
   );
+
+  return isFile ? path : null;
+}
+
+export async function hasTrackFile(trackId: number) {
+  return (await getExistingTrackPath(trackId)) !== null;
 }
 
 function getStoredTrackFingerprints(database: LibraryDatabase, sourceId: number) {
