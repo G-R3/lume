@@ -151,7 +151,10 @@ function PlaylistSidebarItem({
   const isActive = params.playlistId === playlist.id;
 
   const menuItems = (
-    <DropdownMenuItem onClick={() => setDeleteOpen(true)} variant="danger">
+    <DropdownMenuItem
+      className="h-6 pr-3 [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
+      onClick={() => setDeleteOpen(true)}
+    >
       <TrashIcon aria-hidden="true" />
       Delete playlist
     </DropdownMenuItem>
@@ -203,9 +206,9 @@ function PlaylistSidebarItem({
           >
             <DotsThreeIcon aria-hidden="true" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent>{menuItems}</DropdownMenuContent>
+          <DropdownMenuContent className="inset-ring-0">{menuItems}</DropdownMenuContent>
         </DropdownMenu>
-        <DropdownMenuContent side="right" sideOffset={0}>
+        <DropdownMenuContent className="inset-ring-0" side="right" sideOffset={0}>
           {menuItems}
         </DropdownMenuContent>
       </ContextMenu.Root>

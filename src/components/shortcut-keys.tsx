@@ -29,9 +29,9 @@ export function ShortcutKeys({ chord }: { chord: PlatformChord }) {
 
   return (
     <span aria-hidden="true" className="inline-flex items-center">
-      {mod && <CommandIcon className="size-3" weight="bold" />}
-      {shift && <ArrowFatUpIcon className="size-3" weight="bold" />}
       {alt && <OptionIcon className="size-3" weight="bold" />}
+      {shift && <ArrowFatUpIcon className="size-3" weight="bold" />}
+      {mod && <CommandIcon className="size-3" weight="bold" />}
       {KeyIcon ? <KeyIcon className="size-3" weight="bold" /> : keyName(key)}
     </span>
   );

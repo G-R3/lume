@@ -1,5 +1,5 @@
 import { ContextMenu } from "@base-ui/react/context-menu";
-import { BackspaceIcon, DotsThreeIcon, MinusCircleIcon } from "@phosphor-icons/react";
+import { BackspaceIcon, DotsThreeIcon } from "@phosphor-icons/react";
 import { type ReactNode, type Ref, useRef, useState } from "react";
 import type { Track } from "@shared/library";
 import { TrackArtwork } from "@/components/track-artwork";
@@ -266,10 +266,15 @@ function QueueRow({
   const unavailable = !track?.available;
 
   const menuItems = (
-    <DropdownMenuItem onClick={onRemove} variant="danger">
-      <MinusCircleIcon aria-hidden="true" />
+    <DropdownMenuItem
+      className="h-6 pr-3 [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
+      onClick={onRemove}
+    >
       Remove from queue
-      <DropdownMenuShortcut aria-hidden="true" className="flex pl-2">
+      <DropdownMenuShortcut
+        aria-hidden="true"
+        className="flex pl-2 font-sans text-body tracking-[0.04em]"
+      >
         <BackspaceIcon className="size-3" weight="bold" />
       </DropdownMenuShortcut>
     </DropdownMenuItem>
@@ -292,7 +297,7 @@ function QueueRow({
         </button>
         <QueueRowMenu title={title}>{menuItems}</QueueRowMenu>
       </ContextMenu.Trigger>
-      <DropdownMenuContent side="right" sideOffset={0}>
+      <DropdownMenuContent className="inset-ring-0" side="right" sideOffset={0}>
         {menuItems}
       </DropdownMenuContent>
     </ContextMenu.Root>
@@ -361,7 +366,9 @@ function QueueRowMenu({ children, title }: { children: ReactNode; title: string 
       >
         <DotsThreeIcon aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">{children}</DropdownMenuContent>
+      <DropdownMenuContent align="end" className="inset-ring-0">
+        {children}
+      </DropdownMenuContent>
     </DropdownMenu>
   );
 }

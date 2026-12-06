@@ -181,8 +181,11 @@ function FolderRow({ folder }: { folder: FolderPresentation }) {
             >
               <DotsThreeIcon aria-hidden="true" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={onForget} variant="danger">
+            <DropdownMenuContent align="end" className="inset-ring-0">
+              <DropdownMenuItem
+                className="h-6 pr-3 [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
+                onClick={onForget}
+              >
                 <FolderMinusIcon aria-hidden="true" />
                 Forget folder
               </DropdownMenuItem>
