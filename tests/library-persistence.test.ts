@@ -2,7 +2,7 @@ import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { openTestDatabase } from "./helpers/database";
 import { getActiveSource, libraryTracks, readLibrary, scanWith } from "./helpers/library";
 import { createTemporaryFolder } from "./helpers/temp-folder";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import { closeDatabase } from "../electron/database";
 import {
@@ -10,7 +10,9 @@ import {
   enableSource,
   forgetSource,
   getArtworkData,
+  getExistingTrackPath,
   getSources,
+  getTrackFile,
   getTrackPath,
   saveSource,
   scanSource,
@@ -376,6 +378,30 @@ describe("track persistence", () => {
       metadata_version: TRACK_METADATA_VERSION,
       modified_at: modifiedAt,
     });
+  });
+
+  it("reads where a track's file lives and finds it gone once deleted", async () => {
+    await openTestDatabase();
+    const folder = await createTemporaryFolder("lume-source-");
+    const trackPath = join(folder, "song.mp3");
+    await writeFile(trackPath, "twelve bytes");
+    const source = await saveSource(folder);
+    await scanWith(source.id, await scanAudioFiles(folder));
+    const track = libraryTracks()[0];
+
+    if (!track) throw new Error("Expected the scanned track to be stored");
+
+    expect(getTrackFile(track.id, dirname(folder))).toEqual({
+      displayPath: `~/${basename(folder)}/song.mp3`,
+      size: 12,
+    });
+    expect(getTrackFile(track.id, join(folder, "elsewhere"))?.displayPath).toBe(trackPath);
+    expect(getTrackFile(999_999)).toBeNull();
+    await expect(getExistingTrackPath(track.id)).resolves.toBe(trackPath);
+
+    await rm(trackPath);
+
+    await expect(getExistingTrackPath(track.id)).resolves.toBeNull();
   });
 
   it("keeps the same track ID when the same path is scanned again", async () => {

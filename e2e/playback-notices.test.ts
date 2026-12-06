@@ -17,7 +17,7 @@ function paintedCopies(window: Page, text: string) {
     ) =>
       elements.flatMap((element) =>
         element.getBoundingClientRect().width > 1
-          ? [element.closest("#queue-sidebar") ? "sidebar" : "page"]
+          ? [element.closest("#right-sidebar") ? "sidebar" : "page"]
           : [],
       ),
   );
@@ -55,8 +55,8 @@ it("shows each playback notice once and announces it from one stable alert", asy
   ]);
   expect(await alert.count(), "one alert with the queue closed").toBe(1);
 
-  await toggleQueue("Open queue sidebar");
-  await window.locator("#queue-sidebar").getByText(alphaNotice).waitFor();
+  await toggleQueue("Open right sidebar");
+  await window.locator("#right-sidebar").getByText(alphaNotice).waitFor();
   expect(await paintedCopies(window, alphaNotice), "one sidebar copy with the queue open").toEqual([
     "sidebar",
   ]);
@@ -66,8 +66,8 @@ it("shows each playback notice once and announces it from one stable alert", asy
     "opening the queue keeps the same alert node",
   ).toBe(true);
 
-  await toggleQueue("Close queue sidebar");
-  await window.locator("#queue-sidebar").getByText(alphaNotice).waitFor({ state: "detached" });
+  await toggleQueue("Close right sidebar");
+  await window.locator("#right-sidebar").getByText(alphaNotice).waitFor({ state: "detached" });
   expect(await paintedCopies(window, alphaNotice), "one page copy after closing the queue").toEqual(
     ["page"],
   );
@@ -77,10 +77,10 @@ it("shows each playback notice once and announces it from one stable alert", asy
     "closing the queue keeps the same alert node",
   ).toBe(true);
 
-  await toggleQueue("Open queue sidebar");
+  await toggleQueue("Open right sidebar");
   await rename(join(sourceDirectory, "charlie.wav"), join(sourceDirectory, "charlie.moved"));
   await tracks.getByRole("row", { name: /charlie/ }).dblclick();
-  await window.locator("#queue-sidebar").getByText(charlieNotice).waitFor();
+  await window.locator("#right-sidebar").getByText(charlieNotice).waitFor();
   expect(
     await paintedCopies(window, charlieNotice),
     "one sidebar copy of a notice that arrives with the queue open",

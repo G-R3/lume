@@ -10,6 +10,8 @@ import type {
   PlaylistRead,
   RemovePlaylistTracksInput,
   SetTracksLikedInput,
+  ShowTrackInFolderResult,
+  TrackFile,
   TracksLikedResult,
 } from "./library";
 import type { LibrarySnapshotJson } from "./library-json";
@@ -36,6 +38,7 @@ export type LumeInvokeApi = {
   loadLibraryState: () => Promise<LibraryState>;
   loadPlaybackSession: () => Promise<SavedPlaybackSession | null>;
   loadPlaylist: (playlistId: number) => Promise<PlaylistRead>;
+  loadTrackFile: (trackId: number) => Promise<TrackFile | null>;
   openDataFolder: () => Promise<void>;
   removePlaylistTracks: (input: RemovePlaylistTracksInput) => Promise<LibraryRevision>;
   rescanSource: (sourceId: number) => Promise<LibraryRevision>;
@@ -44,6 +47,7 @@ export type LumeInvokeApi = {
   savePlaybackSession: (session: SavedPlaybackSession) => Promise<void>;
   setThemePreference: (theme: ThemePreference) => Promise<void>;
   setTracksLiked: (input: SetTracksLikedInput) => Promise<TracksLikedResult>;
+  showTrackInFolder: (trackId: number) => Promise<ShowTrackInFolderResult>;
 };
 
 type PlaybackSessionMethod = "loadPlaybackSession" | "savePlaybackPosition" | "savePlaybackSession";
@@ -74,6 +78,7 @@ export const LUME_CHANNELS = {
   loadLibraryState: "lume:load-library-state",
   loadPlaybackSession: "lume:load-playback-session",
   loadPlaylist: "lume:load-playlist",
+  loadTrackFile: "lume:load-track-file",
   openDataFolder: "lume:open-data-folder",
   removePlaylistTracks: "lume:remove-playlist-tracks",
   rescanSource: "lume:rescan-source",
@@ -82,6 +87,7 @@ export const LUME_CHANNELS = {
   savePlaybackSession: "lume:save-playback-session",
   setThemePreference: "lume:set-theme-preference",
   setTracksLiked: "lume:set-tracks-liked",
+  showTrackInFolder: "lume:show-track-in-folder",
 } as const satisfies Record<keyof LumeInvokeApi, `lume:${string}`>;
 
 export const LUME_EVENT_CHANNELS = {

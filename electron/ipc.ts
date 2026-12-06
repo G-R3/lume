@@ -31,8 +31,10 @@ import {
   disableSource,
   enableSource,
   forgetSource,
+  getExistingTrackPath,
   getLibrarySnapshotJson,
   getSources,
+  getTrackFile,
   hasTrackFile,
   saveSource,
   scanEnabledSources,
@@ -134,6 +136,7 @@ export function registerIpc(options: { rendererUrl: string; userDataDirectory: s
     loadLibraryState: () => getLibraryState(),
     loadPlaybackSession: () => loadPlaybackSession(),
     loadPlaylist: (_window, playlistId) => getPlaylist(DatabaseIdSchema.parse(playlistId)),
+    loadTrackFile: (_window, trackId) => getTrackFile(DatabaseIdSchema.parse(trackId)),
     openDataFolder: async () => {
       const errorMessage = await shell.openPath(options.userDataDirectory);
 
@@ -167,6 +170,15 @@ export function registerIpc(options: { rendererUrl: string; userDataDirectory: s
       applyThemePreference(theme);
     },
     setTracksLiked: (_window, input) => setTracksLiked(SetTracksLikedInputSchema.parse(input)),
+    showTrackInFolder: async (_window, trackId) => {
+      const path = await getExistingTrackPath(DatabaseIdSchema.parse(trackId));
+
+      if (path === null) return "unavailable";
+
+      shell.showItemInFolder(path);
+
+      return "shown";
+    },
   } satisfies LumeHandlers;
 
   for (const [method, channel] of Object.entries(LUME_CHANNELS)) {

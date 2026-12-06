@@ -40,6 +40,10 @@ export type Track = TrackMetadata & {
   likedAt: number | null;
 };
 
+export type TrackFile = { displayPath: string; size: number };
+
+export type ShowTrackInFolderResult = "shown" | "unavailable";
+
 export type SetTracksLikedInput = z.infer<typeof SetTracksLikedInputSchema>;
 
 export type TrackLikeResult = {

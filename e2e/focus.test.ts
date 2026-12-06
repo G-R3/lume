@@ -366,8 +366,8 @@ it("moves focus to a surviving queue control after removing or clearing", async 
   await row("echo").waitFor();
   await row("alpha").dblclick();
   await window.getByRole("button", { name: "Pause" }).waitFor();
-  await window.getByRole("button", { name: "Open queue sidebar" }).click();
-  const queue = window.getByRole("complementary", { name: "Playback queue" });
+  await window.getByRole("button", { name: "Open right sidebar" }).click();
+  const queue = window.getByRole("complementary", { name: "Right sidebar" });
 
   await queue.getByRole("button", { name: "More options for bravo" }).click();
   await window.getByRole("menuitem", { name: /Remove from queue/ }).click();

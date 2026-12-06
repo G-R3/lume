@@ -99,14 +99,13 @@ export function useScanningSources(): ReadonlySet<number> {
     useQuery<ScanFrames>({ queryFn: skipToken, queryKey: SCAN_FRAMES_KEY, staleTime: Infinity })
       .data ?? NO_SCAN_FRAMES;
 
-  const revision = useQuery({
-    ...LIBRARY_QUERY_OPTIONS,
-    select: (library) => library.revision,
-  }).data;
-
-  const scanning = settleScanFrames(frames, revision ?? -1).shown.scanning;
+  const scanning = settleScanFrames(frames, useLibraryRevision() ?? -1).shown.scanning;
 
   return useMemo(() => new Set(scanning), [scanning]);
+}
+
+export function useLibraryRevision(): LibraryRevision | undefined {
+  return useQuery({ ...LIBRARY_QUERY_OPTIONS, select: (library) => library.revision }).data;
 }
 
 export async function reachLibraryRevision(queryClient: QueryClient, revision: LibraryRevision) {

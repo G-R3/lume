@@ -6,7 +6,7 @@ import { AudioPlayerControls } from "@/components/audio-player-controls";
 import { ShortcutKeys } from "@/components/shortcut-keys";
 import { PlaybackNotices } from "@/pages/layout/playback-notices";
 import { AppSidebar } from "@/pages/layout/sidebar";
-import { QueueSidebar } from "@/pages/layout/queue-sidebar";
+import { RightSidebar } from "@/pages/layout/right-sidebar";
 import { Button } from "@/components/ui/button";
 import {
   SidebarInset,
@@ -27,8 +27,8 @@ export function AppLayout() {
   const library = useMusicLibrary();
   const playback = usePlayback();
   const syncLibrary = playback.syncLibrary;
-  const [queueOpen, setQueueOpen] = useState(false);
-  const toggleQueue = () => setQueueOpen((open) => !open);
+  const [rightSidebarOpen, setRightSidebarOpen] = useState(false);
+  const toggleRightSidebar = () => setRightSidebarOpen((open) => !open);
   const style: SidebarStyle = { "--sidebar-width": LIBRARY_SIDEBAR_WIDTH };
 
   useEffect(() => {
@@ -41,20 +41,20 @@ export function AppLayout() {
     <SidebarProvider className="h-svh flex-col bg-page text-primary" style={style}>
       <PlaylistCreationProvider>
         <SettingsProvider>
-          <AppKeyboardShortcuts toggleQueue={toggleQueue} />
+          <AppKeyboardShortcuts toggleQueue={toggleRightSidebar} />
           <div className="relative flex min-h-0 flex-1 overflow-x-clip [--page-end:--spacing(14)] [--page-start:--spacing(6)] has-[[data-slot=sidebar][data-side=left][data-state=collapsed]]:[--page-start:--spacing(31)] has-[[data-slot=sidebar][data-side=right][data-state=expanded]]:[--page-end:--spacing(4)]">
             <AppSidebar />
             <SidebarInset className="my-2 mr-2 min-h-0 min-w-0 overflow-auto rounded-xl bg-raised ring-[0.5px] ring-separator scroll-area-scrollbar peer-data-[state=collapsed]:ml-2 [&_[data-slot=page-header]]:[-webkit-app-region:drag] [&_[data-slot=page-header]_:is(a,button,input)]:[-webkit-app-region:no-drag]">
               <div className="flex min-h-0 flex-1 flex-col">
                 <PlaybackNotices
-                  className={queueOpen ? "sr-only" : "not-empty:px-6 not-empty:pt-4"}
+                  className={rightSidebarOpen ? "sr-only" : "not-empty:px-6 not-empty:pt-4"}
                   notices={playback.notices}
                   role="alert"
                 />
                 <Outlet />
               </div>
             </SidebarInset>
-            <QueueSidebar onOpenChange={setQueueOpen} open={queueOpen} />
+            <RightSidebar onOpenChange={setRightSidebarOpen} open={rightSidebarOpen} />
           </div>
           <AudioPlayerControls />
           <div
@@ -71,11 +71,11 @@ export function AppLayout() {
               }}
             />
             <Button
-              aria-controls="queue-sidebar"
-              aria-expanded={queueOpen}
-              aria-label={queueOpen ? "Close queue sidebar" : "Open queue sidebar"}
+              aria-controls="right-sidebar"
+              aria-expanded={rightSidebarOpen}
+              aria-label={rightSidebarOpen ? "Close right sidebar" : "Open right sidebar"}
               className="pointer-events-auto size-7 aria-expanded:bg-transparent aria-expanded:hover:not-data-disabled:bg-hover [-webkit-app-region:no-drag]"
-              onClick={toggleQueue}
+              onClick={toggleRightSidebar}
               size="icon"
               type="button"
               variant="toolbar"
@@ -83,7 +83,7 @@ export function AppLayout() {
               <SidebarSimpleIcon
                 aria-hidden="true"
                 className="-scale-x-100"
-                weight={queueOpen ? "fill" : "regular"}
+                weight={rightSidebarOpen ? "fill" : "regular"}
               />
             </Button>
           </div>
