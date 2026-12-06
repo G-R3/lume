@@ -11,9 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { ShortcutKeys } from "@/components/shortcut-keys";
 import { FieldError } from "@/components/ui/field";
-import { Kbd } from "@/components/ui/kbd";
 import { ariaKeyShortcuts, DIALOG_CHORDS, matchesChord } from "@/lib/keyboard-shortcuts";
 import { useDeletePlaylistMutation } from "@/lib/playlist-mutations";
 
@@ -69,27 +67,33 @@ export function DeletePlaylistDialog({
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogContent
+        className="top-33 w-95 translate-y-0 bg-overlay p-0 inset-ring-0 surface-overlay"
         finalFocus={() => (deletePlaylist.isSuccess ? false : (focusAfterCancel.current ?? true))}
         onKeyDown={handleKeyDown}
       >
-        <AlertDialogHeader>
+        <AlertDialogHeader className="gap-1.5 px-5 pt-5 pb-0">
           <AlertDialogTitle>Delete {playlist.title}?</AlertDialogTitle>
-          <AlertDialogDescription>{describeTracks(playlist.trackCount)}</AlertDialogDescription>
+          <AlertDialogDescription className="leading-4.5">
+            {describeTracks(playlist.trackCount)}
+          </AlertDialogDescription>
           <FieldError>{deletePlaylist.error?.message}</FieldError>
         </AlertDialogHeader>
 
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={deletePlaylist.isPending}>Cancel</AlertDialogCancel>
+        <AlertDialogFooter className="rounded-none border-t-0 bg-transparent px-5 pt-6 pb-5">
+          <AlertDialogCancel
+            className="h-7 ring-[0.5px] ring-separator inset-ring-0"
+            disabled={deletePlaylist.isPending}
+          >
+            Cancel
+          </AlertDialogCancel>
           <AlertDialogAction
             aria-keyshortcuts={ariaKeyShortcuts(DIALOG_CHORDS.confirmDelete)}
             busy={deletePlaylist.isPending}
+            className="h-7 font-semibold text-[#ffffff]"
             onClick={handleDelete}
             variant="danger"
           >
-            Delete playlist
-            <Kbd variant="danger">
-              <ShortcutKeys chord={DIALOG_CHORDS.confirmDelete} />
-            </Kbd>
+            Delete
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

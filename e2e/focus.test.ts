@@ -349,13 +349,13 @@ it("moves focus to a surviving control after a playlist is deleted", async () =>
 
   await headerMenu.click();
   await window.getByRole("menuitem", { name: "Delete playlist" }).click();
-  await alert.getByRole("button", { name: /Delete playlist/ }).click();
+  await alert.getByRole("button", { exact: true, name: "Delete" }).click();
   await window.getByRole("heading", { exact: true, name: "Tracks" }).waitFor();
   await expect.poll(() => isFocused(window.getByRole("link", { name: /^Tracks/ }))).toBe(true);
 
   await window.getByRole("link", { name: "One" }).click({ button: "right" });
   await window.getByRole("menuitem", { name: "Delete playlist" }).click();
-  await alert.getByRole("button", { name: /Delete playlist/ }).click();
+  await alert.getByRole("button", { exact: true, name: "Delete" }).click();
   await window.getByRole("link", { name: "One" }).waitFor({ state: "detached" });
   await expect.poll(() => focusedName(window)).toBe("Create playlist");
 });
