@@ -40,7 +40,7 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            "max-h-(--available-height) w-auto max-w-60 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-overlay p-1 text-primary shadow-menu inset-ring inset-ring-strong surface-overlay outline-none transition-[opacity,scale] duration-150 ease-out data-starting-style:opacity-0 motion-safe:data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:duration-100 data-instant:duration-0",
+            "max-h-(--available-height) w-auto max-w-60 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-overlay p-1 text-primary shadow-menu inset-ring inset-ring-separator surface-overlay outline-none transition-[opacity,scale] duration-150 ease-out data-starting-style:opacity-0 motion-safe:data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:duration-100 data-instant:duration-0",
             className,
           )}
           finalFocus={finalFocus}
@@ -91,7 +91,7 @@ function DropdownMenuItem({
       data-variant={variant}
       className={cn(
         "group/dropdown-menu-item relative flex h-8 cursor-default items-center gap-2 rounded-sm px-2 text-body text-primary outline-none select-none data-highlighted:bg-hover data-disabled:pointer-events-none data-disabled:opacity-disabled data-inset:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg]:text-secondary data-highlighted:[&_svg]:text-primary",
-        "data-[variant=danger]:text-danger data-[variant=danger]:data-highlighted:bg-danger-subtle data-[variant=danger]:[&_svg]:fill-danger",
+        "data-[variant=danger]:text-danger data-[variant=danger]:data-highlighted:bg-danger/14 data-[variant=danger]:[&_svg]:fill-danger",
         className,
       )}
       {...props}

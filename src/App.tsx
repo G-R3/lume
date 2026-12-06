@@ -32,7 +32,7 @@ export function AppRoot() {
     return (
       <main className="flex min-h-screen justify-center bg-page px-6 pt-66 text-primary">
         <div className="flex w-100 max-w-full flex-col items-start">
-          <h1 className="text-display font-semibold">Lume could not load your library</h1>
+          <h1 className="text-title font-semibold">Lume could not load your library</h1>
           <p className="pt-2 text-copy text-danger" role="alert">
             {recoveryError ?? error.message}
           </p>

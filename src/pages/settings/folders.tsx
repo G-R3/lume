@@ -38,7 +38,7 @@ export function FolderSettings({ library }: { library: MusicLibrary }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="flex h-14 shrink-0 items-center gap-4 px-6" data-slot="page-header">
-        <h1 className="min-w-0 flex-1 truncate text-title font-semibold text-primary">Folders</h1>
+        <h1 className="min-w-0 flex-1 truncate text-heading font-semibold text-primary">Folders</h1>
         <Button
           busy={addFolder.isPending}
           onClick={() => addFolder.run({ kind: "add-source" }, "Couldn’t add folder")}
@@ -55,7 +55,7 @@ export function FolderSettings({ library }: { library: MusicLibrary }) {
       {folders.length === 0 ? (
         <div className="flex flex-1 justify-center border-t border-separator px-6 pt-24">
           <div className="flex w-100 flex-col gap-2">
-            <h2 className="text-title font-semibold text-primary">No folders</h2>
+            <h2 className="text-heading font-semibold text-primary">No folders</h2>
             <p className="text-copy text-secondary">
               Add a folder of audio files to build your library. Lume plays them where they are.
             </p>
@@ -124,7 +124,7 @@ function FolderRow({ folder }: { folder: FolderPresentation }) {
           <p
             className={cn(
               "truncate text-body font-medium",
-              isOff ? "text-tertiary" : "text-primary",
+              isOff ? "text-secondary" : "text-primary",
             )}
           >
             {name}

@@ -190,7 +190,7 @@ function PlayerDisplay() {
 
   return (
     <div
-      className="@container/display relative flex h-10 w-130 min-w-0 max-w-full items-center gap-2 overflow-hidden rounded-lg bg-raised py-1 pr-3 pl-1 ring-1 ring-default ring-inset"
+      className="@container/display relative flex h-10 w-130 min-w-0 max-w-full items-center gap-2 overflow-hidden rounded-lg bg-raised py-1 pr-3 pl-1 ring-1 ring-separator ring-inset"
       data-slot="player-display"
     >
       <div className="absolute inset-x-0 top-1 grid px-3 pl-1">
@@ -449,7 +449,7 @@ function PlayerWaveform({
         </g>
       </defs>
       <use className="fill-accent" clipPath={`url(#${id}-played)`} href={`#${id}-dots`} />
-      <use className="fill-accent-preview" clipPath={`url(#${id}-hover)`} href={`#${id}-dots`} />
+      <use className="fill-accent/60" clipPath={`url(#${id}-hover)`} href={`#${id}-dots`} />
       <use className="fill-track" clipPath={`url(#${id}-remaining)`} href={`#${id}-dots`} />
     </svg>
   );

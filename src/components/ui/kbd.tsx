@@ -8,9 +8,9 @@ const kbdVariants = cva(
   {
     variants: {
       variant: {
-        default: "text-secondary inset-ring inset-ring-strong",
-        inverse: "bg-inverse-kbd text-inverse-kbd",
-        danger: "bg-danger-kbd text-danger-kbd",
+        default: "text-secondary inset-ring inset-ring-separator",
+        inverse: "bg-(--color-text-inverse)/8 text-inverse/55",
+        danger: "bg-[#0000001F] text-[#000000D9]",
       },
       size: {
         default: "h-4 min-w-4",

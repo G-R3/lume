@@ -15,7 +15,7 @@ export function FilterNoResults({
         No tracks match “{filterText}”.
       </p>
       <button
-        className="shrink-0 cursor-pointer rounded-xs font-medium text-primary underline decoration-(--color-text-faint) decoration-1 underline-offset-3"
+        className="shrink-0 cursor-pointer rounded-xs font-medium text-primary underline decoration-(--color-text-disabled) decoration-1 underline-offset-3"
         onClick={onClear}
         type="button"
       >

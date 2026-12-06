@@ -38,7 +38,7 @@ function TooltipContent({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
-            "flex h-6 w-fit max-w-xs origin-(--transform-origin) items-center gap-2 rounded-md bg-overlay px-2 text-meta text-primary shadow-tooltip inset-ring inset-ring-strong transition-[opacity,scale] duration-125 ease-out data-instant:duration-0 data-starting-style:opacity-0 motion-safe:data-starting-style:scale-97 data-ending-style:opacity-0",
+            "flex h-6 w-fit max-w-xs origin-(--transform-origin) items-center gap-2 rounded-md bg-overlay px-2 text-meta text-primary shadow-menu inset-ring inset-ring-separator transition-[opacity,scale] duration-125 ease-out data-instant:duration-0 data-starting-style:opacity-0 motion-safe:data-starting-style:scale-97 data-ending-style:opacity-0",
             className,
           )}
           {...props}

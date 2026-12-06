@@ -1,6 +1,7 @@
 import { join } from "node:path";
-import { app, BrowserWindow, dialog, protocol, session, shell } from "electron";
+import { app, BrowserWindow, dialog, nativeTheme, protocol, session, shell } from "electron";
 import { APP_SCHEME, PACKAGED_RENDERER_URL } from "@shared/app-urls";
+import { applyThemePreference, loadThemePreference, windowBackgroundColor } from "./app-settings";
 import { loadRenderer, registerProtocolHandler } from "./protocol";
 import { closeDatabase, initializeDatabase } from "./database";
 import { getLibraryDatabasePath } from "./database/location";
@@ -34,7 +35,7 @@ function createWindow() {
     height: 800,
     minWidth: 960,
     minHeight: 640,
-    backgroundColor: "#000000",
+    backgroundColor: windowBackgroundColor(),
     titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "default",
     trafficLightPosition: { x: 16, y: 17 },
     webPreferences: {
@@ -78,6 +79,13 @@ async function startApp() {
     location: getLibraryDatabasePath(userDataDirectory, app.isPackaged),
   });
   app.once("will-quit", closeDatabase);
+
+  applyThemePreference(loadThemePreference());
+  nativeTheme.on("updated", () => {
+    for (const window of BrowserWindow.getAllWindows()) {
+      if (!window.isDestroyed()) window.setBackgroundColor(windowBackgroundColor());
+    }
+  });
 
   registerIpc({ rendererUrl, userDataDirectory });
   scanInBackground(scanEnabledSources());

@@ -93,7 +93,7 @@ export function LibraryOnboarding({
     <div className="flex w-100 max-w-full flex-col items-start" data-slot="library-onboarding">
       <ScanGlyph busy={busy} />
       <div className="flex flex-col gap-2 pt-8" data-onboarding-part>
-        <h1 className="text-display font-semibold text-primary">{title}</h1>
+        <h1 className="text-title font-semibold text-primary">{title}</h1>
         <p className="text-copy text-secondary">{description}</p>
       </div>
       <div className="flex items-center gap-2 pt-6" data-onboarding-part>

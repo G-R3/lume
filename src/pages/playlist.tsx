@@ -86,7 +86,7 @@ export function PlaylistContent({ playlist }: { playlist: PlaylistDetails }) {
       {playlist.tracks.length === 0 ? (
         <div className="flex flex-1 justify-center border-t border-separator px-6 pt-24">
           <div className="flex w-100 flex-col gap-2" data-slot="playlist-empty">
-            <h2 className="text-title font-semibold text-primary">Nothing here yet</h2>
+            <h2 className="text-heading font-semibold text-primary">Nothing here yet</h2>
             <p className="text-copy text-secondary">
               Open a track’s menu and choose Add to playlist.
             </p>
