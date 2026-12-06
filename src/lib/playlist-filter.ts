@@ -10,7 +10,7 @@ export function filterPlaylists(
   playlists: readonly PlaylistSummary[],
   query: string,
 ): PlaylistMatch[] {
-  const normalizedQuery = normalizeSearchText(query.trim());
+  const normalizedQuery = normalizeTitleForMatch(query.trim());
 
   if (!normalizedQuery)
     return playlists.map((playlist) => ({ playlist, title: [playlist.title, "", ""] }));
@@ -28,7 +28,7 @@ function splitAtMatch(title: string, normalizedQuery: string): PlaylistMatch["ti
   let normalizedTitle = "";
 
   characters.forEach((character, index) => {
-    const normalized = normalizeSearchText(character);
+    const normalized = normalizeTitleForMatch(character);
 
     normalizedTitle += normalized;
 
@@ -47,4 +47,8 @@ function splitAtMatch(title: string, normalizedQuery: string): PlaylistMatch["ti
     characters.slice(first, last + 1).join(""),
     characters.slice(last + 1).join(""),
   ];
+}
+
+function normalizeTitleForMatch(text: string) {
+  return normalizeSearchText(text).replaceAll("ς", "σ");
 }

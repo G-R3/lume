@@ -35,6 +35,7 @@ export function useTrackActions(source: PlayableSource) {
   const openPlaylistCreation = usePlaylistCreation();
   const [flow, setFlow] = useState<AddToPlaylistFlow>(IDLE_FLOW);
   const flowRef = useRef(flow);
+  const queuedPicksRef = useRef<Extract<AddToPlaylistEvent, { type: "pick" }>[]>([]);
   const playlistTitle = source.kind === "playlist" ? source.title : null;
 
   const removeFromPlaylist = async (playlistId: number, target: ActionTarget) => {
@@ -108,7 +109,11 @@ export function useTrackActions(source: PlayableSource) {
     const previous = flowRef.current;
     const next = reduceAddToPlaylist(previous, event);
 
-    if (next === previous) return false;
+    if (next === previous) {
+      if (event.type === "pick") queuedPicksRef.current.push(event);
+
+      return false;
+    }
 
     flowRef.current = next;
     setFlow(next);
@@ -116,6 +121,13 @@ export function useTrackActions(source: PlayableSource) {
     const request = requestOf(next);
 
     if (request) void submitAddition(request);
+
+    const queuedPick = queuedPicksRef.current[0];
+
+    if (queuedPick && (next.phase === "idle" || next.phase === "closed")) {
+      queuedPicksRef.current.shift();
+      applyFlowEvent(queuedPick);
+    }
 
     return true;
   };

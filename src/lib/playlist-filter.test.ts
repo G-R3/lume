@@ -49,6 +49,11 @@ describe("filterPlaylists", () => {
     ]);
   });
 
+  it("finds a Greek title typed in capitals, whatever sigma ends it", () => {
+    expect(titlesOf("ΚΟΣΜΟΣ", "ΚΟΣΜΟΣ")).toEqual([["", "ΚΟΣΜΟΣ", ""]]);
+    expect(titlesOf("κοσμος", "Κόσμος μου")).toEqual([["", "Κόσμος", " μου"]]);
+  });
+
   it("drops playlists that do not contain the query", () => {
     expect(titlesOf("jazz", "Night Drive", "Sunday Morning")).toEqual([]);
   });

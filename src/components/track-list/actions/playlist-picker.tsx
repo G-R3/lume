@@ -46,6 +46,12 @@ export function PlaylistPicker({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) {
+      event.stopPropagation();
+
+      return;
+    }
+
     if (event.key === "Escape" || event.key === "Tab") return;
 
     if (event.key === "ArrowLeft" && query === "") return;
