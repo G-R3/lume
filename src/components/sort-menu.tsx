@@ -1,4 +1,4 @@
-import { ArrowsDownUpIcon } from "@phosphor-icons/react";
+import { ArrowsDownUpIcon, CheckIcon } from "@phosphor-icons/react";
 import { SortArrow } from "@/components/sort-arrow";
 import { Button } from "@/components/ui/button";
 import {
@@ -72,21 +72,24 @@ export function SortMenu({
           shown={sortFieldInfo(sort.field).label}
         />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" finalFocus>
+      <DropdownMenuContent align="end" className="max-w-none inset-ring-0" finalFocus>
         <DropdownMenuRadioGroup value={sort.field}>
           {SORT_FIELDS.map((option) => {
             const isSorted = sort.field === option.field;
 
             return (
               <DropdownMenuRadioItem
-                className="gap-4 pr-2 [&>[data-slot=dropdown-menu-radio-item-indicator]]:hidden"
+                className="h-6 gap-1.5 pr-2 whitespace-nowrap [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit [&>[data-slot=dropdown-menu-radio-item-indicator]]:hidden"
                 closeOnClick
                 key={option.field}
                 onClick={() => onStepSort(option.field)}
                 value={option.field}
               >
+                <span className="flex w-3.5 shrink-0">
+                  {isSorted && <CheckIcon aria-hidden="true" className="size-3" weight="bold" />}
+                </span>
                 {option.label}
-                <span className="ml-auto flex items-center gap-1 text-meta whitespace-nowrap text-secondary">
+                <span className="ml-auto flex items-center gap-1 pl-2.5 text-meta whitespace-nowrap text-secondary">
                   <WidestLabelSlot
                     className="justify-items-end"
                     labels={DIRECTION_LABELS}
