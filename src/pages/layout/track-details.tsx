@@ -7,6 +7,7 @@ import { SidebarContent } from "@/components/ui/sidebar";
 import { toast } from "@/components/ui/toast";
 import { usePlayback } from "@/hooks/use-playback";
 import { formatArtists } from "@/lib/format-artist";
+import { useLibraryRevision } from "@/lib/library-query";
 import { listTrackDetails } from "@/lib/track-details";
 
 export function TrackDetails() {
@@ -25,10 +26,14 @@ export function TrackDetails() {
 }
 
 function TrackDetailsContent({ track }: { track: Track }) {
+  const revision = useLibraryRevision();
+
   const file = useQuery({
     networkMode: "always",
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[1] === track.id ? previous : undefined,
     queryFn: () => window.lume.loadTrackFile(track.id),
-    queryKey: ["track-file", track.id],
+    queryKey: ["track-file", track.id, revision],
   }).data;
 
   return (

@@ -92,8 +92,9 @@ export function RightSidebar({
               ))}
             </Tabs.List>
           </SidebarHeader>
+          <SidebarPlaybackNotices />
           {TABS.map(({ Content, id }) => (
-            <Tabs.Panel className="flex min-h-0 flex-1 flex-col outline-none" key={id} value={id}>
+            <Tabs.Panel className="flex min-h-0 flex-1 flex-col" key={id} value={id}>
               <Content />
             </Tabs.Panel>
           ))}
@@ -101,6 +102,12 @@ export function RightSidebar({
       )}
     </Sidebar>
   );
+}
+
+function SidebarPlaybackNotices() {
+  const { notices } = usePlayback();
+
+  return <PlaybackNotices aria-hidden className="px-5 pb-4 empty:hidden" notices={notices} />;
 }
 
 function QueuePanel() {
@@ -164,7 +171,6 @@ function QueuePanel() {
         className="gap-4 pb-2 scroll-area-scrollbar [scrollbar-width:auto]! [&::-webkit-scrollbar]:block!"
         onPointerOver={showTruncatedText}
       >
-        <PlaybackNotices aria-hidden className="px-5 empty:hidden" notices={playback.notices} />
         {!queue ? (
           <div className="flex flex-col gap-1 px-5">
             <p className="text-body font-medium text-primary">Nothing queued</p>
