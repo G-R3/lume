@@ -114,6 +114,7 @@ function EmptyLibrary({ empty }: { empty: Exclude<SourceEmpty, { kind: "hidden" 
         (libraryMutation.isPending && libraryMutation.variables?.kind === "add-source") ||
         (empty.kind === "add" && empty.scanning)
       }
+      className="h-7 font-[590]"
       disabled={libraryMutation.isPending || empty.scanning}
       onClick={() => libraryMutation.mutate({ kind: "add-source" })}
       type="button"
@@ -124,7 +125,7 @@ function EmptyLibrary({ empty }: { empty: Exclude<SourceEmpty, { kind: "hidden" 
   );
 
   return (
-    <div className="flex flex-1 justify-center px-6 pt-54">
+    <div className="flex flex-1 items-center justify-center overflow-clip px-6 pb-6">
       <LibraryOnboarding
         actions={
           empty.kind === "no-audio" ? (
@@ -132,6 +133,7 @@ function EmptyLibrary({ empty }: { empty: Exclude<SourceEmpty, { kind: "hidden" 
               {chooseFolderButton}
               <Button
                 busy={empty.scanning}
+                className="h-7 font-[590]"
                 disabled={libraryMutation.isPending}
                 onClick={() =>
                   libraryMutation.mutate({ kind: "rescan-source", sourceId: empty.sourceId })
@@ -145,7 +147,6 @@ function EmptyLibrary({ empty }: { empty: Exclude<SourceEmpty, { kind: "hidden" 
             chooseFolderButton
           )
         }
-        busy={libraryMutation.isPending || empty.scanning}
         description={empty.description}
         errorMessage={libraryMutation.error?.message}
         title={empty.title}
