@@ -133,7 +133,7 @@ export function PlaylistPageSkeleton({ playlistId }: { playlistId: number }) {
           </span>
         </span>
       </header>
-      <TrackListSkeleton isPlaylist sort={sort} />
+      <TrackListSkeleton sort={sort} />
     </main>
   );
 }

@@ -3,7 +3,7 @@ import { DotsThreeIcon } from "@phosphor-icons/react";
 import { memo } from "react";
 import type { Track } from "@shared/library";
 import { LikeButton } from "@/components/like-button";
-import { TrackArtwork } from "@/components/track-artwork";
+import { PlaybackPhaseIcon, TrackArtwork } from "@/components/track-artwork";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -64,8 +64,6 @@ export const TrackRow = memo(function TrackRow({
   sourceEntryId,
   track,
 }: TrackRowProps) {
-  const isPlaylist = playlistTitle !== null;
-
   const menuItems = menuTarget && (
     <TrackRowMenuItems
       canQueue={canQueue}
@@ -94,12 +92,12 @@ export const TrackRow = memo(function TrackRow({
             aria-rowindex={index + 2}
             aria-selected={isSelected}
             className={cn(
-              "group/track-row cursor-default rounded-md focus-visible:-outline-offset-2 *:h-10",
+              "group/track-row cursor-default rounded-md focus-visible:-outline-offset-2 *:h-12",
               isSelected
                 ? "*:bg-selected"
                 : "hover:*:bg-hover *:first:rounded-l-md *:last:rounded-r-md",
-              isSelectionStart && "*:first:rounded-tl-md *:last:rounded-tr-md",
-              isSelectionEnd && "*:first:rounded-bl-md *:last:rounded-br-md",
+              isSelectionStart && "*:first:rounded-tl-lg *:last:rounded-tr-lg",
+              isSelectionEnd && "*:first:rounded-bl-lg *:last:rounded-br-lg",
             )}
             data-entry-id={sourceEntryId}
             onMouseDown={(event) => {
@@ -109,21 +107,28 @@ export const TrackRow = memo(function TrackRow({
           />
         }
       >
-        {isPlaylist && (
-          <td className="pl-4 font-mono text-meta text-secondary tabular-nums">{index + 1}</td>
-        )}
-        <td className="pl-4">
-          <div className="flex min-w-0 items-center gap-2">
+        <td className={cn("pl-2 text-body tabular-nums", metadataColor)}>
+          {playbackPhase && playbackPhase.kind !== "stopped" ? (
+            <PlaybackPhaseIcon className="size-3.5" phase={playbackPhase} />
+          ) : (
+            <span aria-hidden={playlistTitle === null ? "true" : undefined}>{index + 1}</span>
+          )}
+        </td>
+        <td>
+          <div className="flex min-w-0 items-center gap-3">
             <TrackArtwork
               artworkUrl={track.artworkUrl}
               className={cn("size-8", !track.available && "opacity-disabled")}
-              phase={playbackPhase}
             />
             <div className="min-w-0 flex-1">
               <p
                 className={cn(
-                  "truncate text-left text-body font-medium",
-                  !track.available ? "text-disabled" : isActive ? "text-accent" : "text-primary",
+                  "truncate text-left text-body",
+                  !track.available
+                    ? "text-secondary"
+                    : isActive
+                      ? "font-medium text-accent"
+                      : "text-primary",
                 )}
                 data-truncate
                 dir="auto"
@@ -176,17 +181,16 @@ export const TrackRow = memo(function TrackRow({
             {track.album || "Unknown album"}
           </p>
         </td>
-        <td className={cn("hidden truncate pl-4 text-meta @3xl:table-cell", metadataColor)}>
+        <td className={cn("hidden truncate pl-4 text-body @3xl:table-cell", metadataColor)}>
           {formatAddedDate(addedToListAt)}
         </td>
         <td
-          className="pl-4"
           onClick={(event) => event.stopPropagation()}
           onDoubleClick={(event) => event.stopPropagation()}
         >
           <LikeButton
             className={cn(
-              "-m-1",
+              "-my-1 -ml-1.25 aria-pressed:text-primary",
               track.likedAt === null &&
                 "opacity-0 group-hover/track-row:opacity-100 group-focus-visible/track-row:opacity-100 group-has-focus-visible/track-row:opacity-100",
             )}
@@ -204,7 +208,7 @@ export const TrackRow = memo(function TrackRow({
             tabIndex={isTabStop ? 0 : -1}
           />
         </td>
-        <td className={cn("pr-4 pl-4 text-right font-mono text-meta tabular-nums", metadataColor)}>
+        <td className={cn("pr-2 pl-4 text-right text-body tabular-nums", metadataColor)}>
           {formatDuration(track.duration)}
         </td>
       </ContextMenu.Trigger>

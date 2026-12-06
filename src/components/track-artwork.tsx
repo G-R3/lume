@@ -32,30 +32,36 @@ export function TrackArtwork({
           src={artworkUrl}
         />
       )}
-      {phase && <PhaseOverlay phase={phase} />}
+      {phase && <PlaybackPhaseIcon className="absolute inset-0 bg-scrim" phase={phase} />}
     </span>
   );
 }
 
-function PhaseOverlay({ phase }: { phase: PlaybackPhase }) {
-  const overlay = phaseOverlay(phase);
+export function PlaybackPhaseIcon({
+  className,
+  phase,
+}: {
+  className?: string;
+  phase: PlaybackPhase;
+}) {
+  const mark = describePlaybackPhase(phase);
 
-  if (!overlay) return null;
+  if (!mark) return null;
 
   return (
     <span
-      aria-label={overlay.label}
-      className="absolute inset-0 grid place-items-center bg-scrim"
+      aria-label={mark.label}
+      className={cn("grid place-items-center", className)}
       data-phase={phase.kind}
-      data-slot="artwork-state"
+      data-slot="playback-phase"
       role="img"
     >
-      {overlay.icon}
+      {mark.icon}
     </span>
   );
 }
 
-function phaseOverlay(phase: PlaybackPhase) {
+function describePlaybackPhase(phase: PlaybackPhase) {
   switch (phase.kind) {
     case "stopped":
       return null;

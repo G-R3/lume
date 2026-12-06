@@ -10,17 +10,17 @@ const SKELETON_ROWS = [
   [128, 96, 120, 0.15],
 ];
 
-export function TrackListSkeleton({ isPlaylist, sort }: { isPlaylist: boolean; sort: TrackSort }) {
+export function TrackListSkeleton({ sort }: { sort: TrackSort }) {
   return (
     <div aria-hidden="true" className="@container" inert>
-      <table className="w-full table-fixed border-separate border-spacing-0 px-2 select-none">
-        <TrackListHead isPlaylist={isPlaylist} sort={sort} />
+      <table className="w-full table-fixed border-separate border-spacing-0 px-4 select-none">
+        <TrackListHead sort={sort} />
         <tbody className="before:table-row before:h-1">
           {SKELETON_ROWS.map(([title, artist, album, opacity], index) => (
-            <tr className="*:h-10" key={index} style={{ opacity }}>
-              {isPlaylist && <td />}
-              <td className="pl-4">
-                <div className="flex items-center gap-2">
+            <tr className="*:h-12" key={index} style={{ opacity }}>
+              <td />
+              <td>
+                <div className="flex items-center gap-3">
                   <span className="size-8 shrink-0 rounded-sm bg-control" />
                   <span className="flex flex-col gap-1.5">
                     <span className="h-2 rounded-xs bg-control" style={{ width: title }} />
@@ -33,7 +33,7 @@ export function TrackListSkeleton({ isPlaylist, sort }: { isPlaylist: boolean; s
               </td>
               <td className="hidden @3xl:table-cell" />
               <td />
-              <td className="pr-4">
+              <td className="pr-2">
                 <span className="ml-auto block h-2 w-7 rounded-xs bg-control" />
               </td>
             </tr>

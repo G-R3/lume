@@ -316,7 +316,7 @@ export function TrackList({
       >
         <div className="@container pb-18">
           <table
-            className="w-full table-fixed border-separate border-spacing-0 px-2 select-none"
+            className="w-full table-fixed border-separate border-spacing-0 px-4 select-none"
             onClick={handleGridClick}
             onDoubleClick={handleGridDoubleClick}
             onPointerOver={showTruncatedText}
@@ -325,7 +325,7 @@ export function TrackList({
             role="grid"
           >
             <caption className="sr-only">{caption}</caption>
-            <TrackListHead isPlaylist={isPlaylist} onStepSort={onStepSort} sort={sort} />
+            <TrackListHead onStepSort={onStepSort} sort={sort} />
             <TrackListBody
               count={items.length}
               onReady={onReady}

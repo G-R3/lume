@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 
-const ROW_HEIGHT = 40;
+const ROW_HEIGHT = 48;
 
 const HEADER_HEIGHT = 32;
 

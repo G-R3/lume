@@ -3,26 +3,19 @@ import { sortFieldInfo, sortName, type SortField, type TrackSort } from "@/lib/t
 import { cn } from "@/lib/utils";
 
 export function TrackListHead({
-  isPlaylist,
   onStepSort,
   sort,
 }: {
-  isPlaylist: boolean;
   onStepSort?: (field: SortField) => void;
   sort: TrackSort;
 }) {
   return (
-    <thead className="sticky top-0 z-10 text-left font-mono text-meta text-secondary">
-      <tr
-        aria-rowindex={1}
-        className="*:bg-raised *:first:relative *:first:before:absolute *:first:before:top-0 *:first:before:right-full *:first:before:-bottom-px *:first:before:w-2 *:first:before:border-b *:first:before:border-separator *:first:before:bg-raised *:last:relative *:last:after:absolute *:last:after:top-0 *:last:after:-bottom-px *:last:after:left-full *:last:after:w-2 *:last:after:border-b *:last:after:border-separator *:last:after:bg-raised"
-      >
-        {isPlaylist && (
-          <th className="h-8 w-10 border-b border-separator pl-4 font-normal" scope="col">
-            #
-          </th>
-        )}
-        <SortableHeader buttonClassName="pl-14" field="title" onStepSort={onStepSort} sort={sort} />
+    <thead className="sticky top-0 z-10 text-left text-meta text-secondary">
+      <tr aria-rowindex={1} className="*:bg-raised">
+        <th className="h-7.75 w-11 border-b border-separator pl-2 font-normal" scope="col">
+          #
+        </th>
+        <SortableHeader field="title" onStepSort={onStepSort} sort={sort} />
         <SortableHeader
           buttonClassName="pl-4"
           className="hidden w-[30%] @3xl:table-cell @6xl:w-100"
@@ -37,12 +30,12 @@ export function TrackListHead({
           onStepSort={onStepSort}
           sort={sort}
         />
-        <th className="h-8 w-8 border-b border-separator font-normal" scope="col">
+        <th className="h-7.75 w-8 border-b border-separator font-normal" scope="col">
           <span className="sr-only">Like</span>
         </th>
         <SortableHeader
-          buttonClassName="flex-row-reverse px-4"
-          className="w-28"
+          buttonClassName="flex-row-reverse pr-2"
+          className="w-18"
           field="duration"
           onStepSort={onStepSort}
           sort={sort}
@@ -59,7 +52,7 @@ function SortableHeader({
   onStepSort,
   sort,
 }: {
-  buttonClassName: string;
+  buttonClassName?: string;
   className?: string;
   field: SortField;
   onStepSort?: (field: SortField) => void;
@@ -70,13 +63,13 @@ function SortableHeader({
   return (
     <th
       aria-sort={direction === null ? undefined : direction === "asc" ? "ascending" : "descending"}
-      className={cn("h-8 border-b border-separator p-0 font-normal", className)}
+      className={cn("h-7.75 border-b border-separator p-0 font-normal", className)}
       scope="col"
     >
       <button
         aria-label={sortName(sort, field)}
         className={cn(
-          "group/sort flex h-8 w-full cursor-pointer items-center gap-1 focus-visible:-outline-offset-2",
+          "group/sort flex h-7.75 w-full cursor-pointer items-center gap-1 focus-visible:-outline-offset-2",
           direction === null
             ? "text-secondary hover:text-primary focus-visible:text-primary"
             : "text-primary",
