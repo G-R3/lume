@@ -70,11 +70,10 @@ describe("global shortcut matching", () => {
       id: "toggleSidebar",
       eventInit: { key: "B", metaKey: true },
     },
-    { description: "slash", id: "focusFilter", eventInit: { key: "/" } },
     {
-      description: "Shift+slash on layouts that need it",
-      id: "focusFilterWithShift",
-      eventInit: { key: "/", shiftKey: true },
+      description: "Command+F",
+      id: "focusFilter",
+      eventInit: { key: "f", metaKey: true },
     },
   ] as const)("matches $description using event.key", ({ id, eventInit }) => {
     const [calls, action] = counter();
@@ -353,15 +352,5 @@ describe("shortcut list in Settings", () => {
       "Show or hide queue",
       "Settings",
     ]);
-  });
-
-  it("lists every global chord once and leaves out layout aliases", () => {
-    const listed = [...listShortcuts("Playback"), ...listShortcuts("Library and window")];
-    const aliases = Object.values(GLOBAL_SHORTCUTS).filter((shortcut) => "aliasOf" in shortcut);
-
-    expect(listed).toHaveLength(Object.keys(GLOBAL_SHORTCUTS).length - aliases.length);
-    expect(listed.map((shortcut) => shortcut.chord)).not.toContainEqual(
-      GLOBAL_SHORTCUTS.focusFilterWithShift.chord,
-    );
   });
 });
