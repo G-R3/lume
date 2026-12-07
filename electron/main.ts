@@ -33,8 +33,8 @@ function createWindow() {
   const window = new BrowserWindow({
     width: 1280,
     height: 800,
-    minWidth: 960,
-    minHeight: 640,
+    minWidth: 800,
+    minHeight: 600,
     backgroundColor: windowBackgroundColor(),
     titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "default",
     trafficLightPosition: { x: 19, y: 27 },
