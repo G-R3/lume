@@ -42,7 +42,7 @@ const TABS = [
   { Content: TrackDetails, id: "details", label: "Details" },
 ] as const;
 
-type RightSidebarTab = (typeof TABS)[number]["id"];
+export type RightSidebarTab = (typeof TABS)[number]["id"];
 
 function isRightSidebarTab(value: unknown): value is RightSidebarTab {
   return TABS.some((tab) => tab.id === value);
@@ -51,11 +51,14 @@ function isRightSidebarTab(value: unknown): value is RightSidebarTab {
 export function RightSidebar({
   open,
   onOpenChange,
+  onTabChange,
+  tab,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onTabChange: (tab: RightSidebarTab) => void;
+  tab: RightSidebarTab;
 }) {
-  const [tab, setTab] = useState<RightSidebarTab>("queue");
   const style: SidebarStyle = { "--sidebar-width": RIGHT_SIDEBAR_WIDTH };
 
   return (
@@ -75,7 +78,7 @@ export function RightSidebar({
         <Tabs.Root
           className="flex min-h-0 flex-1 flex-col"
           onValueChange={(value) => {
-            if (isRightSidebarTab(value)) setTab(value);
+            if (isRightSidebarTab(value)) onTabChange(value);
           }}
           value={tab}
         >

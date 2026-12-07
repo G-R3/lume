@@ -2,8 +2,10 @@ import { useRef, useState } from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import {
   ArrowElbowDownRightIcon,
+  FolderOpenIcon,
   HeartBreakIcon,
   HeartIcon,
+  InfoIcon,
   ListPlusIcon,
   MinusCircleIcon,
   PlaylistIcon,
@@ -19,6 +21,7 @@ import {
   DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ariaKeyShortcuts } from "@/lib/keyboard-shortcuts";
+import { showInFolderLabel } from "@/lib/show-track-in-folder";
 import { SelectionMenuShortcut } from "@/components/track-list/selection/selection-menu-shortcut";
 import {
   type SelectionAction,
@@ -48,6 +51,7 @@ export function TrackRowMenuItems({
   const { namesTarget, target, targetsSelection } = menu;
   const count = target.entries.length;
   const countLabel = count.toLocaleString();
+  const onlyEntry = count === 1 ? target.entries[0] : null;
   const likes = target.entries.some((entry) => !entry.liked);
   const openedByClick = useRef(false);
   const [playlistQuery, setPlaylistQuery] = useState("");
@@ -159,6 +163,27 @@ export function TrackRowMenuItems({
         {likes ? <HeartIcon aria-hidden="true" /> : <HeartBreakIcon aria-hidden="true" />}
         {likes ? "Like" : "Unlike"}
         {shortcut("like")}
+      </DropdownMenuItem>
+      <DropdownMenuSeparator className="mx-2 my-[5px]" />
+      <DropdownMenuItem
+        aria-keyshortcuts={keyShortcuts("showDetails")}
+        className="h-6 pr-3 whitespace-nowrap [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
+        disabled={!onlyEntry}
+        onClick={() => onlyEntry && run({ entry: onlyEntry, kind: "showDetails" })}
+      >
+        <InfoIcon aria-hidden="true" />
+        Show details
+        {shortcut("showDetails")}
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        aria-keyshortcuts={keyShortcuts("showInFolder")}
+        className="h-6 pr-3 whitespace-nowrap [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
+        disabled={!onlyEntry}
+        onClick={() => onlyEntry && run({ entry: onlyEntry, kind: "showInFolder" })}
+      >
+        <FolderOpenIcon aria-hidden="true" />
+        {showInFolderLabel()}
+        {shortcut("showInFolder")}
       </DropdownMenuItem>
       {playlistTitle !== null && (
         <>

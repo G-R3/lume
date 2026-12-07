@@ -72,3 +72,72 @@ it("shows the playing track's details and reveals its file", async () => {
   await sidebar.getByRole("tab", { name: "Up next" }).click();
   await sidebar.getByRole("heading", { name: "Now playing" }).waitFor();
 });
+
+it("shows any track's details and reveals its file from the track menu and shortcuts", async () => {
+  const { profile } = await createLibraryProfile("lume-track-menu-details-", [
+    "alpha",
+    "bravo",
+    "charlie",
+  ]);
+
+  const application = await launchLume(profile);
+  const window = await application.firstWindow();
+  await recordShownItems(application);
+
+  const grid = window.getByRole("grid", { name: "Tracks" });
+  const row = (title: string) => grid.getByRole("row", { name: new RegExp(`\\b${title}\\b`) });
+  const sidebar = window.getByRole("complementary", { name: "Right sidebar" });
+
+  await row("alpha").dblclick();
+
+  await row("bravo").click({ button: "right" });
+  await window.getByRole("menuitem", { name: "Show details" }).click();
+  await sidebar.getByRole("heading", { name: "bravo" }).waitFor();
+  expect(await sidebar.getByRole("tab", { name: "Details" }).getAttribute("aria-selected")).toBe(
+    "true",
+  );
+
+  await row("charlie").click();
+  await window.keyboard.press("Meta+i");
+  await sidebar.getByRole("heading", { name: "charlie" }).waitFor();
+
+  await window.keyboard.press("Meta+Shift+r");
+  await expect
+    .poll(() => shownItems(application))
+    .toEqual([expect.stringMatching(/\/music\/charlie\.wav$/)]);
+
+  await window.getByRole("button", { name: "More options for alpha" }).click();
+  await window.getByRole("menuitem", { name: /^Show in (Finder|folder)$/ }).click();
+  await expect
+    .poll(async () => (await shownItems(application)).at(-1))
+    .toMatch(/\/music\/alpha\.wav$/);
+
+  await row("alpha").click();
+  await row("bravo").click({ modifiers: ["Shift"] });
+  await row("bravo").click({ button: "right" });
+  expect(
+    await window.getByRole("menuitem", { name: "Show details" }).getAttribute("aria-disabled"),
+  ).toBe("true");
+  expect(
+    await window
+      .getByRole("menuitem", { name: /^Show in (Finder|folder)$/ })
+      .getAttribute("aria-disabled"),
+  ).toBe("true");
+  await window.keyboard.press("Escape");
+  await window.keyboard.press("Meta+Shift+r");
+  await row("bravo").click();
+  await window.keyboard.press("Meta+Shift+r");
+  await expect
+    .poll(() => shownItems(application))
+    .toEqual([
+      expect.stringMatching(/\/music\/charlie\.wav$/),
+      expect.stringMatching(/\/music\/alpha\.wav$/),
+      expect.stringMatching(/\/music\/bravo\.wav$/),
+    ]);
+
+  await row("bravo").dblclick();
+  await sidebar.getByRole("heading", { name: "bravo" }).waitFor();
+
+  await row("alpha").dblclick();
+  await sidebar.getByRole("heading", { name: "alpha" }).waitFor();
+});

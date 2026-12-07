@@ -5,6 +5,7 @@ import {
   matchesChord,
   type PlatformChord,
 } from "@/lib/keyboard-shortcuts";
+import { showInFolderLabel } from "@/lib/show-track-in-folder";
 
 export type SelectionCapabilities = { readonly queue: boolean; readonly playlist: boolean };
 
@@ -15,22 +16,28 @@ export const SELECTION_CHORDS = {
   createPlaylist: { key: "n", mod: true, shift: true },
   like: { key: "l", mod: true },
   removeFromPlaylist: { mac: { key: "Backspace", mod: true }, other: { key: "Delete" } },
+  showDetails: { key: "i", mod: true },
+  showInFolder: { key: "r", mod: true, shift: true },
 } satisfies Record<string, PlatformChord>;
 
 export type SelectionAction = keyof typeof SELECTION_CHORDS;
 
-const SELECTION_LABELS: Record<SelectionAction, string> = {
-  playNext: "Play next",
-  addToQueue: "Add to queue",
-  addToPlaylist: "Add to playlist",
-  createPlaylist: "New playlist from selection",
-  like: "Like or unlike",
-  removeFromPlaylist: "Remove from playlist",
-};
+export function listSelectionShortcuts(isMac = window.lume.isMac): ListedShortcut[] {
+  const labels: Record<SelectionAction, string> = {
+    playNext: "Play next",
+    addToQueue: "Add to queue",
+    addToPlaylist: "Add to playlist",
+    createPlaylist: "New playlist from selection",
+    like: "Like or unlike",
+    removeFromPlaylist: "Remove from playlist",
+    showDetails: "Show details",
+    showInFolder: showInFolderLabel(isMac),
+  };
 
-export const SELECTION_SHORTCUTS: readonly ListedShortcut[] = Object.keys(SELECTION_CHORDS)
-  .filter(isSelectionAction)
-  .map((action) => ({ chord: SELECTION_CHORDS[action], label: SELECTION_LABELS[action] }));
+  return Object.keys(SELECTION_CHORDS)
+    .filter(isSelectionAction)
+    .map((action) => ({ chord: SELECTION_CHORDS[action], label: labels[action] }));
+}
 
 function isSelectionAction(action: string): action is SelectionAction {
   return Object.hasOwn(SELECTION_CHORDS, action);

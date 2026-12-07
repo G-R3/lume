@@ -4,14 +4,25 @@ import type { Track } from "@shared/library";
 import { TrackArtwork } from "@/components/track-artwork";
 import { Button } from "@/components/ui/button";
 import { SidebarContent } from "@/components/ui/sidebar";
-import { toast } from "@/components/ui/toast";
+import { useMusicLibrary } from "@/hooks/use-music-library";
 import { usePlayback } from "@/hooks/use-playback";
+import { useTrackDetails } from "@/hooks/use-track-details";
 import { formatArtists } from "@/lib/format-artist";
 import { useLibraryRevision } from "@/lib/library-query";
-import { listTrackDetails } from "@/lib/track-details";
+import { showInFolderLabel, showTrackInFolder } from "@/lib/show-track-in-folder";
+import { detailsTrackId, listTrackDetails } from "@/lib/track-details";
+import { getTracksById } from "@/lib/tracks-by-id";
 
 export function TrackDetails() {
-  const track = usePlayback().activeTrack;
+  const { activeTrack } = usePlayback();
+  const { request } = useTrackDetails();
+  const tracksById = getTracksById(useMusicLibrary().tracks);
+  const trackId = detailsTrackId(request, activeTrack?.id ?? null);
+
+  const track =
+    trackId === null || trackId === activeTrack?.id
+      ? activeTrack
+      : (tracksById.get(trackId) ?? activeTrack);
 
   if (!track) {
     return (
@@ -61,29 +72,15 @@ function TrackDetailsContent({ track }: { track: Track }) {
         <p className="text-meta wrap-anywhere text-secondary select-text">{file?.displayPath}</p>
         <Button
           className="pr-3 pl-2.5"
-          onClick={() => showInFolder(track)}
+          onClick={() => showTrackInFolder(track)}
           size="compact"
           type="button"
           variant="secondary"
         >
           <FolderSimpleIcon aria-hidden="true" />
-          {window.lume.isMac ? "Show in Finder" : "Show in folder"}
+          {showInFolderLabel()}
         </Button>
       </div>
     </SidebarContent>
   );
-}
-
-async function showInFolder(track: Track) {
-  try {
-    if ((await window.lume.showTrackInFolder(track.id)) === "unavailable") {
-      toast.add({ title: `${track.title} is unavailable`, type: "error" });
-    }
-  } catch (error) {
-    toast.add({
-      description: error instanceof Error ? error.message : undefined,
-      title: "Couldn’t open the folder",
-      type: "error",
-    });
-  }
 }
