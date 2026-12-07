@@ -148,7 +148,13 @@ describe("derived track availability", () => {
   it("keeps a forgotten folder's tracks for playlists and plays them when it is added again", async () => {
     const { folder, source } = await createScannedSource(["song"]);
     const [song] = libraryTracks();
-    const playlist = createPlaylist({ description: null, title: "Keepers", trackIds: [song.id] });
+
+    const playlist = createPlaylist({
+      description: null,
+      image: null,
+      title: "Keepers",
+      trackIds: [song.id],
+    });
 
     forgetSource(source.id);
     expect(getSources()).toEqual([]);

@@ -16,7 +16,10 @@ import {
   getPlaylist,
   getPlaylists,
   removePlaylistTracks,
+  updatePlaylist,
 } from "../electron/playlists";
+import { getArtworkData } from "../electron/library";
+import { getArtworkUrl } from "@shared/app-urls";
 import { onLibraryEvent } from "../electron/library-events";
 import { playlistEffects } from "../src/lib/playlist-events";
 import type { LibraryEvent, PlaylistRead, PlaylistSummary } from "@shared/library";
@@ -28,7 +31,14 @@ describe("playlist behavior", () => {
     await openTestDatabase();
     const firstTrack = await addTrack("A");
     const secondTrack = await addTrack("B");
-    const playlist = createPlaylist({ description: null, title: "A", trackIds: [firstTrack.id] });
+
+    const playlist = createPlaylist({
+      description: null,
+      image: null,
+      title: "A",
+      trackIds: [firstTrack.id],
+    });
+
     const context = queueContext([firstTrack.id, secondTrack.id]);
     const titlesById = new Map(libraryTracks().map((track) => [track.id, track.title]));
 
@@ -99,28 +109,33 @@ describe("playlist behavior", () => {
     const maximumTitle = "T".repeat(100);
     const maximumDescription = "D".repeat(300);
 
-    expect(() => createPlaylist({ description: null, title: "   ", trackIds: [] })).toThrow();
     expect(() =>
-      createPlaylist({ description: null, title: "T".repeat(101), trackIds: [] }),
+      createPlaylist({ description: null, image: null, title: "   ", trackIds: [] }),
     ).toThrow();
     expect(() =>
-      createPlaylist({ description: "D".repeat(301), title: "Valid", trackIds: [] }),
+      createPlaylist({ description: null, image: null, title: "T".repeat(101), trackIds: [] }),
+    ).toThrow();
+    expect(() =>
+      createPlaylist({ description: "D".repeat(301), image: null, title: "Valid", trackIds: [] }),
     ).toThrow();
 
     const firstPlaylist = createPlaylist({
       description: `  ${maximumDescription}  `,
+      image: null,
       title: `  ${maximumTitle}  `,
       trackIds: [],
     });
 
     const secondPlaylist = createPlaylist({
       description: "   ",
+      image: null,
       title: maximumTitle,
       trackIds: [],
     });
 
     const thirdPlaylist = createPlaylist({
       description: "",
+      image: null,
       title: "Valid",
       trackIds: [],
     });
@@ -134,13 +149,14 @@ describe("playlist behavior", () => {
     expect(
       getPlaylists().map((playlist) => ({
         description: playlist.description,
+        imageUrl: null,
         trackCount: playlist.trackCount,
         title: playlist.title,
       })),
     ).toEqual([
-      { description: maximumDescription, title: maximumTitle, trackCount: 0 },
-      { description: null, title: maximumTitle, trackCount: 0 },
-      { description: null, title: "Valid", trackCount: 0 },
+      { description: maximumDescription, imageUrl: null, title: maximumTitle, trackCount: 0 },
+      { description: null, imageUrl: null, title: maximumTitle, trackCount: 0 },
+      { description: null, imageUrl: null, title: "Valid", trackCount: 0 },
     ]);
   });
 
@@ -170,6 +186,7 @@ describe("playlist behavior", () => {
 
     const playlist = createPlaylist({
       description: null,
+      image: null,
       title: "Sequence",
       trackIds: [firstTrack.id, secondTrack.id],
     });
@@ -220,7 +237,13 @@ describe("playlist behavior", () => {
     const events: LibraryEvent[] = [];
     onTestFinished(onLibraryEvent((event) => events.push(event)));
 
-    const playlist = createPlaylist({ description: null, title: "Mix", trackIds: [first.id] });
+    const playlist = createPlaylist({
+      description: null,
+      image: null,
+      title: "Mix",
+      trackIds: [first.id],
+    });
+
     let held: PlaylistRead | undefined;
     let summaries: PlaylistSummary[] = [];
 
@@ -246,8 +269,94 @@ describe("playlist behavior", () => {
     follow();
     removePlaylistTracks({ playlistId: playlist.id, playlistTrackIds: [playlist.tracks[0].id] });
     follow();
+    updatePlaylist({
+      description: "Late",
+      image: { kind: "replace", image: playlistImage("cover") },
+      playlistId: playlist.id,
+      title: "Night mix",
+    });
+    follow();
+    updatePlaylist({
+      description: null,
+      image: { kind: "remove" },
+      playlistId: playlist.id,
+      title: "Night mix",
+    });
+    follow();
     deletePlaylist(playlist.id);
     follow();
+  });
+
+  it("keeps, replaces and removes a playlist's image while editing its details", async () => {
+    await openTestDatabase();
+    const first = playlistImage("first");
+    const second = playlistImage("second");
+
+    const playlist = createPlaylist({
+      description: null,
+      image: first,
+      title: "Mix",
+      trackIds: [],
+    });
+
+    const edit = (image: Parameters<typeof updatePlaylist>[0]["image"]) =>
+      updatePlaylist({ description: "  Late  ", image, playlistId: playlist.id, title: " Night " });
+
+    expect(getPlaylist(playlist.id).playlist?.imageUrl).toBe(getArtworkUrl(first.id));
+
+    edit({ kind: "keep" });
+    expect(getPlaylist(playlist.id).playlist).toMatchObject({
+      description: "Late",
+      imageUrl: getArtworkUrl(first.id),
+      title: "Night",
+    });
+
+    edit({ kind: "replace", image: second });
+    expect(getPlaylists()[0].imageUrl).toBe(getArtworkUrl(second.id));
+    expect(getArtworkData(first.id)).toBeNull();
+    expect(getArtworkData(second.id)).not.toBeNull();
+
+    edit({ kind: "remove" });
+    expect(getPlaylist(playlist.id).playlist?.imageUrl).toBeNull();
+    expect(getArtworkData(second.id)).toBeNull();
+  });
+
+  it("keeps an image another playlist still shows, until no playlist does", async () => {
+    await openTestDatabase();
+    const shared = playlistImage("shared");
+    const first = createPlaylist({ description: null, image: shared, title: "A", trackIds: [] });
+    const second = createPlaylist({ description: null, image: shared, title: "B", trackIds: [] });
+
+    deletePlaylist(first.id);
+    expect(getArtworkData(shared.id)).not.toBeNull();
+
+    deletePlaylist(second.id);
+    expect(getArtworkData(shared.id)).toBeNull();
+  });
+
+  it("rejects an edit with an invalid title or a missing playlist and changes nothing", async () => {
+    await openTestDatabase();
+    const playlist = createPlaylist({ description: null, image: null, title: "Mix", trackIds: [] });
+    const before = getPlaylist(playlist.id);
+
+    expect(() =>
+      updatePlaylist({
+        description: null,
+        image: { kind: "keep" },
+        playlistId: playlist.id,
+        title: "  ",
+      }),
+    ).toThrow();
+    expect(() =>
+      updatePlaylist({
+        description: null,
+        image: { kind: "replace", image: playlistImage("orphan") },
+        playlistId: playlist.id + 1,
+        title: "Other",
+      }),
+    ).toThrow("Playlist does not exist");
+    expect(getPlaylist(playlist.id)).toEqual(before);
+    expect(getArtworkData("orphan")).toBeNull();
   });
 
   it("creates a playlist and its memberships together or not at all", async () => {
@@ -257,6 +366,7 @@ describe("playlist behavior", () => {
 
     const playlist = createPlaylist({
       description: null,
+      image: null,
       title: "Night Drive",
       trackIds: [second.id, first.id, second.id],
     });
@@ -265,7 +375,12 @@ describe("playlist behavior", () => {
     expect(getPlaylist(playlist.id).playlist).toEqual(playlist);
 
     expect(() =>
-      createPlaylist({ description: null, title: "Missing", trackIds: [first.id, 999_999] }),
+      createPlaylist({
+        description: null,
+        image: null,
+        title: "Missing",
+        trackIds: [first.id, 999_999],
+      }),
     ).toThrow("Track does not exist");
 
     database.$client.exec(`
@@ -277,7 +392,12 @@ describe("playlist behavior", () => {
     `);
 
     expect(() =>
-      createPlaylist({ description: null, title: "Uncommitted", trackIds: [first.id] }),
+      createPlaylist({
+        description: null,
+        image: null,
+        title: "Uncommitted",
+        trackIds: [first.id],
+      }),
     ).toThrow("Playlist track insert failed");
     expect(getPlaylists().map((summary) => summary.title)).toEqual(["Night Drive"]);
   });
@@ -286,7 +406,13 @@ describe("playlist behavior", () => {
     await openTestDatabase();
     const first = await addTrack("One");
     const second = await addTrack("Two");
-    const playlist = createPlaylist({ description: null, title: "Mix", trackIds: [first.id] });
+
+    const playlist = createPlaylist({
+      description: null,
+      image: null,
+      title: "Mix",
+      trackIds: [first.id],
+    });
 
     const addition = addTracksToPlaylist({
       duplicates: "reject",
@@ -310,7 +436,14 @@ describe("playlist behavior", () => {
     await openTestDatabase();
     const first = await addTrack("Old");
     const second = await addTrack("New");
-    const playlist = createPlaylist({ description: null, title: "Mix", trackIds: [first.id] });
+
+    const playlist = createPlaylist({
+      description: null,
+      image: null,
+      title: "Mix",
+      trackIds: [first.id],
+    });
+
     const request = [second.id, first.id, first.id];
 
     expect(
@@ -337,7 +470,14 @@ describe("playlist behavior", () => {
     const old = await addTrack("Old");
     const first = await addTrack("First");
     const second = await addTrack("Second");
-    const playlist = createPlaylist({ description: null, title: "Mix", trackIds: [old.id] });
+
+    const playlist = createPlaylist({
+      description: null,
+      image: null,
+      title: "Mix",
+      trackIds: [old.id],
+    });
+
     const request = [second.id, old.id, first.id, second.id, old.id];
 
     expect(
@@ -365,7 +505,14 @@ describe("playlist behavior", () => {
   it("writes nothing when skipping duplicates and every target is already there", async () => {
     await openTestDatabase();
     const track = await addTrack("Kept");
-    const playlist = createPlaylist({ description: null, title: "Mix", trackIds: [track.id] });
+
+    const playlist = createPlaylist({
+      description: null,
+      image: null,
+      title: "Mix",
+      trackIds: [track.id],
+    });
+
     const before = getPlaylists();
 
     expect(
@@ -398,7 +545,14 @@ describe("playlist behavior", () => {
       .sort((left, right) => left - right);
 
     const existing = bulkIds.filter((_, index) => index % 2 === 0);
-    const playlist = createPlaylist({ description: null, title: "Bulk", trackIds: existing });
+
+    const playlist = createPlaylist({
+      description: null,
+      image: null,
+      title: "Bulk",
+      trackIds: existing,
+    });
+
     const request = [...bulkIds].reverse().flatMap((id) => [id, id]);
 
     expect(bulkIds).toHaveLength(2500);
@@ -429,7 +583,7 @@ describe("playlist behavior", () => {
   it("rejects the whole add when any target is missing", async () => {
     await openTestDatabase();
     const track = await addTrack("Real");
-    const playlist = createPlaylist({ description: null, title: "Mix", trackIds: [] });
+    const playlist = createPlaylist({ description: null, image: null, title: "Mix", trackIds: [] });
 
     expect(() =>
       addTracksToPlaylist({
@@ -447,7 +601,14 @@ describe("playlist behavior", () => {
   it("adds and removes more entries than SQLite binds in one statement", async () => {
     await openTestDatabase();
     const track = await addTrack("Loop");
-    const playlist = createPlaylist({ description: null, title: "Loop", trackIds: [] });
+
+    const playlist = createPlaylist({
+      description: null,
+      image: null,
+      title: "Loop",
+      trackIds: [],
+    });
+
     const occurrences = Array.from({ length: 33_000 }, () => track.id);
 
     const addition = addTracksToPlaylist({
@@ -475,7 +636,13 @@ describe("playlist behavior", () => {
     const database = await openTestDatabase();
     const first = await addTrack("Early");
     const second = await addTrack("Late");
-    const playlist = createPlaylist({ description: null, title: "Times", trackIds: [first.id] });
+
+    const playlist = createPlaylist({
+      description: null,
+      image: null,
+      title: "Times",
+      trackIds: [first.id],
+    });
 
     const addition = addTracksToPlaylist({
       duplicates: "reject",
@@ -509,12 +676,14 @@ describe("playlist behavior", () => {
 
     const firstPlaylist = createPlaylist({
       description: null,
+      image: null,
       title: "First",
       trackIds: [track.id, track.id],
     });
 
     const secondPlaylist = createPlaylist({
       description: null,
+      image: null,
       title: "Second",
       trackIds: [track.id],
     });
@@ -564,6 +733,10 @@ describe("track likes", () => {
     expect(libraryTracks().map((entry) => entry.likedAt)).toEqual([null]);
   });
 });
+
+function playlistImage(id: string) {
+  return { data: Buffer.from(id), id, mediaType: "image/png" as const };
+}
 
 async function addTrack(title: string) {
   const folder = await createTemporaryFolder("lume-playlist-track-");

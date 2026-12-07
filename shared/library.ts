@@ -80,6 +80,14 @@ export type PlaylistEvent =
   | { kind: "playlist-created"; revision: LibraryRevision; playlist: PlaylistDetails }
   | { kind: "playlist-deleted"; revision: LibraryRevision; playlistId: number }
   | {
+      kind: "playlist-updated";
+      revision: LibraryRevision;
+      playlistId: number;
+      title: string;
+      description: string | null;
+      imageUrl: string | null;
+    }
+  | {
       kind: "playlist-tracks-added";
       revision: LibraryRevision;
       playlistId: number;
@@ -106,13 +114,27 @@ export type PlaylistSummary = {
   description: string | null;
   trackCount: number;
   id: number;
+  imageUrl: string | null;
   title: string;
 };
 
 export type PlaylistCreationInput = {
   description: string | null;
+  image: Uint8Array | null;
   title: string;
   trackIds: readonly Track["id"][];
+};
+
+export type PlaylistImageChange =
+  | { kind: "keep" }
+  | { kind: "remove" }
+  | { kind: "replace"; data: Uint8Array };
+
+export type PlaylistUpdateInput = {
+  description: string | null;
+  image: PlaylistImageChange;
+  playlistId: number;
+  title: string;
 };
 
 export type AddTracksToPlaylistInput = {
@@ -138,6 +160,7 @@ export type PlaylistDetails = {
   description: string | null;
   tracks: PlaylistTrack[];
   id: number;
+  imageUrl: string | null;
   title: string;
 };
 

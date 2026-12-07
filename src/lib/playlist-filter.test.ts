@@ -3,7 +3,13 @@ import type { PlaylistSummary } from "@shared/library";
 import { filterPlaylists } from "./playlist-filter";
 
 function playlists(...titles: string[]): PlaylistSummary[] {
-  return titles.map((title, index) => ({ description: null, id: index + 1, title, trackCount: 0 }));
+  return titles.map((title, index) => ({
+    description: null,
+    id: index + 1,
+    imageUrl: null,
+    title,
+    trackCount: 0,
+  }));
 }
 
 function titlesOf(query: string, ...titles: string[]) {

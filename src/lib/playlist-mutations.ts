@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type {
   AddTracksToPlaylistInput,
   PlaylistCreationInput,
+  PlaylistUpdateInput,
   RemovePlaylistTracksInput,
 } from "@shared/library";
 import { waitUntilLibraryRevisionShown } from "@/lib/library-query";
@@ -19,6 +20,16 @@ export function useCreatePlaylistMutation() {
       return result;
     },
     onSuccess: ({ playlist }) => forgetViewSort({ kind: "playlist", playlistId: playlist.id }),
+  });
+}
+
+export function useUpdatePlaylistMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    networkMode: "always",
+    mutationFn: async (input: PlaylistUpdateInput) =>
+      waitUntilLibraryRevisionShown(queryClient, await window.lume.updatePlaylist(input)),
   });
 }
 

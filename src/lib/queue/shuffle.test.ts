@@ -18,7 +18,7 @@ const entries = [1, 2, 3, 4, 5].map((trackId) => ({ sourceEntryId: trackId, trac
 
 const library = {
   kind: "library" as const,
-  playlists: [{ id: 1, title: "A-E", description: null, trackCount: 5 }],
+  playlists: [{ id: 1, title: "A-E", description: null, imageUrl: null, trackCount: 5 }],
   sources: [],
   tracks: [],
 };

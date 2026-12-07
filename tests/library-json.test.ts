@@ -41,7 +41,7 @@ describe("library transport from stored rows", () => {
     const like = setTracksLiked({ liked: true, trackIds: [trackTitled("song").id] });
     expect([like.revision, revision()]).toEqual([start + 3, start + 3]);
 
-    const playlist = createPlaylist({ description: null, title: "Mix", trackIds: [] });
+    const playlist = createPlaylist({ description: null, image: null, title: "Mix", trackIds: [] });
     deletePlaylist(playlist.id);
     expect(revision()).toBe(start + 5);
 
@@ -180,11 +180,17 @@ describe("library transport from stored rows", () => {
 
     const playlist = createPlaylist({
       description: null,
+      image: null,
       title: "Mix",
       trackIds: [bare.id, tagged.id],
     });
 
-    const empty = createPlaylist({ description: "Notes", title: "Empty", trackIds: [] });
+    const empty = createPlaylist({
+      description: "Notes",
+      image: null,
+      title: "Empty",
+      trackIds: [],
+    });
 
     const library = readLibrary();
 
@@ -245,8 +251,8 @@ describe("library transport from stored rows", () => {
       { id: failingSource.id, path: failingSource.path, status: { kind: "off" } },
     ]);
     expect(library.playlists).toStrictEqual([
-      { description: null, id: playlist.id, title: "Mix", trackCount: 2 },
-      { description: "Notes", id: empty.id, title: "Empty", trackCount: 0 },
+      { description: null, imageUrl: null, id: playlist.id, title: "Mix", trackCount: 2 },
+      { description: "Notes", imageUrl: null, id: empty.id, title: "Empty", trackCount: 0 },
     ]);
   });
 });

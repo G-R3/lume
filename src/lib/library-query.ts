@@ -171,6 +171,7 @@ function followLibrary(queryClient: QueryClient, applySourceChange: ApplySourceC
         return;
       case "playlist-created":
       case "playlist-deleted":
+      case "playlist-updated":
       case "playlist-tracks-added":
       case "playlist-tracks-removed":
         applyPlaylistEvent(queryClient, applySourceChange, event);

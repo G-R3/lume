@@ -9,7 +9,7 @@ import { DEFAULT_SORT } from "../track-sort";
 
 const library = {
   kind: "library",
-  playlists: [{ id: 1, title: "Mix", description: null, trackCount: 3 }],
+  playlists: [{ id: 1, title: "Mix", description: null, imageUrl: null, trackCount: 3 }],
   sources: [],
   tracks: [],
 } satisfies MusicLibrary;

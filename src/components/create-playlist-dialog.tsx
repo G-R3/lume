@@ -77,6 +77,7 @@ export function CreatePlaylistDialog({
     createPlaylist.mutate(
       {
         description,
+        image: null,
         title,
         trackIds: entries.map((entry) => entry.trackId),
       },

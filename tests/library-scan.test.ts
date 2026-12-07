@@ -15,8 +15,10 @@ import {
   scanSource,
 } from "../electron/library";
 import { scanAudioFiles, type ScannedTrack } from "../electron/library-files";
+import { createPlaylist } from "../electron/playlists";
 import { getLibraryState, onLibraryEvent } from "../electron/library-events";
 import type { LibraryEvent } from "@shared/library";
+import { getArtworkUrl } from "@shared/app-urls";
 
 describe("enabled source scanning", () => {
   it("discards an older scan that finishes after a newer scan", async () => {
@@ -154,6 +156,22 @@ describe("enabled source scanning", () => {
     await scanWith(source.id, [{ ...createScannedTrack(path, "song"), artwork: replacement }]);
     expect(getArtworkData(original.id)).toBeNull();
     expect(getArtworkData(replacement.id)).not.toBeNull();
+  });
+
+  it("keeps artwork that a playlist uses as its image", async () => {
+    await openTestDatabase();
+    const folder = await createTemporaryFolder("lume-source-");
+    const source = await saveSource(folder);
+    const path = join(folder, "song.mp3");
+    const shared = { data: Buffer.from([1]), id: "shared", mediaType: "image/png" as const };
+    const replacement = { data: Uint8Array.from([2]), id: "replacement", mediaType: "image/png" };
+
+    await scanWith(source.id, [{ ...createScannedTrack(path, "song"), artwork: shared }]);
+    createPlaylist({ description: null, image: shared, title: "Mix", trackIds: [] });
+    await scanWith(source.id, [{ ...createScannedTrack(path, "song"), artwork: replacement }]);
+
+    expect(libraryTracks()[0].artworkUrl).toBe(getArtworkUrl(replacement.id));
+    expect(getArtworkData(shared.id)).not.toBeNull();
   });
 
   it.runIf(process.platform !== "win32" && process.getuid?.() !== 0)(

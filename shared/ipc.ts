@@ -8,6 +8,7 @@ import type {
   PlaylistCreationInput,
   PlaylistCreationResult,
   PlaylistRead,
+  PlaylistUpdateInput,
   RemovePlaylistTracksInput,
   SetTracksLikedInput,
   ShowTrackInFolderResult,
@@ -48,6 +49,7 @@ export type LumeInvokeApi = {
   setThemePreference: (theme: ThemePreference) => Promise<void>;
   setTracksLiked: (input: SetTracksLikedInput) => Promise<TracksLikedResult>;
   showTrackInFolder: (trackId: number) => Promise<ShowTrackInFolderResult>;
+  updatePlaylist: (input: PlaylistUpdateInput) => Promise<LibraryRevision>;
 };
 
 type PlaybackSessionMethod = "loadPlaybackSession" | "savePlaybackPosition" | "savePlaybackSession";
@@ -88,6 +90,7 @@ export const LUME_CHANNELS = {
   setThemePreference: "lume:set-theme-preference",
   setTracksLiked: "lume:set-tracks-liked",
   showTrackInFolder: "lume:show-track-in-folder",
+  updatePlaylist: "lume:update-playlist",
 } as const satisfies Record<keyof LumeInvokeApi, `lume:${string}`>;
 
 export const LUME_EVENT_CHANNELS = {

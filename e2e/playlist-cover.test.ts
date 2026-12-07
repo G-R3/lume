@@ -44,7 +44,7 @@ async function launchWithArtwork() {
 
   await openDatabase(profile);
   await scanSource((await saveSource(music)).id);
-  createPlaylist({ description: null, title: "Mix", trackIds: [] });
+  createPlaylist({ description: null, image: null, title: "Mix", trackIds: [] });
   closeDatabase();
 
   return (await launchLume(profile)).firstWindow();

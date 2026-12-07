@@ -91,6 +91,7 @@ it.each([
       id: 1,
       title: "Source",
       description: null,
+      imageUrl: null,
       tracks: tracks.slice(0, 3).map((item, position) => ({
         id: item.id + 10,
         trackId: item.id,
@@ -244,6 +245,7 @@ it("keeps the active source in order through playlist edits", async () => {
     id: 1,
     title: "Source",
     description: null,
+    imageUrl: null,
     tracks: [1, 2, 3].map((trackId, position) => ({
       id: trackId,
       trackId,
@@ -260,7 +262,7 @@ it("keeps the active source in order through playlist edits", async () => {
 
   const library = {
     kind: "library",
-    playlists: [{ id: 1, title: "Source", description: null, trackCount: 3 }],
+    playlists: [{ id: 1, title: "Source", description: null, imageUrl: null, trackCount: 3 }],
     sources: [],
     tracks: [track(1), track(2), track(3), track(4)],
   } satisfies MusicLibrary;
@@ -391,6 +393,7 @@ it("starts fresh shuffle sessions at zero while preserving manual priority", asy
     id: 1,
     title: "Source",
     description: null,
+    imageUrl: null,
     tracks: [
       { id: 11, trackId: 1, position: 0, addedAt: 0 },
       { id: 12, trackId: 2, position: 1, addedAt: 1 },
@@ -400,7 +403,7 @@ it("starts fresh shuffle sessions at zero while preserving manual priority", asy
   const playback = await createReadyPlayback(
     {
       kind: "library",
-      playlists: [{ id: 1, title: "Source", description: null, trackCount: 2 }],
+      playlists: [{ id: 1, title: "Source", description: null, imageUrl: null, trackCount: 2 }],
       sources: [],
       tracks: [1, 2, 3].map(track),
     },
@@ -524,6 +527,7 @@ it("refreshes a late playlist read after a committed edit before restarting at q
     id: 1,
     title: "Source",
     description: null,
+    imageUrl: null,
     tracks: [
       { id: 11, trackId: 1, position: 0, addedAt: 0 },
       { id: 12, trackId: 2, position: 1, addedAt: 1 },
@@ -535,7 +539,7 @@ it("refreshes a late playlist read after a committed edit before restarting at q
   const playback = await createReadyPlayback(
     {
       kind: "library",
-      playlists: [{ id: 1, title: "Source", description: null, trackCount: 2 }],
+      playlists: [{ id: 1, title: "Source", description: null, imageUrl: null, trackCount: 2 }],
       sources: [],
       tracks: [1, 2].map(track),
     },
@@ -751,6 +755,7 @@ it("rebuilds a shuffled queue from another source and keeps the manual queue", a
     id: 1,
     title: "Source",
     description: null,
+    imageUrl: null,
     tracks: [1, 2, 3].map((trackId, position) => ({
       id: trackId + 10,
       trackId,
@@ -762,7 +767,7 @@ it("rebuilds a shuffled queue from another source and keeps the manual queue", a
   const playback = await createReadyPlayback(
     {
       kind: "library",
-      playlists: [{ id: 1, title: "Source", description: null, trackCount: 3 }],
+      playlists: [{ id: 1, title: "Source", description: null, imageUrl: null, trackCount: 3 }],
       sources: [],
       tracks: [1, 2, 3, 4].map(track),
     },
@@ -855,7 +860,7 @@ it.each([false, true])(
 
     playback.controller.syncLibrary({
       ...libraryOf([1, 2, 3, 4]),
-      playlists: [{ id: 1, title: "Mix", description: null, trackCount: 4 }],
+      playlists: [{ id: 1, title: "Mix", description: null, imageUrl: null, trackCount: 4 }],
     });
     await expect.poll(() => playback.controller.getSnapshot().isInitialized).toBe(true);
 
@@ -943,7 +948,7 @@ const titleSort = trackSort("title", "asc");
 function fruitLibrary(extra: Track[] = []): MusicLibrary {
   return {
     kind: "library",
-    playlists: [{ id: 1, title: "Fruit", description: null, trackCount: 3 }],
+    playlists: [{ id: 1, title: "Fruit", description: null, imageUrl: null, trackCount: 3 }],
     sources: [],
     tracks: [
       { ...track(1), title: "Cherry", duration: 10, addedAt: 1 },
@@ -1024,6 +1029,7 @@ it("re-reads a playlist at queue end sorted by the session's sort, using members
     id: 1,
     title: "Fruit",
     description: null,
+    imageUrl: null,
     tracks: [entry(11, 1, 0, 100), entry(12, 2, 1, 300), entry(13, 3, 2, 200)],
   } satisfies PlaylistDetails;
 
@@ -1060,6 +1066,7 @@ it("appends a playlist addition to a sorted session", async () => {
     id: 1,
     title: "Fruit",
     description: null,
+    imageUrl: null,
     tracks: [1, 2, 3].map((trackId, position) => ({
       id: trackId + 10,
       trackId,
@@ -1394,6 +1401,7 @@ it("ignores audio events, positions, library syncs, playlist edits, and failures
     id: 1,
     title: "Source",
     description: null,
+    imageUrl: null,
     tracks: [
       { id: 10, trackId: 1, position: 0, addedAt: 0 },
       { id: 11, trackId: 2, position: 1, addedAt: 1 },
@@ -2065,7 +2073,9 @@ it.each(["all-tracks", "playlist"] as const)(
       queue: { playback: { kind: "active", status: "paused", current: { trackId: 1 } } },
     });
 
-    const playlists = [{ id: 1, title: "Source", description: null, trackCount: 2 }];
+    const playlists = [
+      { id: 1, title: "Source", description: null, imageUrl: null, trackCount: 2 },
+    ];
 
     const original = await createReadyPlayback(
       { ...libraryOf([1, 2]), playlists },
@@ -2119,6 +2129,7 @@ const twoTrackPlaylist = {
   id: 1,
   title: "Source",
   description: null,
+  imageUrl: null,
   tracks: [
     { id: 10, trackId: 1, position: 0, addedAt: 0 },
     { id: 11, trackId: 2, position: 1, addedAt: 1 },
@@ -2129,6 +2140,7 @@ const singleTrackPlaylist = {
   id: 1,
   title: "Source",
   description: null,
+  imageUrl: null,
   tracks: [{ id: 10, trackId: 1, position: 0, addedAt: 0 }],
 } satisfies PlaylistDetails;
 

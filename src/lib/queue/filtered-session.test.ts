@@ -18,7 +18,7 @@ const reversed: QueueRandom = { shuffle: (entries) => entries.toReversed(), inde
 
 const library = {
   kind: "library",
-  playlists: [{ id: 1, title: "Mix", description: null, trackCount: 6 }],
+  playlists: [{ id: 1, title: "Mix", description: null, imageUrl: null, trackCount: 6 }],
   sources: [],
   tracks: [],
 } satisfies MusicLibrary;
