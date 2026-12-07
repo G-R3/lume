@@ -44,16 +44,18 @@ export function DeletePlaylistDialog({
     onOpenChange(nextOpen);
   };
 
-  const handleDelete = () => {
-    deletePlaylist.mutate(playlist.id, {
-      onSuccess: async () => {
-        onOpenChange(false);
+  const handleDelete = async () => {
+    try {
+      await deletePlaylist.mutateAsync(playlist.id);
+    } catch {
+      return;
+    }
 
-        if (isOpenPlaylist) await navigate({ replace: true, to: "/" });
+    onOpenChange(false);
 
-        requestAnimationFrame(() => focusAfterDelete()?.focus());
-      },
-    });
+    if (isOpenPlaylist) await navigate({ replace: true, to: "/" });
+
+    requestAnimationFrame(() => focusAfterDelete()?.focus());
   };
 
   const handleKeyDown = (event: KeyboardEvent) => {
@@ -61,7 +63,7 @@ export function DeletePlaylistDialog({
 
     event.preventDefault();
 
-    if (!deletePlaylist.isPending) handleDelete();
+    if (!deletePlaylist.isPending) void handleDelete();
   };
 
   return (
