@@ -4,6 +4,7 @@ import {
   createSourceItems,
   currentItem,
   isActivePlaylist,
+  isActiveSource,
   sourceStepItem,
 } from "./items";
 import type { QueueItem, QueueState, SourceEntry } from "./model";
@@ -13,10 +14,10 @@ type CommandOf<Type extends QueueCommand["type"]> = Extract<QueueCommand, { type
 
 export function appendSourceEntries(
   state: QueueState,
-  { playlistId, entries }: CommandOf<"sourceEntriesAdded">,
+  { source, entries }: CommandOf<"sourceEntriesAdded">,
   random: QueueRandom,
 ): QueueState {
-  if (state.tracking.kind === "frozen" || !isActivePlaylist(state, playlistId)) return state;
+  if (state.tracking.kind === "frozen" || !isActiveSource(state, source)) return state;
 
   const known = new Set(state.sourceEntries.map((entry) => entry.sourceEntryId));
 
@@ -49,9 +50,9 @@ export function appendSourceEntries(
 
 export function removeSourceEntries(
   state: QueueState,
-  { playlistId, sourceEntryIds }: CommandOf<"sourceEntriesRemoved">,
+  { source, sourceEntryIds }: CommandOf<"sourceEntriesRemoved">,
 ): QueueState {
-  if (!isActivePlaylist(state, playlistId)) return state;
+  if (!isActiveSource(state, source)) return state;
 
   const removed = new Set(sourceEntryIds);
 

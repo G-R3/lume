@@ -8,11 +8,13 @@ const QueueItemIdSchema = z.string().min(1);
 
 const SourceIdentitySchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("all-tracks") }),
+  z.object({ kind: z.literal("liked") }),
   z.object({ kind: z.literal("playlist"), playlistId: DatabaseIdSchema }),
 ]);
 
 const QueueSourceSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("all-tracks") }),
+  z.object({ kind: z.literal("liked") }),
   z.object({ kind: z.literal("playlist"), playlistId: DatabaseIdSchema, title: z.string() }),
   z.object({
     kind: z.literal("deleted-playlist"),

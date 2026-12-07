@@ -1,18 +1,28 @@
 import type { MusicLibrary, PlaylistDetails, Track } from "@shared/library";
-import { libraryRows, playlistRows, sortRows, type TrackSort } from "../track-sort";
+import { libraryRows, likedRows, playlistRows, sortRows, type TrackSort } from "../track-sort";
 import type { SessionSource } from "./commands";
 import type { PlayableSource, QueueSource, SourceEntry, SourceIdentity } from "./model";
 
 export function sameSource(source: QueueSource | SourceIdentity, identity: SourceIdentity) {
-  return source.kind === "all-tracks"
-    ? identity.kind === "all-tracks"
-    : identity.kind === "playlist" && source.playlistId === identity.playlistId;
+  switch (source.kind) {
+    case "all-tracks":
+    case "liked":
+      return identity.kind === source.kind;
+    case "playlist":
+    case "deleted-playlist":
+      return identity.kind === "playlist" && identity.playlistId === source.playlistId;
+  }
 }
 
 export function sourceIdentity(source: QueueSource): SourceIdentity {
-  return source.kind === "all-tracks"
-    ? { kind: "all-tracks" }
-    : { kind: "playlist", playlistId: source.playlistId };
+  switch (source.kind) {
+    case "all-tracks":
+    case "liked":
+      return { kind: source.kind };
+    case "playlist":
+    case "deleted-playlist":
+      return { kind: "playlist", playlistId: source.playlistId };
+  }
 }
 
 export function sessionSource(
@@ -26,6 +36,10 @@ export function sessionSource(
 
 export function libraryEntries(library: MusicLibrary, sort: TrackSort): SourceEntry[] {
   return sortRows({ kind: "all-tracks" }, libraryRows(library.tracks), sort).map(toEntry);
+}
+
+export function likedEntries(library: MusicLibrary, sort: TrackSort): SourceEntry[] {
+  return sortRows({ kind: "liked" }, likedRows(library.tracks), sort).map(toEntry);
 }
 
 export function playlistEntries(

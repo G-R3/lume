@@ -26,7 +26,7 @@ import { usePlayback } from "@/hooks/use-playback";
 import { useMusicLibrary } from "@/hooks/use-music-library";
 import { formatArtists } from "@/lib/format-artist";
 import type { PlaybackPhase } from "@/lib/playback-phase";
-import type { QueueItem, QueueLane } from "@/lib/queue/model";
+import type { QueueItem, QueueLane, QueueSource } from "@/lib/queue/model";
 import { PlaybackNotices } from "@/pages/layout/playback-notices";
 import { TrackDetails } from "@/pages/layout/track-details";
 import { showTruncatedText } from "@/lib/show-truncated-text";
@@ -113,6 +113,18 @@ function SidebarPlaybackNotices() {
   return <PlaybackNotices aria-hidden className="px-5 pb-4 empty:hidden" notices={notices} />;
 }
 
+function sourceLabel(source: QueueSource) {
+  switch (source.kind) {
+    case "all-tracks":
+      return "All tracks";
+    case "liked":
+      return "Liked";
+    case "playlist":
+    case "deleted-playlist":
+      return source.title;
+  }
+}
+
 function QueuePanel() {
   const playback = usePlayback();
   const library = useMusicLibrary();
@@ -130,8 +142,7 @@ function QueuePanel() {
 
   const queue = playback.queue;
 
-  const sourceName =
-    queue?.source.kind === "all-tracks" ? "All tracks" : (queue?.source.title ?? "source");
+  const sourceName = queue ? sourceLabel(queue.source) : "source";
 
   const finished = queue?.finished ?? false;
 

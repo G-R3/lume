@@ -56,7 +56,7 @@ describe("playlist behavior", () => {
       started,
       {
         type: "sourceEntriesRemoved",
-        playlistId: playlist.id,
+        source: { kind: "playlist", playlistId: playlist.id },
         sourceEntryIds: [playlist.tracks[0].id],
       },
       context,
@@ -74,7 +74,7 @@ describe("playlist behavior", () => {
       removed,
       {
         type: "sourceEntriesAdded",
-        playlistId: playlist.id,
+        source: { kind: "playlist", playlistId: playlist.id },
         entries: addition.tracks.map((track) => ({
           sourceEntryId: track.id,
           trackId: track.trackId,

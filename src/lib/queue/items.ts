@@ -127,3 +127,7 @@ export function isActivePlaylist(
 ): state is QueueState & { source: Extract<QueueSource, { kind: "playlist" }> } {
   return state.source.kind === "playlist" && state.source.playlistId === playlistId;
 }
+
+export function isActiveSource(state: QueueState, source: SourceIdentity) {
+  return state.source.kind !== "deleted-playlist" && sameSource(state.source, source);
+}

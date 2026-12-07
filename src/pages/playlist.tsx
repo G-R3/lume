@@ -1,9 +1,9 @@
-import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import type { PlaylistDetails } from "@shared/library";
 import { FilterField, type FilterFieldHandle } from "@/components/filter-field";
+import { EmptyTrackList } from "@/components/empty-track-list";
 import { FilterNoResults } from "@/components/filter-no-results";
-import { buttonVariants } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useMusicLibrary } from "@/hooks/use-music-library";
 import { playlistCover } from "@/lib/playlist-cover";
@@ -15,7 +15,6 @@ import { useViewSort } from "@/lib/view-sort";
 import { PlaylistHeader } from "@/pages/playlist/playlist-header";
 import { TrackList } from "@/components/track-list/track-list";
 import { TrackListSkeleton } from "@/components/track-list/track-list-skeleton";
-import { cn } from "@/lib/utils";
 
 export function PlaylistPage() {
   const navigate = useNavigate();
@@ -88,17 +87,9 @@ export function PlaylistContent({ playlist }: { playlist: PlaylistDetails }) {
         sort={sort}
       />
       {playlist.tracks.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 px-6 pt-18" data-slot="playlist-empty">
-          <div className="flex flex-col items-center gap-1 text-center">
-            <h2 className="text-heading font-semibold text-primary">No tracks yet</h2>
-            <p className="text-body/4.5 text-secondary">
-              Open a track’s menu and choose Add to playlist.
-            </p>
-          </div>
-          <Link className={cn(buttonVariants({ variant: "secondary" }), "h-7")} to="/">
-            Browse tracks
-          </Link>
-        </div>
+        <EmptyTrackList title="No tracks yet">
+          Open a track’s menu and choose Add to playlist.
+        </EmptyTrackList>
       ) : (
         <TrackList
           caption={playlist.title}
