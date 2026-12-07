@@ -72,10 +72,20 @@ describe("sidebars in a window too narrow for both", () => {
     expect(sidebars.visible()).toEqual({ library: true, queue: false });
   });
 
-  it("keeps the queue closed when the user hides the library", () => {
+  it("shows the queue the width closed once the user hides the library", () => {
     const sidebars = windowWith(both, false);
 
     sidebars.toggle("library");
+    expect(sidebars.visible()).toEqual({ library: false, queue: true });
+
+    sidebars.resize(true);
+    expect(sidebars.visible()).toEqual({ library: false, queue: true });
+  });
+
+  it("keeps a sidebar closed when the user hides it", () => {
+    const sidebars = windowWith({ library: false, queue: true }, false);
+
+    sidebars.toggle("queue");
     sidebars.resize(true);
 
     expect(sidebars.visible()).toEqual({ library: false, queue: false });
