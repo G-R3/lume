@@ -54,21 +54,24 @@ export function LikedPage() {
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <TrackPageHeader
-        filter={{ onTextChange: setFilterText, ref: filterRef, text: filterText }}
-        sort={{ onStepSort: stepSort, sort }}
-        title="Liked"
-      >
-        <p className="truncate text-body/4.5 text-secondary tabular-nums">
-          {formatTrackCount(items.length)}
-          {" · "}
-          {formatTotalDuration(items.map((row) => row.track))}
-          {unavailableCount > 0 && ` · ${unavailableCount.toLocaleString()} unavailable`}
-        </p>
-      </TrackPageHeader>
       <TrackList
         caption="Liked"
         filter={filter?.normalizedText ?? null}
+        selectionHeaderLayout="compact"
+        header={
+          <TrackPageHeader
+            filter={{ onTextChange: setFilterText, ref: filterRef, text: filterText }}
+            sort={{ onStepSort: stepSort, sort }}
+            title="Liked"
+          >
+            <p className="truncate text-body/4.5 text-secondary tabular-nums">
+              {formatTrackCount(items.length)}
+              {" · "}
+              {formatTotalDuration(items.map((row) => row.track))}
+              {unavailableCount > 0 && ` · ${unavailableCount.toLocaleString()} unavailable`}
+            </p>
+          </TrackPageHeader>
+        }
         items={items}
         onStepSort={stepSort}
         sort={sort}

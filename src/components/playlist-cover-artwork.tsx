@@ -8,20 +8,27 @@ export function PlaylistCoverArtwork({
   size,
 }: {
   cover: PlaylistCover;
-  size: "header" | "dialog";
+  size: "header" | "dialog" | "row";
 }) {
   if (cover.kind === "placeholder") {
     return (
       <div
         aria-hidden="true"
         className={cn(
-          "flex shrink-0 items-center justify-center rounded-lg bg-control inset-ring inset-ring-separator",
-          size === "header" ? "size-26" : "size-18",
+          "flex shrink-0 items-center justify-center bg-control inset-ring inset-ring-separator",
+          size === "header" && "size-26 rounded-lg",
+          size === "dialog" && "size-18 rounded-lg",
+          size === "row" && "size-6 rounded-sm",
         )}
         data-slot="playlist-cover"
       >
         <MusicNotesIcon
-          className={cn("text-disabled", size === "header" ? "size-7" : "size-5.5")}
+          className={cn(
+            "text-disabled",
+            size === "header" && "size-7",
+            size === "dialog" && "size-5.5",
+            size === "row" && "size-3",
+          )}
         />
       </div>
     );
@@ -33,8 +40,10 @@ export function PlaylistCoverArtwork({
     <div
       aria-hidden="true"
       className={cn(
-        "grid shrink-0 grid-cols-2 grid-rows-2 overflow-clip rounded-lg outline -outline-offset-1 outline-separator",
-        size === "header" ? "size-26" : "size-18",
+        "grid shrink-0 grid-cols-2 grid-rows-2 overflow-clip outline -outline-offset-1 outline-separator",
+        size === "header" && "size-26 rounded-lg",
+        size === "dialog" && "size-18 rounded-lg",
+        size === "row" && "size-6 rounded-sm",
       )}
       data-slot="playlist-cover"
     >

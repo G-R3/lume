@@ -57,12 +57,14 @@
   --color-danger-text: light-dark(#c21725, #e9152d);
 
   --depth-menu: 0 0 0 1px #0000000f, 0 4px 12px #00000014, 0 12px 32px #0000000f;
+  --depth-cover: 0 6px 14px #00000029;
   --depth-dialog: 0 0 0 1px #0000000f, 0 4px 12px #00000014, 0 12px 32px #0000000f;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --depth-menu: 0 0 0 0.5px #ffffff24, 0 10px 30px #00000073;
+    --depth-cover: 0 8px 18px #00000073;
     --depth-dialog: 0 0 0 0.5px #ffffff24, 0 20px 50px #0000008c;
   }
 }
@@ -197,6 +199,7 @@
   --ring-offset-color-page: var(--color-bg-page);
 
   --shadow-menu: var(--depth-menu);
+  --shadow-cover: var(--depth-cover);
   --shadow-dialog: var(--depth-dialog);
 }
 

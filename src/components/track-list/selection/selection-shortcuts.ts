@@ -10,6 +10,7 @@ import { showInFolderLabel } from "@/lib/show-track-in-folder";
 export type SelectionCapabilities = { readonly queue: boolean; readonly playlist: boolean };
 
 export const SELECTION_CHORDS = {
+  commandMenu: { key: "k", mod: true },
   playNext: { key: "Enter", alt: true, shift: true },
   addToQueue: { key: "Enter", alt: true },
   addToPlaylist: { key: "p", mod: true, shift: true },
@@ -24,6 +25,7 @@ export type SelectionAction = keyof typeof SELECTION_CHORDS;
 
 export function listSelectionShortcuts(isMac = window.lume.isMac): ListedShortcut[] {
   const labels: Record<SelectionAction, string> = {
+    commandMenu: "Command menu",
     playNext: "Play next",
     addToQueue: "Add to queue",
     addToPlaylist: "Add to playlist",

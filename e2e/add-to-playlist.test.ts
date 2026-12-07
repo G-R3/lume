@@ -118,13 +118,17 @@ it("opens the playlist submenu when Add to playlist is clicked without moving th
   await search.waitFor({ timeout: 2_000 });
 });
 
-it("adds the selection from the selection bar's menu opened with ⇧⌘P", async () => {
-  const window = await launchWithLibrary("lume-electron-bar-add-", letters, { Mix: [], Road: [] });
-  const { search } = picker(window);
+it("adds the selection from the command menu opened with ⇧⌘P", async () => {
+  const window = await launchWithLibrary("lume-electron-selection-add-", letters, {
+    Mix: [],
+    Road: [],
+  });
+
+  const search = window.getByRole("combobox", { name: "Add to playlist" });
 
   await rowIn(window, "Tracks", "alpha").click();
   await rowIn(window, "Tracks", "charlie").click({ modifiers: ["Shift"] });
-  await window.getByRole("toolbar").waitFor();
+  await window.getByRole("heading", { name: "3 tracks" }).waitFor();
   await window.keyboard.press("Meta+Shift+p");
   await expect.poll(() => isFocused(search)).toBe(true);
   await window.keyboard.type("mix");
@@ -135,7 +139,7 @@ it("adds the selection from the selection bar's menu opened with ⇧⌘P", async
 });
 
 it("asks about tracks already in the picked playlist", async () => {
-  const window = await launchWithLibrary("lume-electron-bar-duplicates-", letters, {
+  const window = await launchWithLibrary("lume-electron-selection-duplicates-", letters, {
     Mix: ["alpha"],
   });
 
