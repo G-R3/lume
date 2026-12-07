@@ -150,3 +150,22 @@ it("edits a playlist's title and removes its image, going back to the track mosa
     .and(window.locator(":focus"))
     .waitFor();
 });
+
+it("creates one playlist when Enter is pressed twice with an image chosen", async () => {
+  const window = await (await launchLume(await createProfile(null))).firstWindow();
+  const creation = window.getByRole("dialog", { name: "New playlist" });
+
+  await window.getByRole("button", { name: "Create playlist" }).click();
+  await chooseImage(window, creation.getByRole("button", { name: "Add image" }), {
+    buffer: createSolidPng([20, 90, 200], { height: 3000, width: 3000 }),
+    mimeType: "image/png",
+    name: "cover.png",
+  });
+  await creation.getByRole("textbox", { name: "Title" }).fill("Twice");
+  await window.keyboard.press("Enter");
+  await window.keyboard.press("Enter");
+
+  await window.getByRole("heading", { exact: true, name: "Twice" }).waitFor();
+  await window.waitForTimeout(1000);
+  expect(await window.getByRole("link", { name: "Twice" }).count()).toBe(1);
+});

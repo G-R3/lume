@@ -2,19 +2,31 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type {
   AddTracksToPlaylistInput,
   PlaylistCreationInput,
+  PlaylistImageChange,
   PlaylistUpdateInput,
   RemovePlaylistTracksInput,
 } from "@shared/library";
 import { waitUntilLibraryRevisionShown } from "@/lib/library-query";
 import { forgetViewSort } from "@/lib/view-sort";
 
+export type PlaylistImageFileChange =
+  | Exclude<PlaylistImageChange, { kind: "replace" }>
+  | { kind: "replace"; file: Blob };
+
 export function useCreatePlaylistMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
     networkMode: "always",
-    mutationFn: async (input: PlaylistCreationInput) => {
-      const result = await window.lume.createPlaylist(input);
+    mutationFn: async ({
+      image,
+      ...creation
+    }: Omit<PlaylistCreationInput, "image"> & { image: Blob | null }) => {
+      const result = await window.lume.createPlaylist({
+        ...creation,
+        image: image && (await bytesOf(image)),
+      });
+
       await waitUntilLibraryRevisionShown(queryClient, result.revision);
 
       return result;
@@ -28,8 +40,18 @@ export function useUpdatePlaylistMutation() {
 
   return useMutation({
     networkMode: "always",
-    mutationFn: async (input: PlaylistUpdateInput) =>
-      waitUntilLibraryRevisionShown(queryClient, await window.lume.updatePlaylist(input)),
+    mutationFn: async ({
+      image,
+      ...update
+    }: Omit<PlaylistUpdateInput, "image"> & { image: PlaylistImageFileChange }) => {
+      const revision = await window.lume.updatePlaylist({
+        ...update,
+        image:
+          image.kind === "replace" ? { kind: "replace", data: await bytesOf(image.file) } : image,
+      });
+
+      return waitUntilLibraryRevisionShown(queryClient, revision);
+    },
   });
 }
 
@@ -66,4 +88,8 @@ export function useRemovePlaylistTracksMutation() {
     mutationFn: async (input: RemovePlaylistTracksInput) =>
       waitUntilLibraryRevisionShown(queryClient, await window.lume.removePlaylistTracks(input)),
   });
+}
+
+async function bytesOf(file: Blob) {
+  return new Uint8Array(await file.arrayBuffer());
 }

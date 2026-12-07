@@ -10,8 +10,12 @@ import { Kbd } from "@/components/ui/kbd";
 import { Textarea } from "@/components/ui/textarea";
 import { ariaKeyShortcuts, DIALOG_CHORDS, matchesChord } from "@/lib/keyboard-shortcuts";
 import { playlistCover } from "@/lib/playlist-cover";
-import { useCreatePlaylistMutation, useUpdatePlaylistMutation } from "@/lib/playlist-mutations";
-import type { PlaylistDetails, PlaylistImageChange } from "@shared/library";
+import {
+  type PlaylistImageFileChange,
+  useCreatePlaylistMutation,
+  useUpdatePlaylistMutation,
+} from "@/lib/playlist-mutations";
+import type { PlaylistDetails } from "@shared/library";
 import {
   normalizePlaylistText,
   PLAYLIST_DESCRIPTION_MAX_LENGTH,
@@ -55,6 +59,7 @@ export function PlaylistDetailsDialog({
   const submission = mode.kind === "create" ? createPlaylist : updatePlaylist;
   const createdId = createPlaylist.data?.playlist.id;
   const [imageDraft, setImageDraft] = useState<ImageDraft>({ kind: "unchanged" });
+  const isSubmittingRef = useRef(false);
 
   const replaceImageDraft = (next: ImageDraft) => {
     if (imageDraft.kind === "chosen") URL.revokeObjectURL(imageDraft.previewUrl);
@@ -92,8 +97,11 @@ export function PlaylistDetailsDialog({
     onOpenChange(nextOpen);
   };
 
-  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (isSubmittingRef.current) return;
+
     const form = event.currentTarget;
 
     const { description, title } = normalizePlaylistText({
@@ -109,13 +117,16 @@ export function PlaylistDetailsDialog({
     }
 
     setTitleError(null);
+    isSubmittingRef.current = true;
 
-    const image = await imageChangeOf(imageDraft);
+    const settle = () => {
+      isSubmittingRef.current = false;
+    };
 
     if (mode.kind === "edit") {
       updatePlaylist.mutate(
-        { description, image, playlistId: mode.playlist.id, title },
-        { onSuccess: () => onOpenChange(false) },
+        { description, image: imageChangeOf(imageDraft), playlistId: mode.playlist.id, title },
+        { onSettled: settle, onSuccess: () => onOpenChange(false) },
       );
 
       return;
@@ -124,11 +135,12 @@ export function PlaylistDetailsDialog({
     createPlaylist.mutate(
       {
         description,
-        image: image.kind === "replace" ? image.data : null,
+        image: imageDraft.kind === "chosen" ? imageDraft.file : null,
         title,
         trackIds: entries.map((entry) => entry.trackId),
       },
       {
+        onSettled: settle,
         onSuccess: (result) => {
           form.reset();
           onOpenChange(false);
@@ -258,13 +270,13 @@ export function PlaylistDetailsDialog({
   );
 }
 
-async function imageChangeOf(draft: ImageDraft): Promise<PlaylistImageChange> {
+function imageChangeOf(draft: ImageDraft): PlaylistImageFileChange {
   switch (draft.kind) {
     case "unchanged":
       return { kind: "keep" };
     case "removed":
       return { kind: "remove" };
     case "chosen":
-      return { kind: "replace", data: new Uint8Array(await draft.file.arrayBuffer()) };
+      return { kind: "replace", file: draft.file };
   }
 }
