@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AppKeyboardShortcuts } from "@/components/app-keyboard-shortcuts";
 import { AudioPlayerControls } from "@/components/audio-player-controls";
 import { ShortcutKeys } from "@/components/shortcut-keys";
+import { HistoryButtons } from "@/pages/layout/history-buttons";
 import { PlaybackNotices } from "@/pages/layout/playback-notices";
 import { AppSidebar } from "@/pages/layout/sidebar";
 import { RightSidebar, type RightSidebarTab } from "@/pages/layout/right-sidebar";
@@ -64,7 +65,7 @@ export function AppLayout() {
         <SettingsProvider>
           <AppKeyboardShortcuts toggleQueue={toggleRightSidebar} />
           <TrackDetailsContext.Provider value={{ request: detailsRequest, showTrackDetails }}>
-            <div className="relative flex min-h-0 flex-1 overflow-x-clip [--page-end:--spacing(14)] [--page-start:--spacing(6)] has-[[data-slot=sidebar][data-side=left][data-state=collapsed]]:[--page-start:--spacing(31)] has-[[data-slot=sidebar][data-side=right][data-state=expanded]]:[--page-end:--spacing(4)]">
+            <div className="relative flex min-h-0 flex-1 overflow-x-clip [--page-end:--spacing(14)] [--page-start:--spacing(6)] has-[[data-slot=sidebar][data-side=left][data-state=collapsed]]:[--page-start:--spacing(47)] has-[[data-slot=sidebar][data-side=right][data-state=expanded]]:[--page-end:--spacing(4)]">
               <AppSidebar />
               <SidebarInset className="@container/page my-2 mr-2 min-h-0 min-w-0 overflow-auto rounded-xl bg-raised ring-[0.5px] ring-separator scroll-area-scrollbar peer-data-[state=collapsed]:ml-2 [&_[data-slot=page-header]]:[-webkit-app-region:drag] [&_[data-slot=page-header]_:is(a,button,input)]:[-webkit-app-region:no-drag]">
                 <div className="flex min-h-0 flex-1 flex-col">
@@ -91,13 +92,16 @@ export function AppLayout() {
               window.lume.isMac ? "pl-[83px]" : "pl-5",
             )}
           >
-            <SidebarTrigger
-              className="pointer-events-auto size-7 [-webkit-app-region:no-drag]"
-              shortcut={{
-                ariaKeyShortcuts: ariaKeyShortcuts(GLOBAL_SHORTCUTS.toggleSidebar.chord),
-                label: <ShortcutKeys chord={GLOBAL_SHORTCUTS.toggleSidebar.chord} />,
-              }}
-            />
+            <div className="flex gap-2.25">
+              <SidebarTrigger
+                className="pointer-events-auto size-7 [-webkit-app-region:no-drag]"
+                shortcut={{
+                  ariaKeyShortcuts: ariaKeyShortcuts(GLOBAL_SHORTCUTS.toggleSidebar.chord),
+                  label: <ShortcutKeys chord={GLOBAL_SHORTCUTS.toggleSidebar.chord} />,
+                }}
+              />
+              <HistoryButtons />
+            </div>
             <Button
               aria-controls="right-sidebar"
               aria-expanded={rightSidebarOpen}
