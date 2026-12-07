@@ -108,6 +108,7 @@ export const TrackRow = memo(function TrackRow({
               isSelectionEnd && "*:first:rounded-bl-lg *:last:rounded-br-lg",
             )}
             data-entry-id={sourceEntryId}
+            draggable
             onMouseDown={(event) => {
               if (event.detail > 1) event.preventDefault();
             }}

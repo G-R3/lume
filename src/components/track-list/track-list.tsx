@@ -1,4 +1,5 @@
 import {
+  type DragEvent,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
@@ -8,6 +9,7 @@ import {
   useRef,
 } from "react";
 import { usePlayback } from "@/hooks/use-playback";
+import { useStartTrackDrag } from "@/hooks/use-track-drag";
 import { isEditableElement, isInOverlay, matchesChord } from "@/lib/keyboard-shortcuts";
 import type { PlayableSource } from "@/lib/queue/model";
 import { sameSource, sessionSource } from "@/lib/queue/source";
@@ -38,6 +40,7 @@ import { TrackListHead } from "@/components/track-list/track-list-head";
 import { TrackRow, type TrackRowActions } from "@/components/track-list/track-row";
 import {
   captureSelectionInDisplayedOrder,
+  captureTargetForRow,
   type NavigationKey,
   type RowMenuTrigger,
   summarizeSelection,
@@ -94,6 +97,7 @@ export function TrackList({
   const regionRef = useRef<HTMLDivElement>(null);
   const listOwnsFocusRef = useRef(false);
   const { duplicatesDialog, run } = useTrackActions(source);
+  const startTrackDrag = useStartTrackDrag();
   const playlistTitle = source.kind === "playlist" ? source.title : null;
   const isPlaylist = playlistTitle !== null;
 
@@ -301,6 +305,21 @@ export function TrackList({
     if (entryId !== null) playRowAt(indexById.get(entryId) ?? -1);
   };
 
+  const handleGridDragStart = (event: DragEvent<HTMLTableElement>) => {
+    const entryId = entryIdOfRow(rowOf(event.target), event.currentTarget);
+    const target = entryId === null ? null : captureTargetForRow(selection, entryId);
+
+    if (!target) {
+      event.preventDefault();
+
+      return;
+    }
+
+    startTrackDrag(event, target, (destination) =>
+      run({ destination, kind: "addToPlaylist", target }),
+    );
+  };
+
   // Every mounted row receives these actions. If they read `items`, the compiler rebuilds them on
   // every library change and a like re-renders every row.
   const rowActions: TrackRowActions = {
@@ -377,6 +396,7 @@ export function TrackList({
             className="w-full table-fixed border-separate border-spacing-0 px-4 select-none"
             onClick={handleGridClick}
             onDoubleClick={handleGridDoubleClick}
+            onDragStart={handleGridDragStart}
             onPointerOver={showTruncatedText}
             aria-multiselectable="true"
             aria-rowcount={items.length + 1}
