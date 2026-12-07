@@ -64,7 +64,7 @@ export function AppLayout() {
     >
       <PlaylistCreationProvider>
         <SettingsProvider>
-          <SearchProvider>
+          <SearchProvider toggleQueue={toggleRightSidebar}>
             <AppKeyboardShortcuts toggleQueue={toggleRightSidebar} />
             <TrackDetailsContext.Provider value={{ request: detailsRequest, showTrackDetails }}>
               <div className="relative flex min-h-0 flex-1 overflow-x-clip [--page-end:--spacing(14)] [--page-start:--spacing(6)] has-[[data-slot=sidebar][data-side=left][data-state=collapsed]]:[--page-start:--spacing(47)] has-[[data-slot=sidebar][data-side=right][data-state=expanded]]:[--page-end:--spacing(4)]">

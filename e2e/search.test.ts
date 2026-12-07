@@ -21,7 +21,7 @@ function searchPanel(window: Page) {
 
   return {
     dialog,
-    field: dialog.getByRole("combobox", { name: "Search tracks and playlists" }),
+    field: dialog.getByRole("combobox", { name: "Search tracks, playlists and commands" }),
     group: (name: string) => dialog.getByRole("group", { name }).getByRole("option"),
   };
 }
@@ -70,6 +70,50 @@ it("plays a search result now and leaves the queue as it was", async () => {
     source: "Next from All tracks",
     upcoming: ["Play charlie now", "Play delta now", "Play echo now"],
   });
+});
+
+it("offers destinations and commands before anything is typed", async () => {
+  const window = await launchWithLibrary("lume-electron-search-defaults-", letters, playlists);
+  const search = searchPanel(window);
+  await heading(window, "Tracks").waitFor();
+
+  await window.keyboard.press("Meta+k");
+  await search.field.waitFor();
+
+  expect(await search.group("Go to").allTextContents()).toEqual([
+    "Tracks",
+    "Liked",
+    "Alpha picksPlaylist",
+  ]);
+  expect(await search.group("Commands").allTextContents()).toEqual([
+    expect.stringMatching(/^New playlist/),
+    expect.stringMatching(/^Show or hide library/),
+    expect.stringMatching(/^Show or hide queue/),
+    expect.stringMatching(/^Settings/),
+  ]);
+  expect(await search.group("Go to").first().getAttribute("aria-selected")).toBe("true");
+
+  await window.keyboard.press("ArrowDown");
+  await window.keyboard.press("Enter");
+  await heading(window, "Liked").waitFor();
+  await search.dialog.waitFor({ state: "detached" });
+
+  await window.keyboard.press("Meta+k");
+  await search
+    .group("Commands")
+    .filter({ hasText: /^Settings/ })
+    .click();
+  const settings = window.getByRole("dialog", { name: "Settings" });
+  await settings.waitFor();
+  await window.keyboard.press("Escape");
+  await settings.waitFor({ state: "detached" });
+
+  await window.keyboard.press("Meta+k");
+  await search.field.fill("queue");
+  await expect
+    .poll(() => search.group("Commands").allTextContents())
+    .toEqual([expect.stringMatching(/^Show or hide queue/)]);
+  expect(await search.dialog.getByRole("group").count()).toBe(1);
 });
 
 it("opens a playlist from search, and Back returns", async () => {

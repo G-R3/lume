@@ -13,7 +13,13 @@ export function useOpenSearch() {
   return open;
 }
 
-export function SearchProvider({ children }: { children: ReactNode }) {
+export function SearchProvider({
+  children,
+  toggleQueue,
+}: {
+  children: ReactNode;
+  toggleQueue: () => void;
+}) {
   const [search, setSearch] = useState({ open: false, query: "" });
 
   const openSearch: OpenSearch = (initialQuery = "") =>
@@ -27,6 +33,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
         onQueryChange={(query) => setSearch((current) => ({ ...current, query }))}
         open={search.open}
         query={search.query}
+        toggleQueue={toggleQueue}
       />
     </SearchContext.Provider>
   );
