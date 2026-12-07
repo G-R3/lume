@@ -21,6 +21,7 @@ import { TrackDetailsContext } from "@/hooks/use-track-details";
 import type { TrackDetailsRequest } from "@/lib/track-details";
 import { useMusicLibrary } from "@/hooks/use-music-library";
 import { ariaKeyShortcuts, GLOBAL_SHORTCUTS } from "@/lib/keyboard-shortcuts";
+import { useSidebarLayout } from "@/lib/sidebar-layout";
 import { cn } from "@/lib/utils";
 
 const LIBRARY_SIDEBAR_WIDTH = "15rem";
@@ -29,10 +30,11 @@ export function AppLayout() {
   const library = useMusicLibrary();
   const playback = usePlayback();
   const syncLibrary = playback.syncLibrary;
-  const [rightSidebarOpen, setRightSidebarOpen] = useState(false);
+  const sidebars = useSidebarLayout();
+  const rightSidebarOpen = sidebars.visible.queue;
   const [rightSidebarTab, setRightSidebarTab] = useState<RightSidebarTab>("queue");
   const [detailsRequest, setDetailsRequest] = useState<TrackDetailsRequest | null>(null);
-  const toggleRightSidebar = () => setRightSidebarOpen((open) => !open);
+  const toggleRightSidebar = () => sidebars.setOpen("queue", !rightSidebarOpen);
   const activeTrackId = playback.activeTrack?.id ?? null;
 
   if (detailsRequest && detailsRequest.activeTrackId !== activeTrackId) setDetailsRequest(null);
@@ -40,7 +42,7 @@ export function AppLayout() {
   const showTrackDetails = (trackId: number) => {
     setDetailsRequest({ activeTrackId, trackId });
     setRightSidebarTab("details");
-    setRightSidebarOpen(true);
+    sidebars.setOpen("queue", true);
   };
 
   const style: SidebarStyle = { "--sidebar-width": LIBRARY_SIDEBAR_WIDTH };
@@ -52,14 +54,19 @@ export function AppLayout() {
   if (!playback.isInitialized) return <div className="min-h-screen bg-page" />;
 
   return (
-    <SidebarProvider className="h-svh flex-col bg-page text-primary" style={style}>
+    <SidebarProvider
+      className="h-svh flex-col bg-page text-primary"
+      onOpenChange={(open) => sidebars.setOpen("library", open)}
+      open={sidebars.visible.library}
+      style={style}
+    >
       <PlaylistCreationProvider>
         <SettingsProvider>
           <AppKeyboardShortcuts toggleQueue={toggleRightSidebar} />
           <TrackDetailsContext.Provider value={{ request: detailsRequest, showTrackDetails }}>
             <div className="relative flex min-h-0 flex-1 overflow-x-clip [--page-end:--spacing(14)] [--page-start:--spacing(6)] has-[[data-slot=sidebar][data-side=left][data-state=collapsed]]:[--page-start:--spacing(31)] has-[[data-slot=sidebar][data-side=right][data-state=expanded]]:[--page-end:--spacing(4)]">
               <AppSidebar />
-              <SidebarInset className="my-2 mr-2 min-h-0 min-w-0 overflow-auto rounded-xl bg-raised ring-[0.5px] ring-separator scroll-area-scrollbar peer-data-[state=collapsed]:ml-2 [&_[data-slot=page-header]]:[-webkit-app-region:drag] [&_[data-slot=page-header]_:is(a,button,input)]:[-webkit-app-region:no-drag]">
+              <SidebarInset className="@container/page my-2 mr-2 min-h-0 min-w-0 overflow-auto rounded-xl bg-raised ring-[0.5px] ring-separator scroll-area-scrollbar peer-data-[state=collapsed]:ml-2 [&_[data-slot=page-header]]:[-webkit-app-region:drag] [&_[data-slot=page-header]_:is(a,button,input)]:[-webkit-app-region:no-drag]">
                 <div className="flex min-h-0 flex-1 flex-col">
                   <PlaybackNotices
                     className={rightSidebarOpen ? "sr-only" : "not-empty:px-6 not-empty:pt-4"}
@@ -70,7 +77,7 @@ export function AppLayout() {
                 </div>
               </SidebarInset>
               <RightSidebar
-                onOpenChange={setRightSidebarOpen}
+                onOpenChange={(open) => sidebars.setOpen("queue", open)}
                 onTabChange={setRightSidebarTab}
                 open={rightSidebarOpen}
                 tab={rightSidebarTab}
