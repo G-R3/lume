@@ -25,7 +25,7 @@ export type SelectionAction = keyof typeof SELECTION_CHORDS;
 
 export function listSelectionShortcuts(isMac = window.lume.isMac): ListedShortcut[] {
   const labels: Record<SelectionAction, string> = {
-    commandMenu: "Command menu",
+    commandMenu: "Actions for selected tracks",
     playNext: "Play next",
     addToQueue: "Add to queue",
     addToPlaylist: "Add to playlist",

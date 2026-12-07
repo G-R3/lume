@@ -12,7 +12,7 @@ import { Autocomplete } from "@base-ui/react/autocomplete";
 import type { BaseUIEvent } from "@base-ui/react/types";
 import { type KeyboardEvent, type ReactNode, useState } from "react";
 import type { PlaylistSummary } from "@shared/library";
-import { PlaylistCoverArtwork } from "@/components/playlist-cover-artwork";
+import { PlaylistRowCover } from "@/components/command-panel";
 import { ShortcutKeys } from "@/components/shortcut-keys";
 import { TrackArtwork } from "@/components/track-artwork";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -25,10 +25,7 @@ import {
   matchesChord,
   type PlatformChord,
 } from "@/lib/keyboard-shortcuts";
-import { playlistCover } from "@/lib/playlist-cover";
 import { filterPlaylists } from "@/lib/playlist-filter";
-import { usePlaylist } from "@/lib/playlist-query";
-import { getTracksById } from "@/lib/tracks-by-id";
 import { cn } from "@/lib/utils";
 import {
   isSingleTrackAction,
@@ -372,18 +369,6 @@ function CommandMenuRow({
       )}
     </Autocomplete.Item>
   );
-}
-
-function PlaylistRowCover({ playlistId }: { playlistId: number }) {
-  const { tracks } = useMusicLibrary();
-  const playlist = usePlaylist(playlistId).data;
-  const tracksById = getTracksById(tracks);
-
-  const cover = playlistCover(
-    playlist?.tracks.map((entry) => tracksById.get(entry.trackId)?.artworkUrl ?? null) ?? [],
-  );
-
-  return <PlaylistCoverArtwork cover={cover} size="row" />;
 }
 
 function SelectionChip({ target }: { target: ActionTarget }) {
