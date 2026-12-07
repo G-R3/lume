@@ -44,6 +44,7 @@ type TrackListProps = {
   sort: TrackSort;
   onStepSort: (field: SortField) => void;
   onReady?: (list: HTMLElement) => void;
+  header: ReactNode;
   children?: ReactNode;
 };
 
@@ -72,6 +73,7 @@ export function TrackList({
   sort,
   onStepSort,
   onReady,
+  header,
   children,
 }: TrackListProps) {
   const { activeSource, activeSourceEntryId, phase, playSourceEntry, queue } = usePlayback();
@@ -333,6 +335,7 @@ export function TrackList({
       onPointerDownCapture={() => setLastInput("pointer")}
       ref={regionRef}
     >
+      {header}
       <div
         className="min-h-0 flex-1 scroll-pb-17 overflow-y-auto scroll-area-scrollbar scroll-mask-end"
         data-scroll-container

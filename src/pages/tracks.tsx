@@ -50,35 +50,39 @@ export function TracksPage() {
     filterRef.current?.focus();
   };
 
+  const header = (
+    <TrackPageHeader
+      filter={{ onTextChange: setFilterText, ref: filterRef, text: filterText }}
+      sort={{ onStepSort: stepSort, sort }}
+      title="Tracks"
+    >
+      <p className="truncate text-body/4.5 text-secondary tabular-nums">
+        {filter ? (
+          <>
+            {formatTrackCount(items.length)}
+            {" · "}
+            {totalDurationText}
+            {unavailableText}
+          </>
+        ) : (
+          <TrackCount total={listed.length} isRevealing={reveal.isRevealing}>
+            {" · "}
+            {totalDurationText}
+            {unavailableText}
+          </TrackCount>
+        )}
+      </p>
+      <LibraryStatus notice={sources.notice} />
+    </TrackPageHeader>
+  );
+
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <TrackPageHeader
-        filter={{ onTextChange: setFilterText, ref: filterRef, text: filterText }}
-        sort={{ onStepSort: stepSort, sort }}
-        title="Tracks"
-      >
-        <p className="truncate text-body/4.5 text-secondary tabular-nums">
-          {filter ? (
-            <>
-              {formatTrackCount(items.length)}
-              {" · "}
-              {totalDurationText}
-              {unavailableText}
-            </>
-          ) : (
-            <TrackCount total={listed.length} isRevealing={reveal.isRevealing}>
-              {" · "}
-              {totalDurationText}
-              {unavailableText}
-            </TrackCount>
-          )}
-        </p>
-        <LibraryStatus notice={sources.notice} />
-      </TrackPageHeader>
-      {(items.length > 0 || filter) && (
+      {items.length > 0 || filter ? (
         <TrackList
           caption="Tracks"
           filter={filter?.normalizedText ?? null}
+          header={header}
           items={items}
           onReady={onListReady}
           onStepSort={stepSort}
@@ -89,6 +93,8 @@ export function TracksPage() {
             <FilterNoResults filterText={filter.text} onClear={clearFilter} />
           )}
         </TrackList>
+      ) : (
+        header
       )}
     </div>
   );

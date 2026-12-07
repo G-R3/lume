@@ -4,6 +4,7 @@ import type { PlaylistDetails } from "@shared/library";
 import { FilterField, type FilterFieldHandle } from "@/components/filter-field";
 import { EmptyTrackList } from "@/components/empty-track-list";
 import { FilterNoResults } from "@/components/filter-no-results";
+import { SortMenu } from "@/components/sort-menu";
 import { toast } from "@/components/ui/toast";
 import { useMusicLibrary } from "@/hooks/use-music-library";
 import { playlistCover } from "@/lib/playlist-cover";
@@ -12,7 +13,7 @@ import { matchesTrackFilter, parseTrackFilter } from "@/lib/track-filter";
 import { getTracksById } from "@/lib/tracks-by-id";
 import { playlistRows, sortRows } from "@/lib/track-sort";
 import { useViewSort } from "@/lib/view-sort";
-import { PlaylistHeader } from "@/pages/playlist/playlist-header";
+import { PlaylistHeader, PlaylistTopBar } from "@/pages/playlist/playlist-header";
 import { TrackList } from "@/components/track-list/track-list";
 import { TrackListSkeleton } from "@/components/track-list/track-list-skeleton";
 
@@ -64,13 +65,21 @@ export function PlaylistContent({ playlist }: { playlist: PlaylistDetails }) {
     filterRef.current?.focus();
   };
 
+  const header = (
+    <PlaylistHeader
+      cover={playlistCover(rows.map((row) => row.track.artworkUrl))}
+      filter={filter?.normalizedText ?? null}
+      items={items}
+      playlist={playlist}
+      sort={sort}
+    />
+  );
+
   return (
     <main className="relative flex min-h-0 flex-1 flex-col">
-      <PlaylistHeader
-        cover={playlistCover(rows.map((row) => row.track.artworkUrl))}
-        filter={filter?.normalizedText ?? null}
-        filterField={
-          playlist.tracks.length > 0 && (
+      <PlaylistTopBar>
+        {playlist.tracks.length > 0 && (
+          <>
             <FilterField
               aria-label={`Filter ${playlist.title}`}
               className="w-50"
@@ -79,21 +88,22 @@ export function PlaylistContent({ playlist }: { playlist: PlaylistDetails }) {
               ref={filterRef}
               value={filterText}
             />
-          )
-        }
-        items={items}
-        onStepSort={stepSort}
-        playlist={playlist}
-        sort={sort}
-      />
+            <SortMenu onStepSort={stepSort} sort={sort} />
+          </>
+        )}
+      </PlaylistTopBar>
       {playlist.tracks.length === 0 ? (
-        <EmptyTrackList title="No tracks yet">
-          Open a track’s menu and choose Add to playlist.
-        </EmptyTrackList>
+        <>
+          {header}
+          <EmptyTrackList title="No tracks yet">
+            Open a track’s menu and choose Add to playlist.
+          </EmptyTrackList>
+        </>
       ) : (
         <TrackList
           caption={playlist.title}
           filter={filter?.normalizedText ?? null}
+          header={header}
           items={items}
           onStepSort={stepSort}
           sort={sort}
