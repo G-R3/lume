@@ -57,6 +57,7 @@ export function LikedPage() {
       <TrackList
         caption="Liked"
         filter={filter?.normalizedText ?? null}
+        selectionHeaderLayout="compact"
         header={
           <TrackPageHeader
             filter={{ onTextChange: setFilterText, ref: filterRef, text: filterText }}

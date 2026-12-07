@@ -83,6 +83,7 @@ export function TracksPage() {
           caption="Tracks"
           filter={filter?.normalizedText ?? null}
           header={header}
+          selectionHeaderLayout="compact"
           items={items}
           onReady={onListReady}
           onStepSort={stepSort}

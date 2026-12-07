@@ -6,7 +6,6 @@ import {
   useLayoutEffect,
   useReducer,
   useRef,
-  useState,
 } from "react";
 import { usePlayback } from "@/hooks/use-playback";
 import { isEditableElement, isInOverlay, matchesChord } from "@/lib/keyboard-shortcuts";
@@ -21,13 +20,15 @@ import {
   reduceCommandMenu,
 } from "@/components/track-list/selection/command-menu-state";
 import { CommandMenu } from "@/components/track-list/selection/command-menu";
-import { FloatingSelectionBar } from "@/components/track-list/selection/selection-bar";
+import {
+  SelectionHeader,
+  type SelectionHeaderLayout,
+} from "@/components/track-list/selection/selection-header";
 import {
   matchSelectionShortcut,
   SELECT_ALL_CHORD,
   type SelectionAction,
 } from "@/components/track-list/selection/selection-shortcuts";
-import type { Destination } from "@/components/track-list/actions/add-to-playlist-flow";
 import {
   isSingleTrackAction,
   useTrackActions,
@@ -52,6 +53,7 @@ type TrackListProps = {
   onStepSort: (field: SortField) => void;
   onReady?: (list: HTMLElement) => void;
   header: ReactNode;
+  selectionHeaderLayout: SelectionHeaderLayout;
   children?: ReactNode;
 };
 
@@ -81,6 +83,7 @@ export function TrackList({
   onStepSort,
   onReady,
   header,
+  selectionHeaderLayout,
   children,
 }: TrackListProps) {
   const { activeSource, activeSourceEntryId, phase, playSourceEntry, queue } = usePlayback();
@@ -117,12 +120,6 @@ export function TrackList({
     return true;
   };
 
-  const addSelectionToPlaylist = (destination: Destination) => {
-    const target = captureSelectionInDisplayedOrder(selection);
-
-    if (target) run({ destination, kind: "addToPlaylist", target });
-  };
-
   const playRowAt = (index: number) => {
     const item = items[index];
 
@@ -136,10 +133,8 @@ export function TrackList({
   const tabStopIndex = items.length ? Math.max(0, focusedIndex) : -1;
   const tabStopEntryId = items[tabStopIndex]?.sourceEntryId;
   const summary = summarizeSelection(selection);
-  const showsBar = summary.count >= 2;
-  const [playlistMenuRequested, setPlaylistMenuRequested] = useState(false);
-  const playlistMenuOpen = playlistMenuRequested && showsBar;
-  const [lastInput, setLastInput] = useState<"keyboard" | "pointer">("pointer");
+  const selectedTarget = summary.count >= 2 ? captureSelectionInDisplayedOrder(selection) : null;
+  const showsSelectionHeader = selectedTarget !== null;
 
   useEffect(() => {
     const followFocus = (event: FocusEvent) => {
@@ -166,13 +161,8 @@ export function TrackList({
       regionRef.current?.contains(active) &&
       active.dataset.entryId !== String(tabStopEntryId);
 
-    const focusIsInHiddenToolbar =
-      !showsBar && regionRef.current?.querySelector("[role='toolbar']")?.contains(active);
-
-    if (focusIsLost || focusIsOnAnotherRow || focusIsInHiddenToolbar) {
-      bodyRef.current?.focusRow(tabStopIndex, tabStopEntryId);
-    }
-  }, [items, showsBar, tabStopEntryId, tabStopIndex]);
+    if (focusIsLost || focusIsOnAnotherRow) bodyRef.current?.focusRow(tabStopIndex, tabStopEntryId);
+  }, [items, showsSelectionHeader, tabStopEntryId, tabStopIndex]);
 
   const isSelectedAt = (index: number) => {
     const item = items[index];
@@ -223,7 +213,7 @@ export function TrackList({
 
       if (event.repeat) return;
 
-      if (showsBar) openCommandMenu("playlists");
+      if (showsSelectionHeader) openCommandMenu("playlists");
       else dispatchSelection({ type: "openPlaylistPicker" });
 
       return;
@@ -356,11 +346,25 @@ export function TrackList({
     <div
       className="relative flex min-h-0 flex-1 flex-col"
       onKeyDown={handleListKeyDown}
-      onKeyDownCapture={() => setLastInput("keyboard")}
-      onPointerDownCapture={() => setLastInput("pointer")}
       ref={regionRef}
     >
-      {header}
+      {selectedTarget ? (
+        <SelectionHeader
+          allLiked={summary.allLiked}
+          canQueue={canQueue}
+          duration={summary.duration}
+          isEverythingSelected={summary.count === items.length}
+          layout={selectionHeaderLayout}
+          onAction={runOnSelection}
+          onClear={() => dispatchSelection({ type: "clear" })}
+          onOpenPlaylists={() => openCommandMenu("playlists")}
+          onSelectAll={() => dispatchSelection({ type: "selectAll" })}
+          playlistTitle={playlistTitle}
+          target={selectedTarget}
+        />
+      ) : (
+        header
+      )}
       <div
         className="min-h-0 flex-1 scroll-pb-17 overflow-y-auto scroll-area-scrollbar scroll-mask-end"
         data-scroll-container
@@ -391,20 +395,6 @@ export function TrackList({
           {children}
         </div>
       </div>
-      <FloatingSelectionBar
-        allLiked={summary.allLiked}
-        canQueue={canQueue}
-        canRemove={isPlaylist}
-        count={summary.count}
-        duration={summary.duration}
-        lastInput={lastInput}
-        onAction={runOnSelection}
-        onClear={() => dispatchSelection({ type: "clear" })}
-        onPickPlaylist={addSelectionToPlaylist}
-        onPlaylistMenuOpenChange={setPlaylistMenuRequested}
-        playlistMenuOpen={playlistMenuOpen}
-        shown={showsBar}
-      />
       <CommandMenu
         canQueue={canQueue}
         dispatch={dispatchCommandMenu}

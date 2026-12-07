@@ -104,6 +104,7 @@ export function PlaylistContent({ playlist }: { playlist: PlaylistDetails }) {
           caption={playlist.title}
           filter={filter?.normalizedText ?? null}
           header={header}
+          selectionHeaderLayout="large"
           items={items}
           onStepSort={stepSort}
           sort={sort}
