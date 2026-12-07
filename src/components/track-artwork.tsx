@@ -37,6 +37,24 @@ export function TrackArtwork({
   );
 }
 
+export function TrackArtworkStack({
+  entries,
+}: {
+  entries: readonly { artworkUrl: string | null; sourceEntryId: number }[];
+}) {
+  return (
+    <span aria-hidden="true" className="flex shrink-0">
+      {entries.slice(0, 3).map((entry) => (
+        <TrackArtwork
+          artworkUrl={entry.artworkUrl}
+          className="size-3.5 rounded-[2px] not-first:-ml-2"
+          key={entry.sourceEntryId}
+        />
+      ))}
+    </span>
+  );
+}
+
 export function PlaybackPhaseIcon({
   className,
   phase,
