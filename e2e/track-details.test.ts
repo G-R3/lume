@@ -118,10 +118,26 @@ it("shows any track's details and reveals its file from the track menu and short
   expect(
     await window.getByRole("menuitem", { name: "Show details" }).getAttribute("aria-disabled"),
   ).toBe("true");
+  expect(
+    await window
+      .getByRole("menuitem", { name: /^Show in (Finder|folder)$/ })
+      .getAttribute("aria-disabled"),
+  ).toBe("true");
   await window.keyboard.press("Escape");
   await window.keyboard.press("Meta+Shift+r");
-  expect(await shownItems(application)).toHaveLength(2);
+  await row("bravo").click();
+  await window.keyboard.press("Meta+Shift+r");
+  await expect
+    .poll(() => shownItems(application))
+    .toEqual([
+      expect.stringMatching(/\/music\/charlie\.wav$/),
+      expect.stringMatching(/\/music\/alpha\.wav$/),
+      expect.stringMatching(/\/music\/bravo\.wav$/),
+    ]);
 
   await row("bravo").dblclick();
   await sidebar.getByRole("heading", { name: "bravo" }).waitFor();
+
+  await row("alpha").dblclick();
+  await sidebar.getByRole("heading", { name: "alpha" }).waitFor();
 });
