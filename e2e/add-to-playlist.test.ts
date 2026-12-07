@@ -5,7 +5,7 @@ import { launchWithLibrary } from "./launch";
 const letters = ["alpha", "bravo", "charlie"];
 
 function picker(window: Page) {
-  const search = window.getByRole("combobox", { name: "Find a playlist" });
+  const search = window.getByRole("searchbox", { name: "Find a playlist" });
 
   const highlighted = async () => {
     const id = await search.getAttribute("aria-activedescendant");
@@ -13,7 +13,10 @@ function picker(window: Page) {
     return id === null ? null : window.locator(`[id="${id}"]`).textContent();
   };
 
-  return { highlighted, search };
+  const items = () =>
+    window.getByRole("menu", { name: "Playlists" }).getByRole("menuitem").allTextContents();
+
+  return { highlighted, items, search };
 }
 
 async function isFocused(locator: Locator) {
@@ -43,29 +46,21 @@ it("adds a track from its menu by searching for a playlist and pressing Enter", 
     "Sunday Morning": [],
   });
 
-  const { highlighted, search } = picker(window);
+  const { highlighted, items, search } = picker(window);
 
   await rowIn(window, "Tracks", "bravo").click({ button: "right" });
   await window.getByRole("menuitem", { name: /^Add to playlist/ }).click();
   await expect.poll(() => isFocused(search)).toBe(true);
-  expect(await window.getByRole("option").allTextContents()).toEqual([
-    "New playlist…",
-    "Night Drive0",
-    "Road Trip0",
-    "Sunday Morning0",
-  ]);
+  expect(await items()).toEqual(["New playlist…", "Night Drive0", "Road Trip0", "Sunday Morning0"]);
   expect(await highlighted()).toBeNull();
 
   await window.keyboard.type("zz");
-  expect(await window.getByRole("option").allTextContents()).toEqual(["New playlist…"]);
-  await window.getByText("No playlists found").waitFor();
+  expect(await items()).toEqual(["New playlist…"]);
+  expect(await highlighted()).toBe("New playlist…");
 
   await search.fill("");
   await window.keyboard.type("RIV");
-  expect(await window.getByRole("option").allTextContents()).toEqual([
-    "New playlist…",
-    "Night Drive0",
-  ]);
+  expect(await items()).toEqual(["Night Drive0", "New playlist…"]);
   expect(await highlighted()).toBe("Night Drive0");
 
   await search.fill("");
@@ -82,15 +77,22 @@ it("adds a track from its menu by searching for a playlist and pressing Enter", 
 
 it("closes only the playlist submenu on Escape", async () => {
   const window = await launchWithLibrary("lume-electron-submenu-escape-", letters, { Mix: [] });
-  const { search } = picker(window);
+  const { items, search } = picker(window);
+  const addToPlaylist = window.getByRole("menuitem", { name: /^Add to playlist/ });
 
   await rowIn(window, "Tracks", "bravo").click({ button: "right" });
-  await window.getByRole("menuitem", { name: /^Add to playlist/ }).click();
+  await addToPlaylist.click();
   await search.waitFor();
+  await window.keyboard.type("zz");
   await window.keyboard.press("Escape");
 
   await search.waitFor({ state: "detached" });
-  expect(await window.getByRole("menuitem", { name: /^Add to playlist/ }).isVisible()).toBe(true);
+  expect(await addToPlaylist.isVisible()).toBe(true);
+
+  await addToPlaylist.click();
+  await search.waitFor();
+  expect(await search.inputValue()).toBe("");
+  expect(await items()).toEqual(["New playlist…", "Mix0"]);
 });
 
 it("opens the playlist submenu when Add to playlist is clicked without moving the pointer", async () => {
@@ -154,10 +156,15 @@ it("asks about tracks already in the picked playlist", async () => {
 it("starts a new playlist with the track from the submenu", async () => {
   const window = await launchWithLibrary("lume-electron-submenu-create-", letters, { Mix: [] });
   const creation = window.getByRole("dialog", { name: /^New playlist/ });
+  const { highlighted, items, search } = picker(window);
 
   await rowIn(window, "Tracks", "bravo").click({ button: "right" });
   await window.getByRole("menuitem", { name: /^Add to playlist/ }).click();
-  await window.getByRole("option", { name: "New playlist…" }).click();
+  await expect.poll(() => isFocused(search)).toBe(true);
+  await window.keyboard.type("Road");
+  expect(await items()).toEqual(["New playlist…"]);
+  expect(await highlighted()).toBe("New playlist…");
+  await window.keyboard.press("Enter");
   await creation.getByLabel("Title").fill("Road");
   await window.keyboard.press("Enter");
 

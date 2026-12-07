@@ -1,4 +1,5 @@
-import { type ReactElement, type ReactNode, useLayoutEffect, useState } from "react";
+import { type ReactElement, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Toolbar } from "@base-ui/react/toolbar";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react";
 import {
@@ -196,6 +197,15 @@ function SelectionBar({
   playlistMenuOpen,
 }: SelectionBarProps) {
   const countLabel = `${count.toLocaleString()} selected`;
+  const [playlistQuery, setPlaylistQuery] = useState("");
+  const [wasPlaylistMenuOpen, setWasPlaylistMenuOpen] = useState(playlistMenuOpen);
+  const runAfterPlaylistMenuCloses = useRef<(() => void) | null>(null);
+
+  if (playlistMenuOpen !== wasPlaylistMenuOpen) {
+    setWasPlaylistMenuOpen(playlistMenuOpen);
+
+    if (playlistMenuOpen) setPlaylistQuery("");
+  }
 
   return (
     <TooltipProvider delay={500}>
@@ -208,44 +218,62 @@ function SelectionBar({
           <span className="text-meta text-secondary">{formatDuration(duration)}</span>
         </div>
         <Toolbar.Separator className="h-4 w-px shrink-0 bg-separator" />
-        <DropdownMenu open={playlistMenuOpen} onOpenChange={onPlaylistMenuOpenChange}>
-          <BarAction
-            action="addToPlaylist"
-            label="Add to playlist"
-            render={
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    className="rounded-lg pr-2.5 pl-2 text-body text-primary hover:not-data-disabled:text-primary has-data-[icon=inline-start]:pl-2 focus-visible:-outline-offset-2 data-popup-open:bg-control [&_svg]:text-secondary"
-                    size="compact"
-                    variant="ghost"
-                  />
-                }
+        <MenuPrimitive.FilterProvider
+          autoHighlight
+          filter={null}
+          onValueChange={(query, eventDetails) => {
+            if (eventDetails.reason !== "popup-close") setPlaylistQuery(query);
+          }}
+          value={playlistQuery}
+        >
+          <DropdownMenu
+            onOpenChange={onPlaylistMenuOpenChange}
+            onOpenChangeComplete={(isOpen) => {
+              if (isOpen) return;
+              runAfterPlaylistMenuCloses.current?.();
+              runAfterPlaylistMenuCloses.current = null;
+            }}
+            open={playlistMenuOpen}
+          >
+            <BarAction
+              action="addToPlaylist"
+              label="Add to playlist"
+              render={
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      className="rounded-lg pr-2.5 pl-2 text-body text-primary hover:not-data-disabled:text-primary has-data-[icon=inline-start]:pl-2 focus-visible:-outline-offset-2 data-popup-open:bg-control [&_svg]:text-secondary"
+                      size="compact"
+                      variant="ghost"
+                    />
+                  }
+                />
+              }
+              tooltipDisabled={playlistMenuOpen}
+            >
+              <PlaylistIcon aria-hidden="true" data-icon="inline-start" />
+              Add to playlist
+            </BarAction>
+            <DropdownMenuContent
+              className="flex w-55 max-w-none flex-col inset-ring-0"
+              finalFocus
+              side="top"
+              sideOffset={8}
+            >
+              <PlaylistPicker
+                onCreate={() => {
+                  runAfterPlaylistMenuCloses.current = () => onAction("createPlaylist");
+                  onPlaylistMenuOpenChange(false);
+                }}
+                onPick={(destination) => {
+                  runAfterPlaylistMenuCloses.current = () => onPickPlaylist(destination);
+                  onPlaylistMenuOpenChange(false);
+                }}
+                query={playlistQuery}
               />
-            }
-            tooltipDisabled={playlistMenuOpen}
-          >
-            <PlaylistIcon aria-hidden="true" data-icon="inline-start" />
-            Add to playlist
-          </BarAction>
-          <DropdownMenuContent
-            className="flex w-55 max-w-none flex-col inset-ring-0"
-            finalFocus
-            side="top"
-            sideOffset={8}
-          >
-            <PlaylistPicker
-              onCreate={() => {
-                onPlaylistMenuOpenChange(false);
-                onAction("createPlaylist");
-              }}
-              onPick={(destination) => {
-                onPlaylistMenuOpenChange(false);
-                onPickPlaylist(destination);
-              }}
-            />
-          </DropdownMenuContent>
-        </DropdownMenu>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </MenuPrimitive.FilterProvider>
         {canQueue && (
           <BarAction
             action="addToQueue"

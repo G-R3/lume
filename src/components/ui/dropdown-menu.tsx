@@ -107,23 +107,28 @@ function DropdownMenuSubTrigger({
   className,
   inset,
   children,
+  shortcut,
   ...props
 }: MenuPrimitive.SubmenuTrigger.Props & {
   inset?: boolean;
+  shortcut?: React.ReactNode;
 }) {
   return (
     <MenuPrimitive.SubmenuTrigger
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
       className={cn(
-        "group/dropdown-menu-item relative flex h-8 cursor-default items-center gap-2 rounded-sm px-2 text-body text-primary outline-none select-none data-highlighted:bg-hover data-disabled:pointer-events-none data-disabled:opacity-disabled data-inset:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg]:text-secondary data-highlighted:[&_svg]:text-primary",
+        "group/dropdown-menu-item relative flex h-8 cursor-default items-center gap-2 rounded-sm px-2 text-body text-primary outline-none select-none data-highlighted:bg-hover data-disabled:pointer-events-none data-disabled:opacity-disabled data-inset:pl-8 [&>svg]:pointer-events-none [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-4 [&>svg]:text-secondary data-highlighted:[&>svg]:text-primary",
         "data-popup-open:bg-hover",
         className,
       )}
       {...props}
     >
       {children}
-      <CaretRightIcon className="ml-auto" />
+      <span className="ml-auto flex items-center gap-2.5">
+        {shortcut}
+        <CaretRightIcon aria-hidden="true" className="size-2.5 text-secondary" weight="bold" />
+      </span>
     </MenuPrimitive.SubmenuTrigger>
   );
 }

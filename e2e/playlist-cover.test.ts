@@ -73,7 +73,7 @@ async function addToMix(window: Page, title: string) {
   await window.getByRole("link", { name: /^Tracks/ }).click();
   await rowIn(window, "Tracks", title).click();
   await window.keyboard.press("Meta+Shift+p");
-  await window.getByRole("combobox", { name: "Find a playlist" }).fill("Mix");
+  await window.getByRole("searchbox", { name: "Find a playlist" }).fill("Mix");
   await window.keyboard.press("Enter");
   await window.getByRole("menu", { name: "Add to playlist" }).waitFor({ state: "detached" });
 }
@@ -127,7 +127,7 @@ it("shows the selected tracks' artwork on the new playlist dialog", async () => 
   await rowIn(window, "Tracks", "sky").click({ modifiers: ["Meta"] });
   await rowIn(window, "Tracks", "lime").click({ modifiers: ["Meta"] });
   await window.keyboard.press("Meta+Shift+p");
-  await window.getByRole("option", { name: "New playlist…" }).click();
+  await window.getByRole("menuitem", { name: "New playlist…" }).click();
   await creation.getByText("New playlist from 4 tracks").waitFor();
   await expect
     .poll(async () => (await shownArtwork(creation)).toSorted())
