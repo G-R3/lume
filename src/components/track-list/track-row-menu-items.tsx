@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import {
   ArrowElbowDownRightIcon,
-  CaretRightIcon,
   HeartBreakIcon,
   HeartIcon,
   ListPlusIcon,
@@ -17,6 +16,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ariaKeyShortcuts } from "@/lib/keyboard-shortcuts";
 import { SelectionMenuShortcut } from "@/components/track-list/selection/selection-menu-shortcut";
@@ -111,25 +111,18 @@ export function TrackRowMenuItems({
           }}
           open={playlistPickerOpen}
         >
-          <MenuPrimitive.SubmenuTrigger
+          <DropdownMenuSubTrigger
             aria-keyshortcuts={keyShortcuts("addToPlaylist")}
-            className="flex h-6 cursor-default items-center gap-2 rounded-sm pr-[11px] pl-2 text-body whitespace-nowrap text-primary outline-none select-none data-highlighted:bg-hover data-popup-open:bg-hover"
+            className="h-6 pr-[11px] whitespace-nowrap [&>svg]:text-inherit data-highlighted:[&>svg]:text-inherit"
             onClick={() => {
               openedByClick.current = true;
               requestAnimationFrame(() => onPlaylistPickerOpenChange(true));
             }}
+            shortcut={shortcut("addToPlaylist")}
           >
-            <PlaylistIcon aria-hidden="true" className="size-4 shrink-0" />
+            <PlaylistIcon aria-hidden="true" />
             Add to playlist
-            <span className="ml-auto flex items-center gap-2.5">
-              {shortcut("addToPlaylist")}
-              <CaretRightIcon
-                aria-hidden="true"
-                className="size-2.5 text-secondary"
-                weight="bold"
-              />
-            </span>
-          </MenuPrimitive.SubmenuTrigger>
+          </DropdownMenuSubTrigger>
           <DropdownMenuSubContent
             className="flex w-55 max-w-none flex-col inset-ring-0"
             sideOffset={2}
