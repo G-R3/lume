@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
+import { Route as AppLikedRouteImport } from './routes/_app.liked'
 import { Route as AppPlaylistsPlaylistIdRouteImport } from './routes/_app.playlists.$playlistId'
 
 const AppRoute = AppRouteImport.update({
@@ -22,6 +23,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLikedRoute = AppLikedRouteImport.update({
+  id: '/liked',
+  path: '/liked',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPlaylistsPlaylistIdRoute = AppPlaylistsPlaylistIdRouteImport.update({
   id: '/playlists/$playlistId',
   path: '/playlists/$playlistId',
@@ -30,24 +36,32 @@ const AppPlaylistsPlaylistIdRoute = AppPlaylistsPlaylistIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/liked': typeof AppLikedRoute
   '/playlists/$playlistId': typeof AppPlaylistsPlaylistIdRoute
 }
 export interface FileRoutesByTo {
+  '/liked': typeof AppLikedRoute
   '/': typeof AppIndexRoute
   '/playlists/$playlistId': typeof AppPlaylistsPlaylistIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/_app/liked': typeof AppLikedRoute
   '/_app/': typeof AppIndexRoute
   '/_app/playlists/$playlistId': typeof AppPlaylistsPlaylistIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/playlists/$playlistId'
+  fullPaths: '/' | '/liked' | '/playlists/$playlistId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/playlists/$playlistId'
-  id: '__root__' | '/_app' | '/_app/' | '/_app/playlists/$playlistId'
+  to: '/liked' | '/' | '/playlists/$playlistId'
+  id:
+    | '__root__'
+    | '/_app'
+    | '/_app/liked'
+    | '/_app/'
+    | '/_app/playlists/$playlistId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -70,6 +84,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/liked': {
+      id: '/_app/liked'
+      path: '/liked'
+      fullPath: '/liked'
+      preLoaderRoute: typeof AppLikedRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/playlists/$playlistId': {
       id: '/_app/playlists/$playlistId'
       path: '/playlists/$playlistId'
@@ -81,11 +102,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppLikedRoute: typeof AppLikedRoute
   AppIndexRoute: typeof AppIndexRoute
   AppPlaylistsPlaylistIdRoute: typeof AppPlaylistsPlaylistIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppLikedRoute: AppLikedRoute,
   AppIndexRoute: AppIndexRoute,
   AppPlaylistsPlaylistIdRoute: AppPlaylistsPlaylistIdRoute,
 }

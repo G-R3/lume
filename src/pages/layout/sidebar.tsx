@@ -2,6 +2,7 @@ import { ContextMenu } from "@base-ui/react/context-menu";
 import {
   DotsThreeIcon,
   GearIcon,
+  HeartIcon,
   MusicNotesIcon,
   PlusIcon,
   TrashIcon,
@@ -33,7 +34,7 @@ import { ariaKeyShortcuts, GLOBAL_SHORTCUTS } from "@/lib/keyboard-shortcuts";
 import { DURATION, EASE } from "@/lib/motion";
 import { useScanningSources } from "@/lib/library-query";
 import { presentLibrarySources } from "@/lib/source-presentation";
-import { libraryRows } from "@/lib/track-sort";
+import { libraryRows, likedRows } from "@/lib/track-sort";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -46,6 +47,8 @@ export function AppSidebar() {
   const library = useMusicLibrary();
   const matchRoute = useMatchRoute();
   const isTracks = Boolean(matchRoute({ to: "/" }));
+  const isLiked = Boolean(matchRoute({ to: "/liked" }));
+  const likedCount = likedRows(library.tracks).length;
   const createTriggerRef = useRef<HTMLButtonElement>(null);
   const openPlaylistCreation = usePlaylistCreation();
   const openSettings = useOpenSettings();
@@ -57,7 +60,7 @@ export function AppSidebar() {
       <SidebarContent className="gap-3 pt-3 pb-2 scroll-area-scrollbar [scrollbar-width:auto]! [&::-webkit-scrollbar]:block!">
         <SidebarGroup className="px-3 py-0">
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="gap-0.5">
               <SidebarMenuItem>
                 <SidebarMenuButton
                   className="h-7.5 text-primary group-hover/menu-item:bg-raised [&_svg]:text-secondary data-active:[&_svg]:text-primary"
@@ -68,6 +71,17 @@ export function AppSidebar() {
                   <span className="min-w-0 flex-1 truncate">Tracks</span>
 
                   <NavCount count={libraryRows(library.tracks).length} />
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  className="h-7.5 text-primary group-hover/menu-item:bg-raised [&_svg]:text-secondary data-active:[&_svg]:text-primary"
+                  isActive={isLiked}
+                  render={<Link to="/liked" />}
+                >
+                  <HeartIcon aria-hidden="true" />
+                  <span className="min-w-0 flex-1 truncate">Liked</span>
+                  {likedCount > 0 && <NavCount count={likedCount} />}
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
