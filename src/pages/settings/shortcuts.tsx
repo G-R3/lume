@@ -1,12 +1,12 @@
 import { Fragment } from "react";
 import { ShortcutKeys } from "@/components/shortcut-keys";
-import { SELECTION_SHORTCUTS } from "@/components/track-list/selection/selection-shortcuts";
+import { listSelectionShortcuts } from "@/components/track-list/selection/selection-shortcuts";
 import { ariaKeyShortcuts, type ListedShortcut, listShortcuts } from "@/lib/keyboard-shortcuts";
 
 const SHORTCUT_GROUPS: readonly { title: string; shortcuts: readonly ListedShortcut[] }[] = [
   { shortcuts: listShortcuts("Playback"), title: "Playback" },
   { shortcuts: listShortcuts("Library and window"), title: "Library and window" },
-  { shortcuts: SELECTION_SHORTCUTS, title: "Selected tracks" },
+  { shortcuts: listSelectionShortcuts(), title: "Selected tracks" },
 ];
 
 export function ShortcutSettings() {

@@ -3,6 +3,11 @@ import { formatDuration } from "./format-duration";
 
 export type TrackDetail = { label: string; value: string };
 
+export type TrackDetailsRequest = {
+  readonly trackId: number;
+  readonly activeTrackId: number | null;
+};
+
 const dateFormatter = new Intl.DateTimeFormat(undefined, {
   day: "numeric",
   month: "short",
@@ -26,6 +31,10 @@ export function listTrackDetails(track: Track, file: TrackFile | null | undefine
     { label: "Added", value: dateFormatter.format(track.addedAt) },
     { label: "Liked", value: track.likedAt === null ? "" : dateFormatter.format(track.likedAt) },
   ];
+}
+
+export function detailsTrackId(request: TrackDetailsRequest | null, activeTrackId: number | null) {
+  return request?.activeTrackId === activeTrackId ? request.trackId : activeTrackId;
 }
 
 function formatTrackPosition({ trackNumber, trackTotal }: Track) {

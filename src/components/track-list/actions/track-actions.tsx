@@ -3,7 +3,9 @@ import { DuplicateTracksDialog } from "@/components/track-list/actions/duplicate
 import { toast } from "@/components/ui/toast";
 import { usePlayback } from "@/hooks/use-playback";
 import { usePlaylistCreation } from "@/hooks/use-playlist-creation";
+import { useTrackDetails } from "@/hooks/use-track-details";
 import { useSetTracksLiked } from "@/lib/library-query";
+import { showTrackInFolder } from "@/lib/show-track-in-folder";
 import {
   useAddTracksToPlaylistMutation,
   useRemovePlaylistTracksMutation,
@@ -21,11 +23,20 @@ import {
   requestOf,
 } from "@/components/track-list/actions/add-to-playlist-flow";
 import type { SelectionAction } from "@/components/track-list/selection/selection-shortcuts";
-import type { ActionTarget } from "@/components/track-list/selection/track-selection";
+import type { ActionTarget, TargetEntry } from "@/components/track-list/selection/track-selection";
+
+const SINGLE_TRACK_ACTIONS = ["showDetails", "showInFolder"] as const;
+
+type SingleTrackAction = (typeof SINGLE_TRACK_ACTIONS)[number];
+
+export function isSingleTrackAction(action: SelectionAction): action is SingleTrackAction {
+  return SINGLE_TRACK_ACTIONS.some((single) => single === action);
+}
 
 export type TrackAction =
-  | { kind: Exclude<SelectionAction, "addToPlaylist">; target: ActionTarget }
-  | { kind: "addToPlaylist"; target: ActionTarget; destination: Destination };
+  | { kind: Exclude<SelectionAction, "addToPlaylist" | SingleTrackAction>; target: ActionTarget }
+  | { kind: "addToPlaylist"; target: ActionTarget; destination: Destination }
+  | { kind: SingleTrackAction; entry: TargetEntry };
 
 export function useTrackActions(source: PlayableSource) {
   const { enqueueTracks } = usePlayback();
@@ -33,6 +44,7 @@ export function useTrackActions(source: PlayableSource) {
   const { mutateAsync: removePlaylistTracks } = useRemovePlaylistTracksMutation();
   const { mutateAsync: addTracksToPlaylist } = useAddTracksToPlaylistMutation();
   const openPlaylistCreation = usePlaylistCreation();
+  const { showTrackDetails } = useTrackDetails();
   const [flow, setFlow] = useState<AddToPlaylistFlow>(IDLE_FLOW);
   const flowRef = useRef(flow);
   const queuedPicksRef = useRef<Extract<AddToPlaylistEvent, { type: "pick" }>[]>([]);
@@ -155,33 +167,39 @@ export function useTrackActions(source: PlayableSource) {
   };
 
   const run = (action: TrackAction) => {
-    const { target } = action;
-
     switch (action.kind) {
       case "addToQueue":
-        enqueue(target, "end");
+        enqueue(action.target, "end");
 
         return;
       case "playNext":
-        enqueue(target, "start");
+        enqueue(action.target, "start");
 
         return;
       case "like":
-        void toggleLike(target);
+        void toggleLike(action.target);
 
         return;
       case "addToPlaylist":
-        applyFlowEvent({ destination: action.destination, target, type: "pick" });
+        applyFlowEvent({ destination: action.destination, target: action.target, type: "pick" });
 
         return;
       case "createPlaylist":
-        openPlaylistCreation({ target });
+        openPlaylistCreation({ target: action.target });
 
         return;
       case "removeFromPlaylist":
-        if (target.context.kind === "playlist") {
-          void removeFromPlaylist(target.context.playlistId, target);
+        if (action.target.context.kind === "playlist") {
+          void removeFromPlaylist(action.target.context.playlistId, action.target);
         }
+
+        return;
+      case "showDetails":
+        showTrackDetails(action.entry.trackId);
+
+        return;
+      case "showInFolder":
+        void showTrackInFolder({ id: action.entry.trackId, title: action.entry.title });
     }
   };
 

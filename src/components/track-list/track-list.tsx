@@ -21,7 +21,10 @@ import {
   type SelectionAction,
 } from "@/components/track-list/selection/selection-shortcuts";
 import type { Destination } from "@/components/track-list/actions/add-to-playlist-flow";
-import { useTrackActions } from "@/components/track-list/actions/track-actions";
+import {
+  isSingleTrackAction,
+  useTrackActions,
+} from "@/components/track-list/actions/track-actions";
 import { TrackListBody, type TrackListBodyHandle } from "@/components/track-list/track-list-body";
 import { TrackListHead } from "@/components/track-list/track-list-head";
 import { TrackRow, type TrackRowActions } from "@/components/track-list/track-row";
@@ -93,7 +96,8 @@ export function TrackList({
 
     if (!target) return false;
 
-    run({ kind, target });
+    if (!isSingleTrackAction(kind)) run({ kind, target });
+    else if (target.entries.length === 1) run({ entry: target.entries[0], kind });
 
     return true;
   };

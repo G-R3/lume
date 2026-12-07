@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { ariaKeyShortcuts } from "@/lib/keyboard-shortcuts";
 import {
+  listSelectionShortcuts,
   matchSelectionShortcut,
   type SelectionCapabilities,
   SELECTION_CHORDS,
@@ -25,6 +26,8 @@ const platforms = [
       addToQueue: { alt: true, key: "Enter" },
       playNext: { alt: true, key: "Enter", shift: true },
       removeFromPlaylist: { key: "Backspace", meta: true },
+      showDetails: { key: "i", meta: true },
+      showInFolder: { key: "R", meta: true, shift: true },
     },
   },
   {
@@ -37,6 +40,8 @@ const platforms = [
       addToQueue: { alt: true, key: "Enter" },
       playNext: { alt: true, key: "Enter", shift: true },
       removeFromPlaylist: { key: "Delete" },
+      showDetails: { ctrl: true, key: "i" },
+      showInFolder: { ctrl: true, key: "R", shift: true },
     },
   },
 ] as const;
@@ -67,6 +72,9 @@ describe("neighbors of a selection shortcut", () => {
     ["Ctrl+Shift+N", { ctrl: true, key: "N", shift: true }],
     ["Ctrl+Backspace", { ctrl: true, key: "Backspace" }],
     ["Ctrl+Alt+Enter", { alt: true, ctrl: true, key: "Enter" }],
+    ["Cmd+Shift+I", { key: "I", meta: true, shift: true }],
+    ["Cmd+R", { key: "r", meta: true }],
+    ["Ctrl+I", { ctrl: true, key: "i" }],
   ])("%s does nothing on macOS", (_, chord) => {
     expect(matchSelectionShortcut(press(chord), everywhere, true)).toBeNull();
   });
@@ -120,8 +128,21 @@ describe("aria-keyshortcuts", () => {
     ["like", "Meta+L", "Control+L"],
     ["createPlaylist", "Meta+Shift+N", "Control+Shift+N"],
     ["removeFromPlaylist", "Meta+Backspace", "Delete"],
+    ["showDetails", "Meta+I", "Control+I"],
+    ["showInFolder", "Meta+Shift+R", "Control+Shift+R"],
   ] as const)("%s announces %s on macOS and %s elsewhere", (action, mac, other) => {
     expect(ariaKeyShortcuts(SELECTION_CHORDS[action], true)).toBe(mac);
     expect(ariaKeyShortcuts(SELECTION_CHORDS[action], false)).toBe(other);
+  });
+});
+
+describe("the shortcut list in Settings", () => {
+  it.each([
+    [true, "Show in Finder"],
+    [false, "Show in folder"],
+  ])("names the reveal action for the platform, isMac=%s", (isMac, label) => {
+    const labels = listSelectionShortcuts(isMac).map((shortcut) => shortcut.label);
+
+    expect(labels.slice(-2)).toEqual(["Show details", label]);
   });
 });

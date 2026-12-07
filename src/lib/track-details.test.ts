@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { Track } from "@shared/library";
-import { listTrackDetails } from "./track-details";
+import { detailsTrackId, listTrackDetails } from "./track-details";
 
 const date = new Intl.DateTimeFormat(undefined, {
   day: "numeric",
@@ -114,5 +114,22 @@ describe("listTrackDetails", () => {
     expect(size(512)).toBe("512 bytes");
     expect(size(4_500)).toBe("4.5 KB");
     expect(size(1_250_000_000)).toBe("1.3 GB");
+  });
+});
+
+describe("detailsTrackId", () => {
+  it("follows the playing track until a track is asked for", () => {
+    expect(detailsTrackId(null, null)).toBeNull();
+    expect(detailsTrackId(null, 7)).toBe(7);
+  });
+
+  it("shows the asked-for track while the same track keeps playing", () => {
+    expect(detailsTrackId({ activeTrackId: 7, trackId: 3 }, 7)).toBe(3);
+    expect(detailsTrackId({ activeTrackId: null, trackId: 3 }, null)).toBe(3);
+  });
+
+  it("goes back to the playing track once another track starts", () => {
+    expect(detailsTrackId({ activeTrackId: 7, trackId: 3 }, 8)).toBe(8);
+    expect(detailsTrackId({ activeTrackId: null, trackId: 3 }, 8)).toBe(8);
   });
 });
