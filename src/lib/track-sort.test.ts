@@ -4,6 +4,7 @@ import {
   DEFAULT_SORT,
   formatTrackSort,
   libraryRows,
+  likedRows,
   nextSort,
   parseTrackSort,
   playlistRows,
@@ -285,6 +286,27 @@ describe("sortRows cache", () => {
     ];
 
     expect(libraryRows(tracks).map((row) => row.track.title)).toEqual(["Kept", "Off"]);
+  });
+
+  it("lists liked tracks in the order they were liked, without forgotten folders", () => {
+    const tracks = [
+      track({ title: "Liked last", likedAt: 300 }),
+      track({ title: "Not liked" }),
+      track({ title: "Liked first", likedAt: 100 }),
+      track({
+        available: false,
+        likedAt: 200,
+        title: "Forgotten",
+        unavailableReason: "source-forgotten",
+      }),
+      track({ available: false, likedAt: 250, title: "Off", unavailableReason: "source-off" }),
+    ];
+
+    const titles = (sort: TrackSort) =>
+      sortRows({ kind: "liked" }, likedRows(tracks), sort).map((row) => row.track.title);
+
+    expect(titles(trackSort("added", "asc"))).toEqual(["Liked first", "Off", "Liked last"]);
+    expect(titles(trackSort("added", "desc"))).toEqual(["Liked last", "Off", "Liked first"]);
   });
 
   it("returns the same array for the same rows", () => {

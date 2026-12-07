@@ -9,7 +9,7 @@ import type { QueueState } from "@/lib/queue/model";
 import { parseQueueSession, serializeQueueSession } from "@/lib/queue/persistence";
 import { selectCurrentItem, selectPlaybackIntent } from "@/lib/queue/selectors";
 import { selectsWithinShuffledSession } from "@/lib/queue/shuffle";
-import { libraryEntries, playlistEntries } from "@/lib/queue/source";
+import { libraryEntries, likedEntries, playlistEntries } from "@/lib/queue/source";
 import type { FailedTrack } from "@/lib/playback-phase";
 import { getTracksById } from "@/lib/tracks-by-id";
 import { DEFAULT_SORT, type TrackSort } from "@/lib/track-sort";
@@ -81,6 +81,29 @@ function changedPlaylistId(change: SourceChange) {
     case "sourceDeleted":
       return change.playlistId;
   }
+}
+
+const LIKED = { kind: "liked" } as const;
+
+function libraryChanges(queue: QueueState | null, library: MusicLibrary): QueueCommand[] {
+  const sort = queue?.sort ?? DEFAULT_SORT;
+
+  if (queue?.source.kind !== "liked")
+    return [{ type: "libraryRescanned", entries: libraryEntries(library, sort) }];
+
+  const liked = likedEntries(library, sort);
+  const likedIds = new Set(liked.map((entry) => entry.sourceEntryId));
+
+  const unlikedIds = queue.sourceEntries
+    .filter((entry) => !likedIds.has(entry.sourceEntryId))
+    .map((entry) => entry.sourceEntryId);
+
+  return [
+    ...(unlikedIds.length > 0
+      ? [{ type: "sourceEntriesRemoved", source: LIKED, sourceEntryIds: unlikedIds } as const]
+      : []),
+    { type: "sourceEntriesAdded", source: LIKED, entries: liked },
+  ];
 }
 
 function readSavedSession(
@@ -231,6 +254,13 @@ export function createPlaybackController(dependencies: {
     );
   };
 
+  const followLibrary = (queue: QueueState | null, library: MusicLibrary) =>
+    libraryChanges(queue, library).reduce(
+      (state, command) =>
+        transition(state, command, { availableTrackIds: snapshot.availableTrackIds, random }),
+      queue,
+    );
+
   const dispatchSessionStart = (
     view: SessionSource,
     request: SessionRequest,
@@ -327,26 +357,31 @@ export function createPlaybackController(dependencies: {
       return;
     }
 
-    if (queue.source.kind === "all-tracks") {
-      if (snapshot.library)
-        restartSession(
-          {
-            source: queue.source,
-            entries: libraryEntries(snapshot.library, queue.sort),
-            filter: null,
-            sort: queue.sort,
-          },
-          request,
+    const library = snapshot.library;
+
+    switch (queue.source.kind) {
+      case "all-tracks":
+      case "liked": {
+        if (!library) return;
+
+        const entries =
+          queue.source.kind === "all-tracks"
+            ? libraryEntries(library, queue.sort)
+            : likedEntries(library, queue.sort);
+
+        restartSession({ source: queue.source, entries, filter: null, sort: queue.sort }, request);
+
+        return;
+      }
+
+      case "playlist": {
+        const restart = { playlistId: queue.source.playlistId, coveredRevision: -1 };
+        playlistRestart = restart;
+        void restartFromPlaylist(restart, queue.sort, request).catch(() =>
+          setFailure("sourceReload", true),
         );
-
-      return;
+      }
     }
-
-    const restart = { playlistId: queue.source.playlistId, coveredRevision: -1 };
-    playlistRestart = restart;
-    void restartFromPlaylist(restart, queue.sort, request).catch(() =>
-      setFailure("sourceReload", true),
-    );
   };
 
   const previous = () => {
@@ -404,10 +439,7 @@ export function createPlaybackController(dependencies: {
     });
 
     if (lifecycle !== "awaiting-library") {
-      dispatch({
-        type: "libraryRescanned",
-        entries: libraryEntries(library, snapshot.queue?.sort ?? DEFAULT_SORT),
-      });
+      commit(followLibrary(snapshot.queue, library));
 
       const current = selectCurrentItem(snapshot.queue);
 
@@ -427,16 +459,7 @@ export function createPlaybackController(dependencies: {
         const restored = readSavedSession(raw, latestLibrary);
 
         if (restored && restored !== "unreadable") {
-          const queue = transition(
-            restored.state,
-            {
-              type: "libraryRescanned",
-              entries: libraryEntries(latestLibrary, restored.state.sort),
-            },
-            { availableTrackIds: snapshot.availableTrackIds, random },
-          );
-
-          publish({ ...snapshot, queue });
+          publish({ ...snapshot, queue: followLibrary(restored.state, latestLibrary) });
           loadCurrent(restored.position, false);
         }
 

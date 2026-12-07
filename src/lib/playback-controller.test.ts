@@ -12,7 +12,7 @@ import type { PlaybackRequest } from "./playback-media";
 import type { SessionSource } from "./queue/commands";
 import type { QueueState } from "./queue/model";
 import { parseQueueSession } from "./queue/persistence";
-import { libraryEntries, playlistEntries } from "./queue/source";
+import { libraryEntries, likedEntries, playlistEntries } from "./queue/source";
 import { DEFAULT_SORT, trackSort } from "./track-sort";
 import { stepViewSort } from "./view-sort";
 
@@ -2248,6 +2248,124 @@ it("flushes position 0 when the live position is not a usable time", async () =>
   expect(await flushedAt(-3)).toBe(0);
   expect(await flushedAt(Number.NaN)).toBe(0);
   expect(await flushedAt(Number.POSITIVE_INFINITY)).toBe(0);
+});
+
+function likedLibrary(likedIds: readonly number[], trackCount = 4): MusicLibrary {
+  const library = libraryOf(Array.from({ length: trackCount }, (_, index) => index + 1));
+
+  return {
+    ...library,
+    tracks: library.tracks.map((entry) => {
+      const likedOrder = likedIds.indexOf(entry.id);
+
+      return likedOrder === -1 ? entry : { ...entry, likedAt: 100 + likedOrder };
+    }),
+  };
+}
+
+function likedView(controller: ReturnType<typeof createPlaybackController>): SessionSource {
+  const library = controller.getSnapshot().library;
+
+  if (!library) throw new Error("Expected a synced library");
+
+  return {
+    source: { kind: "liked" },
+    entries: likedEntries(library, DEFAULT_SORT),
+    filter: null,
+    sort: DEFAULT_SORT,
+  };
+}
+
+function upcomingTrackIds(controller: ReturnType<typeof createPlaybackController>) {
+  return trackIds(controller.getSnapshot().queue?.sourceQueue);
+}
+
+it("plays liked tracks in the order they were liked and appends a newly liked track", async () => {
+  const playback = await createReadyPlayback(likedLibrary([3, 1]));
+
+  playback.controller.playSourceEntry(likedView(playback.controller), 3);
+  expect(upcomingTrackIds(playback.controller)).toEqual([1]);
+
+  playback.controller.syncLibrary(likedLibrary([3, 1, 4]));
+
+  expect(selectCurrentItem(playback.controller.getSnapshot().queue)?.trackId).toBe(3);
+  expect(upcomingTrackIds(playback.controller)).toEqual([1, 4]);
+});
+
+it("drops an unliked upcoming track from a Liked session", async () => {
+  const playback = await createReadyPlayback(likedLibrary([1, 2, 3]));
+
+  playback.controller.playSourceEntry(likedView(playback.controller), 1);
+  playback.controller.syncLibrary(likedLibrary([1, 3]));
+
+  expect(upcomingTrackIds(playback.controller)).toEqual([3]);
+});
+
+it("keeps playing an unliked current track, then moves on to the next liked track", async () => {
+  const playback = await createReadyPlayback(likedLibrary([1, 2, 3]));
+
+  playback.controller.playSourceEntry(likedView(playback.controller), 2);
+  const request = playback.audioState.request;
+
+  playback.controller.syncLibrary(likedLibrary([1, 3]));
+
+  expect(playback.audioState.request).toBe(request);
+  expect(selectActiveSourceEntryId(playback.controller.getSnapshot().queue)).toBeNull();
+
+  playback.controller.next();
+
+  expect(selectCurrentItem(playback.controller.getSnapshot().queue)?.trackId).toBe(3);
+});
+
+it("leaves a playlist session alone when likes change", async () => {
+  const playback = await createReadyPlayback(likedLibrary([1]), {
+    loadPlaylist: () => Promise.resolve(twoTrackPlaylist),
+  });
+
+  playback.controller.playSourceEntry(playlistView(twoTrackPlaylist), 10);
+  const queue = playback.controller.getSnapshot().queue;
+
+  playback.controller.syncLibrary(likedLibrary([1, 2]));
+
+  expect(playback.controller.getSnapshot().queue).toBe(queue);
+});
+
+it("restarts a finished Liked session from the tracks liked now", async () => {
+  const playback = await createReadyPlayback(likedLibrary([1]));
+
+  playback.controller.playSourceEntry(likedView(playback.controller), 1);
+  playback.controller.syncLibrary(likedLibrary([1, 2]));
+  playback.controller.syncLibrary(likedLibrary([2]));
+  playback.controller.next();
+
+  expect(selectCurrentItem(playback.controller.getSnapshot().queue)?.trackId).toBe(2);
+
+  playback.controller.syncLibrary(likedLibrary([4, 2]));
+  playback.controller.next();
+  playback.controller.next();
+
+  expect(playback.controller.getSnapshot().queue).toMatchObject({
+    source: { kind: "liked" },
+    playback: { kind: "active", status: "paused", current: { trackId: 4 } },
+  });
+});
+
+it("restores a saved Liked session with the likes changed while the app was closed", async () => {
+  const original = await createReadyPlayback(likedLibrary([1, 2, 3]));
+  original.controller.playSourceEntry(likedView(original.controller), 1);
+  original.controller.seek(8);
+  original.controller.flush();
+
+  const playback = await createReadyPlayback(likedLibrary([1, 3, 4]), {
+    storage: loadingStorage(() => Promise.resolve(original.flushes.at(-1) ?? null)),
+  });
+
+  expect(playback.controller.getSnapshot().queue).toMatchObject({
+    source: { kind: "liked" },
+    playback: { kind: "active", status: "paused", current: { trackId: 1 } },
+  });
+  expect(upcomingTrackIds(playback.controller)).toEqual([3, 4]);
+  expect(playback.requests.at(-1)).toMatchObject({ url: "lume://track/1", position: 8 });
 });
 
 async function createReadyPlayback(

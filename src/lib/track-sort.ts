@@ -101,6 +101,24 @@ export function libraryRows(tracks: readonly Track[]): readonly TrackRow[] {
   return rows;
 }
 
+const likedRowCache = new WeakMap<readonly Track[], readonly TrackRow[]>();
+
+export function likedRows(tracks: readonly Track[]): readonly TrackRow[] {
+  const cached = likedRowCache.get(tracks);
+
+  if (cached) return cached;
+
+  const rows = tracks.flatMap((track) =>
+    track.likedAt === null || track.unavailableReason === "source-forgotten"
+      ? []
+      : [{ sourceEntryId: track.id, track, addedToListAt: track.likedAt }],
+  );
+
+  likedRowCache.set(tracks, rows);
+
+  return rows;
+}
+
 export function playlistRows(
   playlist: PlaylistDetails,
   tracksById: ReadonlyMap<number, Track>,
@@ -246,7 +264,13 @@ type SortSlot = { input: readonly TrackRow[]; order: Int32Array; output: readonl
 const sortSlots = new Map<string, SortSlot>();
 
 export function viewKey(view: SourceIdentity) {
-  return view.kind === "all-tracks" ? "all-tracks" : `playlist:${view.playlistId}`;
+  switch (view.kind) {
+    case "all-tracks":
+    case "liked":
+      return view.kind;
+    case "playlist":
+      return `playlist:${view.playlistId}`;
+  }
 }
 
 function reuseSlot(slot: SortSlot, rows: readonly TrackRow[]): readonly TrackRow[] | null {
