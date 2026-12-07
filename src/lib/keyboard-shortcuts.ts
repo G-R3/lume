@@ -55,6 +55,20 @@ export const GLOBAL_SHORTCUTS = {
     section: "Library and window",
   },
   toggleQueue: { chord: { key: "q" }, label: "Show or hide queue", section: "Library and window" },
+  goBack: {
+    chord: { key: "[", mod: true },
+    label: "Back",
+    section: "Library and window",
+    allowInEditable: true,
+    yieldToOverlays: true,
+  },
+  goForward: {
+    chord: { key: "]", mod: true },
+    label: "Forward",
+    section: "Library and window",
+    allowInEditable: true,
+    yieldToOverlays: true,
+  },
   openSettings: {
     chord: { key: ",", mod: true },
     label: "Settings",

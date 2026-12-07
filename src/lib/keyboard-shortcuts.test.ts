@@ -350,6 +350,8 @@ describe("shortcut list in Settings", () => {
       "New playlist",
       "Show or hide library",
       "Show or hide queue",
+      "Back",
+      "Forward",
       "Settings",
     ]);
   });
