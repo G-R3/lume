@@ -11,12 +11,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useSidebar } from "@/components/ui/sidebar";
 import { usePlayback } from "@/hooks/use-playback";
 import { formatTotalDuration } from "@/lib/format-duration";
 import { formatTrackCount } from "@/lib/format-track-count";
 import type { PlaylistCover } from "@/lib/playlist-cover";
 import { sessionSource } from "@/lib/queue/source";
 import type { SortField, TrackRow, TrackSort } from "@/lib/track-sort";
+import { cn } from "@/lib/utils";
 
 export function PlaylistHeader({
   cover,
@@ -36,6 +38,7 @@ export function PlaylistHeader({
   sort: TrackSort;
 }) {
   const playback = usePlayback();
+  const isLibraryVisible = useSidebar().open;
 
   const source = { kind: "playlist", playlistId: playlist.id, title: playlist.title } as const;
   const trackCount = filter === null ? playlist.tracks.length : items.length;
@@ -45,7 +48,10 @@ export function PlaylistHeader({
   return (
     <header className="shrink-0">
       <div
-        className="flex h-13 items-center justify-end gap-2 pr-(--page-end) pl-(--page-start)"
+        className={cn(
+          "flex h-13 items-center justify-end gap-2 pr-(--page-end) pl-(--page-start)",
+          !isLibraryVisible && "@max-3xl/page:gap-1",
+        )}
         data-slot="page-header"
       >
         {filterField}

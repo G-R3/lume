@@ -60,14 +60,14 @@ export function SortMenu({
         render={
           <Button
             aria-label={`Sort: ${sortName(sort, sort.field)}`}
-            className="h-7 gap-1.5 pr-2 pl-2.5 font-normal text-primary"
+            className="h-7 gap-1.5 pr-2 pl-2.5 font-normal text-primary @max-3xl/page:w-7 @max-3xl/page:px-0"
             variant="ghost"
           />
         }
       >
         <ArrowsDownUpIcon aria-hidden="true" className="size-3.5 text-secondary" />
         <WidestLabelSlot
-          className="justify-items-start"
+          className="justify-items-start @max-3xl/page:hidden"
           labels={FIELD_LABELS}
           shown={sortFieldInfo(sort.field).label}
         />

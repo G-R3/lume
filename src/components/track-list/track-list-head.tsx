@@ -18,14 +18,14 @@ export function TrackListHead({
         <SortableHeader field="title" onStepSort={onStepSort} sort={sort} />
         <SortableHeader
           buttonClassName="pl-4"
-          className="hidden w-[30%] @3xl:table-cell @6xl:w-100"
+          className="hidden w-[30%] @lg/page:table-cell @6xl/page:w-100"
           field="album"
           onStepSort={onStepSort}
           sort={sort}
         />
         <SortableHeader
           buttonClassName="pl-4"
-          className="hidden w-36 @3xl:table-cell"
+          className="hidden w-36 @3xl/page:table-cell"
           field="added"
           onStepSort={onStepSort}
           sort={sort}
