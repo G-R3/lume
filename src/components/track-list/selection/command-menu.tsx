@@ -14,7 +14,7 @@ import { type KeyboardEvent, type ReactNode, useState } from "react";
 import type { PlaylistSummary } from "@shared/library";
 import { PlaylistRowCover } from "@/components/playlist-row-cover";
 import { ShortcutKeys } from "@/components/shortcut-keys";
-import { TrackArtwork } from "@/components/track-artwork";
+import { TrackArtworkStack } from "@/components/track-artwork";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/kbd";
 import { useMusicLibrary } from "@/hooks/use-music-library";
@@ -374,20 +374,7 @@ function CommandMenuRow({
 function SelectionChip({ target }: { target: ActionTarget }) {
   return (
     <span className="flex h-6 shrink-0 items-center gap-1.5 rounded-md bg-separator pr-2 pl-[5px]">
-      <span aria-hidden="true" className="relative h-3.5 w-6.5 shrink-0">
-        {target.entries.slice(0, 3).map((entry, index) => (
-          <TrackArtwork
-            artworkUrl={entry.artworkUrl}
-            className={cn(
-              "absolute top-0 size-3.5 rounded-[2px]",
-              index === 0 && "left-0",
-              index === 1 && "left-1.5",
-              index === 2 && "left-3",
-            )}
-            key={entry.sourceEntryId}
-          />
-        ))}
-      </span>
+      <TrackArtworkStack entries={target.entries} />
       <span className="text-meta text-primary tabular-nums">
         {formatTrackCount(target.entries.length)}
       </span>

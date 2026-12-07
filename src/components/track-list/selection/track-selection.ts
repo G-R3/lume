@@ -128,19 +128,11 @@ export function reduceSelection(state: SelectionState, event: SelectionEvent): S
 
       return { ...state, anchor: null, selectedIds: new Set() };
     case "openMenu": {
-      const index = state.indexById.get(event.entryId);
+      const target = captureTargetForRow(state, event.entryId);
 
-      if (index === undefined) return state;
+      if (!target) return state;
 
       const targetsSelection = state.selectedIds.has(event.entryId);
-      const selection = targetsSelection ? captureSelectionInDisplayedOrder(state) : null;
-
-      const target =
-        selection ??
-        Object.freeze({
-          context: state.view.context,
-          entries: [targetEntryOf(state.view.rows[index])] as const,
-        });
 
       return {
         ...state,
@@ -203,6 +195,19 @@ export function captureSelectionInDisplayedOrder(state: SelectionState): ActionT
   const [first, ...rest] = entries;
 
   return first ? Object.freeze({ context: state.view.context, entries: [first, ...rest] }) : null;
+}
+
+export function captureTargetForRow(state: SelectionState, entryId: number): ActionTarget | null {
+  const index = state.indexById.get(entryId);
+
+  if (index === undefined) return null;
+
+  if (state.selectedIds.has(entryId)) return captureSelectionInDisplayedOrder(state);
+
+  return Object.freeze({
+    context: state.view.context,
+    entries: [targetEntryOf(state.view.rows[index])] as const,
+  });
 }
 
 export function summarizeSelection(state: SelectionState) {

@@ -30,6 +30,7 @@ import { useMinuteClock } from "@/hooks/use-minute-clock";
 import { useMusicLibrary } from "@/hooks/use-music-library";
 import { usePlaylistCreation } from "@/hooks/use-playlist-creation";
 import { useOpenSettings } from "@/hooks/use-settings";
+import { usePlaylistDropTarget } from "@/hooks/use-track-drag";
 import { ariaKeyShortcuts, GLOBAL_SHORTCUTS } from "@/lib/keyboard-shortcuts";
 import { DURATION, EASE } from "@/lib/motion";
 import { useScanningSources } from "@/lib/library-query";
@@ -169,6 +170,11 @@ function PlaylistSidebarItem({
 
   const isActive = params.playlistId === playlist.id;
 
+  const { dropTargetProps, isDropTarget } = usePlaylistDropTarget({
+    playlistId: playlist.id,
+    title: playlist.title,
+  });
+
   const menuItems = (
     <DropdownMenuItem
       className="h-6 pr-3 [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
@@ -186,6 +192,7 @@ function PlaylistSidebarItem({
       initial={{ opacity: 0, y: -4 }}
       layout="position"
       ref={ref}
+      {...dropTargetProps}
       transition={{
         duration: DURATION.enter,
         ease: EASE.out,
@@ -196,7 +203,8 @@ function PlaylistSidebarItem({
         <ContextMenu.Trigger
           render={
             <SidebarMenuButton
-              className="h-7.5 text-primary group-hover/menu-item:bg-raised"
+              className="h-7.5 text-primary group-hover/menu-item:bg-raised data-drop-target:bg-accent-tint! data-drop-target:inset-ring data-drop-target:inset-ring-accent"
+              data-drop-target={isDropTarget ? "" : undefined}
               data-playlist-id={playlist.id}
               isActive={isActive}
               render={<Link params={{ playlistId: playlist.id }} to="/playlists/$playlistId" />}

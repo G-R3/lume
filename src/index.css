@@ -50,6 +50,7 @@
   --color-border-focus: light-dark(#6c6c70, #8e8e93);
 
   --color-accent-solid: light-dark(#1468a3, #92cbfb);
+  --color-accent-tint: light-dark(#1468a31f, #92cbfb29);
   --color-warning-solid: light-dark(#ab4500, #ff9230);
   --color-danger-solid: light-dark(#e9152d, #e9152d);
   --color-danger-hover: light-dark(#d01127, #d01127);
@@ -145,6 +146,7 @@
   --background-color-scrim: var(--color-bg-scrim);
   --background-color-separator: var(--color-border-separator);
   --background-color-accent: var(--color-accent-solid);
+  --background-color-accent-tint: var(--color-accent-tint);
   --background-color-warning: var(--color-warning-solid);
   --background-color-danger: var(--color-danger-solid);
   --background-color-danger-hover: var(--color-danger-hover);
