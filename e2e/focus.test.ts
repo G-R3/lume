@@ -224,36 +224,35 @@ it("keeps focus on a surviving row when rows leave the view", async () => {
   expect(await isFocused(window.getByPlaceholder("Filter tracks"))).toBe(true);
 });
 
-it("moves focus from the selection toolbar back to the row when the toolbar leaves", async () => {
-  const window = await launchWithLibrary("lume-electron-toolbar-", letters);
+it("moves focus from the selection header back to the row when the header leaves", async () => {
+  const window = await launchWithLibrary("lume-electron-selection-header-focus-", letters);
   const { focusedRowTitle, row } = trackGrid(window);
-  const toolbar = window.getByRole("toolbar");
+  const done = window.getByRole("button", { name: "Done" });
   await row("echo").waitFor();
 
   await row("alpha").click();
   await window.keyboard.press("Shift+ArrowDown");
-  await toolbar.waitFor();
+  await done.waitFor();
   await expect.poll(focusedRowTitle).toBe("bravo");
 
-  await toolbar.getByRole("button", { name: "Clear selection" }).focus();
+  await done.focus();
   await window.keyboard.press("Enter");
-  await toolbar.waitFor({ state: "detached" });
+  await done.waitFor({ state: "detached" });
   await expect.poll(focusedRowTitle).toBe("bravo");
 
   await window.keyboard.press("Shift+ArrowDown");
-  await toolbar.waitFor();
-  await toolbar.getByRole("button", { name: "Clear selection" }).focus();
+  await done.focus();
   await window.keyboard.press("Escape");
-  await toolbar.waitFor({ state: "detached" });
+  await done.waitFor({ state: "detached" });
   await expect.poll(focusedRowTitle).toBe("charlie");
 
   await window.keyboard.press("Shift+ArrowUp");
-  await toolbar.waitFor();
-  await window.getByPlaceholder("Filter tracks").click();
+  await window.getByRole("button", { exact: true, name: "Like" }).focus();
+  await window.keyboard.press("Meta+a");
+  await window.getByRole("heading", { name: "5 tracks" }).waitFor();
   await window.keyboard.press("Escape");
-  await row("alpha").click();
-  await toolbar.waitFor({ state: "detached" });
-  await expect.poll(focusedRowTitle).toBe("alpha");
+  await done.waitFor({ state: "detached" });
+  await expect.poll(focusedRowTitle).toBe("bravo");
 });
 
 it("returns focus to where the playlist picker was opened from", async () => {
@@ -292,16 +291,17 @@ it("returns focus to where the playlist picker was opened from", async () => {
   await expect.poll(focusedRowTitle).toBe("bravo");
 
   await window.keyboard.press("Shift+ArrowDown");
-  const addButton = window.getByRole("toolbar").locator('[data-bar-action="addToPlaylist"]');
+  const addButton = window.getByRole("button", { exact: true, name: "Add to playlist" });
+  const menuSearch = window.getByRole("combobox", { name: "Add to playlist" });
   await addButton.click();
-  await expect.poll(() => isFocused(search)).toBe(true);
+  await expect.poll(() => isFocused(menuSearch)).toBe(true);
   await window.keyboard.press("Escape");
-  await search.waitFor({ state: "detached" });
+  await menuSearch.waitFor({ state: "detached" });
   await expect.poll(() => isFocused(addButton)).toBe(true);
 
   await window.keyboard.press("Meta+Shift+p");
-  await expect.poll(() => isFocused(search)).toBe(true);
-  await window.getByRole("menuitem", { name: /Mix/ }).click();
+  await expect.poll(() => isFocused(menuSearch)).toBe(true);
+  await window.getByRole("option", { name: /Mix/ }).click();
   await waitForFocusWithin(window.getByRole("alertdialog"));
   await window.keyboard.press("Escape");
   await window.getByRole("alertdialog").waitFor({ state: "detached" });
