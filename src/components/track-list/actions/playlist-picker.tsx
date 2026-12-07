@@ -18,6 +18,18 @@ export function PlaylistPicker({
   const matches = filterPlaylists(playlists, query);
   const isSearching = query.trim() !== "";
 
+  const separator = <DropdownMenuSeparator className="mx-2 my-[5px]" />;
+
+  const createRow = (
+    <DropdownMenuItem
+      className="h-6 shrink-0 [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
+      onClick={onCreate}
+    >
+      <PlusIcon aria-hidden="true" />
+      New playlist…
+    </DropdownMenuItem>
+  );
+
   return (
     <>
       <div className="flex h-6 shrink-0 items-center gap-[9px] rounded-sm bg-raised pr-2 pl-[9px] inset-ring inset-ring-focus">
@@ -31,20 +43,10 @@ export function PlaylistPicker({
       </div>
       <MenuPrimitive.List
         aria-label="Playlists"
-        className="mt-1 flex min-h-0 flex-col overflow-y-auto overscroll-contain outline-none empty:hidden"
+        className="mt-1 flex min-h-0 flex-col overflow-y-auto overscroll-contain outline-none"
       >
-        {!isSearching && (
-          <>
-            <DropdownMenuItem
-              className="h-6 shrink-0 [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
-              onClick={onCreate}
-            >
-              <PlusIcon aria-hidden="true" />
-              New playlist…
-            </DropdownMenuItem>
-            {matches.length > 0 && <DropdownMenuSeparator className="mx-2 my-[5px]" />}
-          </>
-        )}
+        {!isSearching && createRow}
+        {!isSearching && matches.length > 0 && separator}
         {matches.map(({ playlist, title }) => (
           <DropdownMenuItem
             className="h-6 shrink-0"
@@ -61,10 +63,9 @@ export function PlaylistPicker({
             </span>
           </DropdownMenuItem>
         ))}
+        {isSearching && matches.length > 0 && separator}
+        {isSearching && createRow}
       </MenuPrimitive.List>
-      <MenuPrimitive.Empty className="mt-1 flex h-6 shrink-0 items-center pl-8 text-body text-secondary">
-        No playlists found
-      </MenuPrimitive.Empty>
     </>
   );
 }
