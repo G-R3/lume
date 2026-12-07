@@ -1,7 +1,7 @@
 import { ArrowElbowDownLeftIcon, XIcon } from "@phosphor-icons/react";
 import { useNavigate } from "@tanstack/react-router";
 import { type ComponentProps, type KeyboardEvent, useRef, useState } from "react";
-import { PlaylistCoverArtwork } from "@/components/playlist-cover-artwork";
+import { PlaylistImagePicker } from "@/components/playlist-image-picker";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { FieldError } from "@/components/ui/field";
@@ -24,6 +24,11 @@ export type PlaylistCreationRequest = {
   title?: string;
 };
 
+type ImageDraft =
+  | { kind: "unchanged" }
+  | { kind: "removed" }
+  | { kind: "chosen"; file: File; previewUrl: string };
+
 export function CreatePlaylistDialog({
   onOpenChange,
   open,
@@ -43,6 +48,17 @@ export function CreatePlaylistDialog({
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const createPlaylist = useCreatePlaylistMutation();
   const createdId = createPlaylist.data?.playlist.id;
+  const [imageDraft, setImageDraft] = useState<ImageDraft>({ kind: "unchanged" });
+
+  const replaceImageDraft = (next: ImageDraft) => {
+    if (imageDraft.kind === "chosen") URL.revokeObjectURL(imageDraft.previewUrl);
+    setImageDraft(next);
+  };
+
+  const cover = playlistCover(
+    imageDraft.kind === "chosen" ? imageDraft.previewUrl : null,
+    entries.map((entry) => entry.artworkUrl),
+  );
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen && createPlaylist.isPending) return;
@@ -56,7 +72,7 @@ export function CreatePlaylistDialog({
     onOpenChange(nextOpen);
   };
 
-  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
 
@@ -74,10 +90,13 @@ export function CreatePlaylistDialog({
 
     setTitleError(null);
 
+    const image =
+      imageDraft.kind === "chosen" ? new Uint8Array(await imageDraft.file.arrayBuffer()) : null;
+
     createPlaylist.mutate(
       {
         description,
-        image: null,
+        image,
         title,
         trackIds: entries.map((entry) => entry.trackId),
       },
@@ -102,7 +121,13 @@ export function CreatePlaylistDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog
+      onOpenChange={handleOpenChange}
+      onOpenChangeComplete={(isOpen) => {
+        if (!isOpen) replaceImageDraft({ kind: "unchanged" });
+      }}
+      open={open}
+    >
       <DialogContent
         className="top-33 w-120 translate-y-0 bg-overlay p-0 inset-ring-0 surface-overlay"
         finalFocus={
@@ -139,12 +164,12 @@ export function CreatePlaylistDialog({
           onSubmit={handleSubmit}
           ref={formRef}
         >
-          <PlaylistCoverArtwork
-            cover={playlistCover(
-              null,
-              entries.map((entry) => entry.artworkUrl),
-            )}
-            size="dialog"
+          <PlaylistImagePicker
+            cover={cover}
+            onChoose={(file) =>
+              replaceImageDraft({ kind: "chosen", file, previewUrl: URL.createObjectURL(file) })
+            }
+            onRemove={() => replaceImageDraft({ kind: "removed" })}
           />
           <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-1.5">
             <Input
