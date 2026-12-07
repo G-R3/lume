@@ -31,6 +31,7 @@ type PlaybackContextValue = Pick<
   | "enqueueTracks"
   | "jumpToQueueItem"
   | "moveQueueItem"
+  | "playNow"
   | "playSource"
   | "playSourceEntry"
   | "removeQueueItem"
@@ -163,6 +164,7 @@ export function PlaybackProvider({ children }: { children: React.ReactNode }) {
         enqueueTracks: controller.enqueueTracks,
         jumpToQueueItem: controller.jumpToQueueItem,
         moveQueueItem: controller.moveQueueItem,
+        playNow: controller.playNow,
         playSource: controller.playSource,
         playSourceEntry: controller.playSourceEntry,
         removeQueueItem: controller.removeQueueItem,
