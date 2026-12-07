@@ -27,6 +27,8 @@ export function transition(
 ): QueueState | null {
   if (command.type === "startSession") return startSession(state, command, context);
 
+  if (command.type === "playNow") return playNow(state, command, context);
+
   if (!state) return null;
 
   switch (command.type) {
@@ -159,6 +161,44 @@ function enqueueTracks(
   }
 
   return { ...state, manualQueue: placeInManualQueue(state.manualQueue, items, command.position) };
+}
+
+function playNow(
+  state: QueueState | null,
+  command: Extract<QueueCommand, { type: "playNow" }>,
+  context: QueueContext,
+): QueueState | null {
+  const { trackId, queueItemId } = command;
+
+  if (!state) {
+    return startSession(
+      null,
+      {
+        type: "startSession",
+        source: { kind: "all-tracks" },
+        entries: command.allTracks.entries,
+        filter: null,
+        sort: command.allTracks.sort,
+        sessionId: command.sessionId,
+        start: { kind: "entry", sourceEntryId: trackId },
+        shuffled: false,
+      },
+      context,
+    );
+  }
+
+  if (
+    !context.availableTrackIds.has(trackId) ||
+    allQueueItems(state).some((item) => item.queueItemId === queueItemId)
+  ) {
+    return state;
+  }
+
+  return {
+    ...state,
+    playback: playItem({ queueItemId, trackId, origin: { kind: "manual" } }, "standalone"),
+    previousSourceItems: historyWithCurrent(state),
+  };
 }
 
 function placeInManualQueue(

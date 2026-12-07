@@ -42,6 +42,13 @@ export type QueueCommand =
       items: readonly { trackId: number; queueItemId: string }[];
       position: QueuePosition;
     }
+  | {
+      type: "playNow";
+      trackId: number;
+      queueItemId: string;
+      allTracks: { entries: readonly SourceEntry[]; sort: TrackSort };
+      sessionId: string;
+    }
   | { type: "jumpTo"; queueItemId: string }
   | {
       type: "moveQueueItem";

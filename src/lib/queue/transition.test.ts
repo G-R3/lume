@@ -1,4 +1,9 @@
-import { selectActiveSourceEntryId, selectCurrentItem, selectPlaybackIntent } from "./selectors";
+import {
+  selectActiveSourceEntryId,
+  selectCurrentItem,
+  selectPlaybackIntent,
+  selectQueueView,
+} from "./selectors";
 import { expect, it } from "vite-plus/test";
 import type { QueuePosition } from "./commands";
 import type { QueueState } from "./model";
@@ -369,3 +374,88 @@ function enqueue(
     context,
   );
 }
+
+it("plays a track now without changing the source, the upcoming tracks or the manual queue", () => {
+  const context = queueContext([1, 2, 3, 4, 9]);
+  const source = { kind: "playlist" as const, playlistId: 1, title: "A–D" };
+  const entries = [1, 2, 3, 4].map((trackId) => ({ sourceEntryId: trackId, trackId }));
+
+  const started = transition(
+    null,
+    {
+      type: "startSession",
+      sort: DEFAULT_SORT,
+      filter: null,
+      source,
+      entries,
+      start: { kind: "entry", sourceEntryId: 2 },
+      shuffled: false,
+      sessionId: "session",
+    },
+    context,
+  );
+
+  const queued = transition(
+    started,
+    { type: "enqueueTracks", items: [{ trackId: 4, queueItemId: "manual-1" }], position: "end" },
+    context,
+  );
+
+  const playingNow = transition(
+    queued,
+    {
+      type: "playNow",
+      trackId: 9,
+      queueItemId: "now",
+      allTracks: { entries: [], sort: DEFAULT_SORT },
+      sessionId: "unused",
+    },
+    context,
+  );
+
+  const viewBefore = selectQueueView(queued);
+  const viewAfter = selectQueueView(playingNow);
+  const afterNow = transition(playingNow, { type: "next" }, context);
+  const backToCurrent = transition(playingNow, { type: "previous" }, context);
+
+  expect({
+    playing: selectCurrentItem(playingNow)?.trackId,
+    source: viewAfter?.source,
+    manualQueue: viewAfter?.manualQueue,
+    sourceQueue: viewAfter?.sourceQueue,
+    next: selectCurrentItem(afterNow)?.queueItemId,
+    previous: selectCurrentItem(backToCurrent)?.trackId,
+  }).toEqual({
+    playing: 9,
+    source,
+    manualQueue: viewBefore?.manualQueue,
+    sourceQueue: viewBefore?.sourceQueue,
+    next: "manual-1",
+    previous: 2,
+  });
+});
+
+it("starts All tracks at the track when nothing has played yet", () => {
+  const context = queueContext([1, 2, 3]);
+  const entries = [3, 1, 2].map((trackId) => ({ sourceEntryId: trackId, trackId }));
+
+  const playingNow = transition(
+    null,
+    {
+      type: "playNow",
+      trackId: 1,
+      queueItemId: "now",
+      allTracks: { entries, sort: DEFAULT_SORT },
+      sessionId: "session",
+    },
+    context,
+  );
+
+  const view = selectQueueView(playingNow);
+
+  expect({
+    source: view?.source,
+    playing: view?.current?.trackId,
+    upcoming: view?.sourceQueue.map((item) => item.trackId),
+  }).toEqual({ source: { kind: "all-tracks" }, playing: 1, upcoming: [2] });
+});

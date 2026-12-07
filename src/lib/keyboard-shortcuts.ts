@@ -19,6 +19,7 @@ type GlobalShortcut = {
   readonly section: ShortcutSection;
   readonly allowInEditable?: true;
   readonly yieldToControls?: true;
+  readonly yieldToHandled?: true;
   readonly yieldToOverlays?: true;
 };
 
@@ -41,6 +42,14 @@ export const GLOBAL_SHORTCUTS = {
     label: "Filter tracks",
     section: "Library and window",
     allowInEditable: true,
+    yieldToOverlays: true,
+  },
+  search: {
+    chord: { key: "k", mod: true },
+    label: "Search",
+    section: "Library and window",
+    allowInEditable: true,
+    yieldToHandled: true,
     yieldToOverlays: true,
   },
   newPlaylist: {
@@ -143,7 +152,11 @@ export function isInOverlay(element: Element) {
   return element.closest(OVERLAY_SELECTOR) !== null;
 }
 
-function isEligible(shortcut: GlobalShortcut, target: EventTarget | null) {
+function isEligible(shortcut: GlobalShortcut, event: KeyboardEvent) {
+  const target = event.target;
+
+  if (shortcut.yieldToHandled && event.defaultPrevented) return false;
+
   if (!(target instanceof Element)) return true;
 
   return !(
@@ -158,7 +171,7 @@ export function useGlobalShortcuts(actions: Partial<Record<GlobalShortcutId, () 
   actionsRef.current = actions;
 
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
+    const keyDownHandler = (runsAfterFocusedHandlers: boolean) => (event: KeyboardEvent) => {
       if (event.repeat || event.isComposing) return;
 
       for (const id of Object.keys(actionsRef.current).filter(isGlobalShortcutId)) {
@@ -167,8 +180,9 @@ export function useGlobalShortcuts(actions: Partial<Record<GlobalShortcutId, () 
 
         if (
           !action ||
+          Boolean(shortcut.yieldToHandled) !== runsAfterFocusedHandlers ||
           !matchesChord(shortcut.chord, event) ||
-          !isEligible(shortcut, event.target)
+          !isEligible(shortcut, event)
         ) {
           continue;
         }
@@ -180,8 +194,15 @@ export function useGlobalShortcuts(actions: Partial<Record<GlobalShortcutId, () 
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown, { capture: true });
+    const handleBeforeFocusedHandlers = keyDownHandler(false);
+    const handleAfterFocusedHandlers = keyDownHandler(true);
 
-    return () => window.removeEventListener("keydown", handleKeyDown, { capture: true });
+    window.addEventListener("keydown", handleBeforeFocusedHandlers, { capture: true });
+    window.addEventListener("keydown", handleAfterFocusedHandlers);
+
+    return () => {
+      window.removeEventListener("keydown", handleBeforeFocusedHandlers, { capture: true });
+      window.removeEventListener("keydown", handleAfterFocusedHandlers);
+    };
   }, []);
 }

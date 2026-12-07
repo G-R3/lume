@@ -22,6 +22,12 @@ export function filterPlaylists(
   });
 }
 
+export function matchesTitle(title: string, query: string) {
+  const normalizedQuery = normalizeTitleForMatch(query.trim());
+
+  return !normalizedQuery || normalizeTitleForMatch(title).includes(normalizedQuery);
+}
+
 function splitAtMatch(title: string, normalizedQuery: string): PlaylistMatch["title"] | null {
   const characters = Array.from(title.normalize("NFC"));
   const characterIndexAt: number[] = [];

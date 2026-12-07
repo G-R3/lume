@@ -175,6 +175,19 @@ describe("global shortcut event policy", () => {
     expect(event.defaultPrevented).toBe(true);
   });
 
+  it("leaves Search to a focused handler that already took the chord", () => {
+    const [calls, action] = counter();
+    const list = document.body.appendChild(document.createElement("div"));
+    const handledByList = (event: Event) => event.preventDefault();
+    mountShortcuts({ search: action }, true);
+
+    press(document.body, { key: "k", metaKey: true });
+    list.addEventListener("keydown", handledByList);
+    press(list, { key: "k", metaKey: true });
+
+    expect(calls.count).toBe(1);
+  });
+
   it("lets a focused button handle Space", () => {
     const [calls, action] = counter();
     const button = document.body.appendChild(document.createElement("button"));
@@ -312,6 +325,12 @@ const globalChords = Object.fromEntries(
   Object.entries(GLOBAL_SHORTCUTS).map(([id, shortcut]) => [id, shortcut.chord]),
 );
 
+const globalChordsBeforeFocusedHandlers = Object.fromEntries(
+  Object.entries(GLOBAL_SHORTCUTS)
+    .filter(([, shortcut]) => !("yieldToHandled" in shortcut))
+    .map(([id, shortcut]) => [id, shortcut.chord]),
+);
+
 const globalChordsInsideOverlays = Object.fromEntries(
   Object.entries(GLOBAL_SHORTCUTS)
     .filter(([, shortcut]) => !("yieldToOverlays" in shortcut))
@@ -329,7 +348,7 @@ describe.each([
   it("keeps global shortcuts off the track list chords they would swallow", () => {
     const listChords = { ...SELECTION_CHORDS, selectAll: SELECT_ALL_CHORD };
 
-    expect(clashes(globalChords, listChords, isMac)).toEqual([]);
+    expect(clashes(globalChordsBeforeFocusedHandlers, listChords, isMac)).toEqual([]);
   });
 
   it("keeps dialog chords off global shortcuts that fire inside dialogs", () => {
@@ -347,6 +366,7 @@ describe("shortcut list in Settings", () => {
     ]);
     expect(listShortcuts("Library and window").map((shortcut) => shortcut.label)).toEqual([
       "Filter tracks",
+      "Search",
       "New playlist",
       "Show or hide library",
       "Show or hide queue",

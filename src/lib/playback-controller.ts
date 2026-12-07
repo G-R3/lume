@@ -612,6 +612,18 @@ export function createPlaybackController(dependencies: {
         shuffled: queue?.shuffleEnabled ?? false,
       });
     }),
+    playNow: userCommand((trackId: number, allTracksSort: TrackSort) =>
+      dispatch({
+        type: "playNow",
+        trackId,
+        queueItemId: crypto.randomUUID(),
+        allTracks: {
+          entries: snapshot.library ? libraryEntries(snapshot.library, allTracksSort) : [],
+          sort: allTracksSort,
+        },
+        sessionId: crypto.randomUUID(),
+      }),
+    ),
     previous: userCommand(previous),
     removeQueueItem: userCommand((queueItemId: string) =>
       dispatch({ type: "removeQueueItem", queueItemId }),
