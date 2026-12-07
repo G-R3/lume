@@ -89,7 +89,9 @@ export function SelectionHeader(props: SelectionHeaderProps) {
       <header className="flex shrink-0 items-start gap-5 px-6 pt-1 pb-6">
         <SelectionCoverStack artworkUrls={artworkUrls} layout="large" />
         <div className="@container/selection-header flex h-26 min-w-0 flex-1 flex-col gap-1">
-          <h1 className="-mt-1 truncate text-title/7 font-bold tracking-[-0.02em] text-primary">{title}</h1>
+          <h1 className="-mt-1 truncate text-title/7 font-bold tracking-[-0.02em] text-primary">
+            {title}
+          </h1>
           {details}
           <div className="mt-auto">
             <SelectionActions {...props} />

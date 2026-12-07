@@ -8,7 +8,9 @@ import {
   PlaylistIcon,
   PlusIcon,
 } from "@phosphor-icons/react";
-import { type KeyboardEvent, type ReactNode, useId, useState } from "react";
+import { Autocomplete } from "@base-ui/react/autocomplete";
+import type { BaseUIEvent } from "@base-ui/react/types";
+import { type KeyboardEvent, type ReactNode, useState } from "react";
 import type { PlaylistSummary } from "@shared/library";
 import { PlaylistCoverArtwork } from "@/components/playlist-cover-artwork";
 import { ShortcutKeys } from "@/components/shortcut-keys";
@@ -120,8 +122,7 @@ function CommandMenuPanel({
   run: (action: TrackAction) => void;
 }) {
   const { playlists } = useMusicLibrary();
-  const [highlightedIndex, setHighlightedIndex] = useState(0);
-  const listId = useId();
+  const [menuAtOpen] = useState(menu);
   const { query, step, target } = menu;
   const trimmedQuery = query.trim();
   const allLiked = target.entries.every((entry) => entry.liked);
@@ -171,18 +172,10 @@ function CommandMenuPanel({
     label: trimmedQuery ? `New playlist “${trimmedQuery}”…` : "New playlist…",
   };
 
-  const rows =
+  const rows: MenuRow[] =
     step === "actions"
       ? actionRows.filter((row) => row.label.toLowerCase().includes(trimmedQuery.toLowerCase()))
       : [...playlistRows, createRow];
-
-  const highlighted = Math.min(highlightedIndex, rows.length - 1);
-  const optionId = (index: number) => `${listId}-${index}`;
-
-  const send = (event: CommandMenuEvent) => {
-    setHighlightedIndex(0);
-    dispatch(event);
-  };
 
   const runAndClose = (action: TrackAction) => {
     dispatch({ type: "close" });
@@ -197,7 +190,7 @@ function CommandMenuPanel({
     });
 
   const runAction = (action: MenuAction) => {
-    if (action === "addToPlaylist") send({ type: "showPlaylists" });
+    if (action === "addToPlaylist") dispatch({ type: "showPlaylists" });
     else if (action === "createPlaylist") createPlaylist();
     else runAndClose({ kind: action, target });
   };
@@ -214,13 +207,12 @@ function CommandMenuPanel({
     }
   };
 
-  const highlight = (index: number) => {
-    setHighlightedIndex(index);
-    document.getElementById(optionId(index))?.scrollIntoView({ block: "nearest" });
-  };
+  const handleKeyDown = (event: BaseUIEvent<KeyboardEvent<HTMLInputElement>>) => {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) {
+      event.preventBaseUIHandler();
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+      return;
+    }
 
     const shortcut = matchSelectionShortcut(event, {
       playlist: playlistTitle !== null,
@@ -231,6 +223,7 @@ function CommandMenuPanel({
 
     if (shortcut) {
       event.preventDefault();
+      event.preventBaseUIHandler();
 
       if (event.repeat) return;
 
@@ -245,53 +238,29 @@ function CommandMenuPanel({
 
     if (pickedRow) {
       event.preventDefault();
+      event.preventBaseUIHandler();
 
       if (!event.repeat) choose(pickedRow);
 
       return;
     }
 
-    if ((event.key === "ArrowDown" || event.key === "ArrowUp") && rows.length > 0) {
-      event.preventDefault();
-
-      const offset = event.key === "ArrowDown" ? 1 : -1;
-
-      highlight((highlighted + offset + rows.length) % rows.length);
-
-      return;
-    }
-
-    if (
-      event.key === "Enter" &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.altKey &&
-      !event.shiftKey
-    ) {
-      event.preventDefault();
-
-      if (highlighted >= 0) choose(rows[highlighted]);
-
-      return;
-    }
-
     if (event.key === "Backspace" && query === "" && step === "playlists") {
-      send({ type: "back" });
+      dispatch({ type: "back" });
     }
   };
 
   const renderRow = (row: MenuRow, index: number) => (
     <CommandMenuRow
       chord={rowChord(row)}
-      highlighted={index === highlighted}
-      id={optionId(index)}
+      index={index}
       isDanger={row.kind === "action" && row.action === "removeFromPlaylist"}
       key={
         row.kind === "playlist" ? row.playlist.id : row.kind === "action" ? row.action : "create"
       }
       label={row.kind === "playlist" ? row.playlist.title : row.label}
       onChoose={() => choose(row)}
-      onHighlight={() => setHighlightedIndex(index)}
+      row={row}
     >
       {row.kind === "playlist" ? (
         <PlaylistRowCover playlistId={row.playlist.id} />
@@ -304,39 +273,42 @@ function CommandMenuPanel({
   );
 
   return (
-    <>
+    <Autocomplete.Root
+      autoHighlight="always"
+      filter={null}
+      inline
+      items={rows}
+      keepHighlight
+      key={step}
+      onValueChange={(value, details) => {
+        if (details.reason !== "item-press") dispatch({ query: value, type: "type" });
+      }}
+      open
+      value={query}
+    >
       <div className="flex h-13 shrink-0 items-center gap-3 border-b border-separator px-[18px]">
         <SelectionChip target={target} />
-        <input
-          aria-activedescendant={highlighted >= 0 ? optionId(highlighted) : undefined}
-          aria-autocomplete="list"
-          aria-controls={listId}
-          aria-expanded="true"
+        <Autocomplete.Input
           aria-label={step === "actions" ? "Search or choose an action" : "Add to playlist"}
+          autoFocus={menu !== menuAtOpen}
           className="h-5 min-w-0 flex-1 bg-transparent text-[15px]/5 text-primary outline-none placeholder:text-secondary"
-          onChange={(event) => send({ query: event.target.value, type: "type" })}
           onKeyDown={handleKeyDown}
           placeholder={step === "actions" ? "Search or choose an action" : "Add to playlist…"}
-          role="combobox"
           spellCheck={false}
-          value={query}
         />
       </div>
-      <div
+      <Autocomplete.List
         aria-label={step === "actions" ? "Actions" : "Playlists"}
         className="flex min-h-0 flex-col"
-        id={listId}
-        role="listbox"
       >
         {step === "actions" ? (
           <div className="flex min-h-0 flex-col overflow-y-auto overscroll-contain p-2">
-            {rows.length > 0 ? (
-              rows.map(renderRow)
-            ) : (
+            {rows.map(renderRow)}
+            <Autocomplete.Empty>
               <p className="flex h-10 items-center px-2.5 text-body text-secondary">
                 No actions found
               </p>
-            )}
+            </Autocomplete.Empty>
           </div>
         ) : (
           <>
@@ -350,8 +322,8 @@ function CommandMenuPanel({
             </div>
           </>
         )}
-      </div>
-    </>
+      </Autocomplete.List>
+    </Autocomplete.Root>
   );
 }
 
@@ -366,35 +338,30 @@ function rowChord(row: MenuRow): PlatformChord | null {
 function CommandMenuRow({
   children,
   chord,
-  highlighted,
-  id,
+  index,
   isDanger,
   label,
   onChoose,
-  onHighlight,
+  row,
 }: {
   children: ReactNode;
   chord: PlatformChord | null;
-  highlighted: boolean;
-  id: string;
+  index: number;
   isDanger: boolean;
   label: string;
   onChoose: () => void;
-  onHighlight: () => void;
+  row: MenuRow;
 }) {
   return (
-    <div
+    <Autocomplete.Item
       aria-keyshortcuts={chord ? ariaKeyShortcuts(chord) : undefined}
-      aria-selected={highlighted}
       className={cn(
-        "flex h-10 shrink-0 cursor-default items-center gap-3 rounded-sm px-2.5 text-body text-primary select-none aria-selected:bg-overlay-selected",
+        "flex h-10 shrink-0 cursor-default items-center gap-3 rounded-sm px-2.5 text-body text-primary select-none data-highlighted:bg-overlay-selected",
         isDanger && "text-danger",
       )}
-      id={id}
+      index={index}
       onClick={onChoose}
-      onMouseDown={(event) => event.preventDefault()}
-      onPointerMove={onHighlight}
-      role="option"
+      value={row}
     >
       <span className="grid size-6 shrink-0 place-items-center">{children}</span>
       <span className="min-w-0 flex-1 truncate">{label}</span>
@@ -403,7 +370,7 @@ function CommandMenuRow({
           <ShortcutKeys chord={chord} />
         </Kbd>
       )}
-    </div>
+    </Autocomplete.Item>
   );
 }
 
