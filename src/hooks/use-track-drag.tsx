@@ -59,7 +59,6 @@ export function useStartTrackDrag() {
 
     dataTransfer.effectAllowed = "copy";
     dataTransfer.setData(TRACK_DRAG_TYPE, target.entries.map((entry) => entry.trackId).join(","));
-    dataTransfer.setData("text/plain", target.entries.map((entry) => entry.title).join("\n"));
     event.currentTarget.addEventListener("dragend", () => store.dispatch({ type: "end" }), {
       once: true,
     });
