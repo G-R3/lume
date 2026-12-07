@@ -34,8 +34,15 @@ export function isSingleTrackAction(action: SelectionAction): action is SingleTr
 }
 
 export type TrackAction =
-  | { kind: Exclude<SelectionAction, "addToPlaylist" | SingleTrackAction>; target: ActionTarget }
+  | {
+      kind: Exclude<
+        SelectionAction,
+        "addToPlaylist" | "commandMenu" | "createPlaylist" | SingleTrackAction
+      >;
+      target: ActionTarget;
+    }
   | { kind: "addToPlaylist"; target: ActionTarget; destination: Destination }
+  | { kind: "createPlaylist"; target: ActionTarget; title?: string }
   | { kind: SingleTrackAction; entry: TargetEntry };
 
 export function useTrackActions(source: PlayableSource) {
@@ -185,7 +192,7 @@ export function useTrackActions(source: PlayableSource) {
 
         return;
       case "createPlaylist":
-        openPlaylistCreation({ target: action.target });
+        openPlaylistCreation({ target: action.target, title: action.title });
 
         return;
       case "removeFromPlaylist":

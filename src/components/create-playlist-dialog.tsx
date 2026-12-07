@@ -21,6 +21,7 @@ import type { ActionTarget } from "@/components/track-list/selection/track-selec
 export type PlaylistCreationRequest = {
   finalFocus?: ComponentProps<typeof DialogContent>["finalFocus"];
   target: ActionTarget | null;
+  title?: string;
 };
 
 export function CreatePlaylistDialog({
@@ -32,7 +33,7 @@ export function CreatePlaylistDialog({
   open: boolean;
   request: PlaylistCreationRequest;
 }) {
-  const { finalFocus, target } = request;
+  const { finalFocus, target, title: requestedTitle } = request;
   const entries = target?.entries ?? [];
   const isGroup = entries.length > 1;
   const navigate = useNavigate();
@@ -148,9 +149,10 @@ export function CreatePlaylistDialog({
               aria-label="Title"
               className="h-7 bg-transparent px-0 text-dialog font-bold caret-primary inset-ring-0 hover:not-disabled:bg-transparent"
               defaultValue={
-                isGroup
+                requestedTitle?.slice(0, PLAYLIST_TITLE_MAX_LENGTH) ??
+                (isGroup
                   ? "Playlist"
-                  : (entries[0]?.title.trim().slice(0, PLAYLIST_TITLE_MAX_LENGTH) ?? "")
+                  : (entries[0]?.title.trim().slice(0, PLAYLIST_TITLE_MAX_LENGTH) ?? ""))
               }
               maxLength={PLAYLIST_TITLE_MAX_LENGTH}
               name="title"

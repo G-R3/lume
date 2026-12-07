@@ -4,6 +4,7 @@ import {
   type ReactNode,
   useEffect,
   useLayoutEffect,
+  useReducer,
   useRef,
   useState,
 } from "react";
@@ -14,6 +15,12 @@ import { sameSource, sessionSource } from "@/lib/queue/source";
 import { showTruncatedText } from "@/lib/show-truncated-text";
 import type { SortField, TrackRow as TrackListItem, TrackSort } from "@/lib/track-sort";
 import { isListBackgroundPointerDown } from "@/components/track-list/list-background-pointer";
+import {
+  CLOSED_COMMAND_MENU,
+  type CommandMenuStep,
+  reduceCommandMenu,
+} from "@/components/track-list/selection/command-menu-state";
+import { CommandMenu } from "@/components/track-list/selection/command-menu";
 import { FloatingSelectionBar } from "@/components/track-list/selection/selection-bar";
 import {
   matchSelectionShortcut,
@@ -91,7 +98,15 @@ export function TrackList({
     bodyRef.current?.scrollToTop();
   }, [sort]);
 
-  const runOnSelection = (kind: Exclude<SelectionAction, "addToPlaylist">) => {
+  const [commandMenu, dispatchCommandMenu] = useReducer(reduceCommandMenu, CLOSED_COMMAND_MENU);
+
+  const openCommandMenu = (step: CommandMenuStep) => {
+    const target = captureSelectionInDisplayedOrder(selection);
+
+    if (target) dispatchCommandMenu({ step, target, type: "open" });
+  };
+
+  const runOnSelection = (kind: Exclude<SelectionAction, "addToPlaylist" | "commandMenu">) => {
     const target = captureSelectionInDisplayedOrder(selection);
 
     if (!target) return false;
@@ -208,8 +223,18 @@ export function TrackList({
 
       if (event.repeat) return;
 
-      if (showsBar) setPlaylistMenuRequested(true);
+      if (showsBar) openCommandMenu("playlists");
       else dispatchSelection({ type: "openPlaylistPicker" });
+
+      return;
+    }
+
+    if (shortcut === "commandMenu") {
+      if (summary.count === 0) return;
+
+      event.preventDefault();
+
+      if (!event.repeat) openCommandMenu("actions");
 
       return;
     }
@@ -379,6 +404,13 @@ export function TrackList({
         onPlaylistMenuOpenChange={setPlaylistMenuRequested}
         playlistMenuOpen={playlistMenuOpen}
         shown={showsBar}
+      />
+      <CommandMenu
+        canQueue={canQueue}
+        dispatch={dispatchCommandMenu}
+        playlistTitle={playlistTitle}
+        run={run}
+        state={commandMenu}
       />
       {duplicatesDialog}
     </div>

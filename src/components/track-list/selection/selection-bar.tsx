@@ -39,7 +39,7 @@ type SelectionBarProps = {
   canRemove: boolean;
   count: number;
   duration: number;
-  onAction: (action: Exclude<SelectionAction, "addToPlaylist">) => void;
+  onAction: (action: Exclude<SelectionAction, "addToPlaylist" | "commandMenu">) => void;
   onClear: () => void;
   onPickPlaylist: (destination: Destination) => void;
   onPlaylistMenuOpenChange: (open: boolean) => void;
