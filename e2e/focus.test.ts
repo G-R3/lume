@@ -262,7 +262,7 @@ it("returns focus to where the playlist picker was opened from", async () => {
   });
 
   const { focusedRowTitle, row } = trackGrid(window);
-  const search = window.getByRole("combobox", { name: "Find a playlist" });
+  const search = window.getByRole("searchbox", { name: "Find a playlist" });
   const submenuTrigger = window.getByRole("menuitem", { name: /^Add to playlist/ });
   const creation = window.getByRole("dialog", { name: /^New playlist/ });
   await row("echo").waitFor();
@@ -280,12 +280,12 @@ it("returns focus to where the playlist picker was opened from", async () => {
 
   await window.keyboard.press("Meta+Shift+p");
   await expect.poll(() => isFocused(search)).toBe(true);
-  await window.getByRole("option", { name: /Mix/ }).click();
-  await window.getByRole("menu").waitFor({ state: "detached" });
+  await window.getByRole("menuitem", { name: /Mix/ }).click();
+  await expect.poll(() => window.getByRole("menu").count()).toBe(0);
   await expect.poll(focusedRowTitle).toBe("bravo");
 
   await window.keyboard.press("Meta+Shift+p");
-  await window.getByRole("option", { name: /New playlist/ }).click();
+  await window.getByRole("menuitem", { name: /New playlist/ }).click();
   await waitForFocusWithin(creation.getByLabel("Title"));
   await window.keyboard.press("Escape");
   await creation.waitFor({ state: "detached" });
@@ -301,7 +301,7 @@ it("returns focus to where the playlist picker was opened from", async () => {
 
   await window.keyboard.press("Meta+Shift+p");
   await expect.poll(() => isFocused(search)).toBe(true);
-  await window.getByRole("option", { name: /Mix/ }).click();
+  await window.getByRole("menuitem", { name: /Mix/ }).click();
   await waitForFocusWithin(window.getByRole("alertdialog"));
   await window.keyboard.press("Escape");
   await window.getByRole("alertdialog").waitFor({ state: "detached" });

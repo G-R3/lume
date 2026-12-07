@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import {
   ArrowElbowDownRightIcon,
@@ -50,6 +50,14 @@ export function TrackRowMenuItems({
   const countLabel = count.toLocaleString();
   const likes = target.entries.some((entry) => !entry.liked);
   const openedByClick = useRef(false);
+  const [playlistQuery, setPlaylistQuery] = useState("");
+  const [wasPlaylistPickerOpen, setWasPlaylistPickerOpen] = useState(playlistPickerOpen);
+
+  if (playlistPickerOpen !== wasPlaylistPickerOpen) {
+    setWasPlaylistPickerOpen(playlistPickerOpen);
+
+    if (playlistPickerOpen) setPlaylistQuery("");
+  }
 
   const keyShortcuts = (action: SelectionAction) =>
     targetsSelection ? ariaKeyShortcuts(SELECTION_CHORDS[action]) : undefined;
@@ -82,50 +90,64 @@ export function TrackRowMenuItems({
           <DropdownMenuSeparator className="mx-2 my-[5px]" />
         </>
       )}
-      <DropdownMenuSub
-        onOpenChange={(open, eventDetails) => {
-          if (open) {
-            onPlaylistPickerOpenChange(true);
-          } else if (openedByClick.current && eventDetails.reason === "trigger-hover") {
-            eventDetails.cancel();
-          } else {
-            openedByClick.current = false;
-            onPlaylistPickerOpenChange(false);
-          }
+      <MenuPrimitive.FilterProvider
+        autoHighlight
+        filter={null}
+        onValueChange={(query, eventDetails) => {
+          if (eventDetails.reason !== "popup-close") setPlaylistQuery(query);
         }}
-        open={playlistPickerOpen}
+        value={playlistQuery}
       >
-        <MenuPrimitive.SubmenuTrigger
-          aria-keyshortcuts={keyShortcuts("addToPlaylist")}
-          className="flex h-6 cursor-default items-center gap-2 rounded-sm pr-[11px] pl-2 text-body whitespace-nowrap text-primary outline-none select-none data-highlighted:bg-hover data-popup-open:bg-hover"
-          onClick={() => {
-            openedByClick.current = true;
-            requestAnimationFrame(() => onPlaylistPickerOpenChange(true));
+        <DropdownMenuSub
+          onOpenChange={(open, eventDetails) => {
+            if (open) {
+              onPlaylistPickerOpenChange(true);
+            } else if (openedByClick.current && eventDetails.reason === "trigger-hover") {
+              eventDetails.cancel();
+            } else {
+              openedByClick.current = false;
+              onPlaylistPickerOpenChange(false);
+            }
           }}
+          open={playlistPickerOpen}
         >
-          <PlaylistIcon aria-hidden="true" className="size-4 shrink-0" />
-          Add to playlist
-          <span className="ml-auto flex items-center gap-2.5">
-            {shortcut("addToPlaylist")}
-            <CaretRightIcon aria-hidden="true" className="size-2.5 text-secondary" weight="bold" />
-          </span>
-        </MenuPrimitive.SubmenuTrigger>
-        <DropdownMenuSubContent
-          className="flex w-55 max-w-none flex-col inset-ring-0"
-          sideOffset={2}
-        >
-          <PlaylistPicker
-            onCreate={() => {
-              onClose();
-              run({ kind: "createPlaylist", target });
+          <MenuPrimitive.SubmenuTrigger
+            aria-keyshortcuts={keyShortcuts("addToPlaylist")}
+            className="flex h-6 cursor-default items-center gap-2 rounded-sm pr-[11px] pl-2 text-body whitespace-nowrap text-primary outline-none select-none data-highlighted:bg-hover data-popup-open:bg-hover"
+            onClick={() => {
+              openedByClick.current = true;
+              requestAnimationFrame(() => onPlaylistPickerOpenChange(true));
             }}
-            onPick={(destination) => {
-              onClose();
-              run({ destination, kind: "addToPlaylist", target });
-            }}
-          />
-        </DropdownMenuSubContent>
-      </DropdownMenuSub>
+          >
+            <PlaylistIcon aria-hidden="true" className="size-4 shrink-0" />
+            Add to playlist
+            <span className="ml-auto flex items-center gap-2.5">
+              {shortcut("addToPlaylist")}
+              <CaretRightIcon
+                aria-hidden="true"
+                className="size-2.5 text-secondary"
+                weight="bold"
+              />
+            </span>
+          </MenuPrimitive.SubmenuTrigger>
+          <DropdownMenuSubContent
+            className="flex w-55 max-w-none flex-col inset-ring-0"
+            sideOffset={2}
+          >
+            <PlaylistPicker
+              onCreate={() => {
+                onClose();
+                run({ kind: "createPlaylist", target });
+              }}
+              onPick={(destination) => {
+                onClose();
+                run({ destination, kind: "addToPlaylist", target });
+              }}
+              query={playlistQuery}
+            />
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+      </MenuPrimitive.FilterProvider>
       <DropdownMenuItem
         aria-keyshortcuts={keyShortcuts("createPlaylist")}
         className="h-6 pr-3 whitespace-nowrap [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"

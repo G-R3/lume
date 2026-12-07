@@ -44,7 +44,7 @@ it("keeps the duplicates dialog open while the tracks are being added", async ()
 
   await grid.getByRole("row", { name: /\balpha\b/ }).click();
   await window.keyboard.press("Meta+Shift+p");
-  await window.getByRole("option", { name: /Mix/ }).click();
+  await window.getByRole("menuitem", { name: /Mix/ }).click();
   await alert.waitFor();
   await holdReplies(window, LUME_CHANNELS.addTracksToPlaylist);
   await alert.getByRole("button", { name: "Add anyway" }).click();

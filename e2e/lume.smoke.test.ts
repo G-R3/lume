@@ -65,7 +65,7 @@ it("keeps a scanned track and playlist working after restart", async () => {
     });
   expect(await firstWindow.getByRole("menuitem").allTextContents()).toEqual(trackMenuActions);
   await firstWindow.getByRole("menuitem", { name: "Add to playlist" }).click();
-  await firstWindow.getByRole("option", { name: /Smoke playlist/ }).click();
+  await firstWindow.getByRole("menuitem", { name: /Smoke playlist/ }).click();
   await firstWindow.getByText("Added to Smoke playlist").waitFor();
 
   await firstWindow.getByRole("link", { name: "Smoke playlist" }).click();
