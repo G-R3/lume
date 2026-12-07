@@ -125,6 +125,10 @@ it("edits a playlist's title and removes its image, going back to the track mosa
 
   await window.getByRole("link", { name: "Mix" }).click();
   await expect.poll(() => shownCover(header(window))).toEqual([imageUrl]);
+  await window.getByRole("grid", { name: "Mix" }).getByRole("row", { name: /coral/ }).dblclick();
+  await window.getByRole("button", { name: "Open right sidebar" }).click();
+  const queue = window.locator("#right-sidebar");
+  await queue.getByText("Next from Mix", { exact: true }).waitFor();
 
   await header(window).getByRole("button", { name: "More options for Mix" }).click();
   await window.getByRole("menuitem", { name: "Edit details…" }).click();
@@ -145,6 +149,7 @@ it("edits a playlist's title and removes its image, going back to the track mosa
   await window.getByRole("heading", { exact: true, name: "Night mix" }).waitFor();
   await expect.poll(() => shownCover(header(window))).toEqual([trackArtworkUrl]);
   await window.getByRole("link", { name: "Night mix" }).waitFor();
+  await queue.getByText("Next from Night mix", { exact: true }).waitFor();
   await header(window)
     .getByRole("button", { name: "More options for Night mix" })
     .and(window.locator(":focus"))

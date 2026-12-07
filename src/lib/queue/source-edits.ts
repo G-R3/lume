@@ -218,6 +218,15 @@ export function moveSourceEntry(
   };
 }
 
+export function renameSource(
+  state: QueueState,
+  { playlistId, title }: CommandOf<"sourceRenamed">,
+): QueueState {
+  return isActivePlaylist(state, playlistId) && state.source.title !== title
+    ? { ...state, source: { ...state.source, title } }
+    : state;
+}
+
 export function markSourceDeleted(
   state: QueueState,
   { playlistId }: CommandOf<"sourceDeleted">,

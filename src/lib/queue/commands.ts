@@ -72,6 +72,7 @@ export type QueueCommand =
       side: "before" | "after";
       orderedSourceEntryIds: readonly number[];
     }
+  | { type: "sourceRenamed"; playlistId: number; title: string }
   | { type: "sourceDeleted"; playlistId: number }
   | { type: "libraryRescanned"; entries: readonly SourceEntry[] };
 

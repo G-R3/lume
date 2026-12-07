@@ -18,6 +18,7 @@ import {
   markSourceDeleted,
   moveSourceEntry,
   removeSourceEntries,
+  renameSource,
 } from "./source-edits";
 
 export function transition(
@@ -64,6 +65,8 @@ export function transition(
       return removeSourceEntries(state, command);
     case "sourceEntryMoved":
       return moveSourceEntry(state, command);
+    case "sourceRenamed":
+      return renameSource(state, command);
     case "sourceDeleted":
       return markSourceDeleted(state, command);
     case "libraryRescanned":

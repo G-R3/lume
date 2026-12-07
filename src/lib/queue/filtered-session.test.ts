@@ -122,6 +122,19 @@ describe("a filtered session", () => {
     expect(upcoming(removed)).toEqual([3]);
   });
 
+  it("takes its playlist's new title when the playlist is renamed", () => {
+    const state = start(playlist, [1, 2], "a");
+    const context = queueContext([1, 2]);
+
+    expect(
+      transition(state, { type: "sourceRenamed", playlistId: 1, title: "Night mix" }, context)
+        ?.source,
+    ).toEqual({ kind: "playlist", playlistId: 1, title: "Night mix" });
+    expect(
+      transition(state, { type: "sourceRenamed", playlistId: 2, title: "Other" }, context)?.source,
+    ).toEqual(playlist);
+  });
+
   it("marks its playlist deleted when the playlist is deleted", () => {
     const state = start(playlist, [1, 2], "a");
 

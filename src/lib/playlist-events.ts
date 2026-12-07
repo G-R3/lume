@@ -8,7 +8,7 @@ import type { QueueCommand } from "./queue/commands";
 
 export type PlaylistSourceChange = Extract<
   QueueCommand,
-  { type: "sourceEntriesAdded" | "sourceEntriesRemoved" | "sourceDeleted" }
+  { type: "sourceEntriesAdded" | "sourceEntriesRemoved" | "sourceRenamed" | "sourceDeleted" }
 >;
 
 export type PlaylistEffects = {
@@ -44,7 +44,7 @@ const effectsOf: EffectsOf = {
         summary.id === playlistId ? { ...summary, description, imageUrl, title } : summary,
       ),
     nextRead: patchRead(revision, (playlist) => ({ ...playlist, description, imageUrl, title })),
-    sourceChange: null,
+    sourceChange: { type: "sourceRenamed", playlistId, title },
   }),
   "playlist-tracks-added": ({ playlistId, revision, trackCount, tracks }) => {
     const addedIds = new Set(tracks.map((track) => track.id));
