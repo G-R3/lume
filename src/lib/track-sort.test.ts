@@ -248,6 +248,7 @@ describe("sortRows", () => {
       id: 1,
       title: "Mix",
       description: null,
+      imageUrl: null,
       tracks: [
         { id: 51, trackId: early.id, position: 0, addedAt: 200 },
         { id: 52, trackId: late.id, position: 1, addedAt: 100 },

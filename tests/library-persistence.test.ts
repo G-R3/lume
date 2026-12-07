@@ -465,7 +465,12 @@ describe("track persistence", () => {
 
     if (!track) throw new Error("Expected the scan to create a track");
 
-    const playlist = createPlaylist({ description: null, title: "Keepers", trackIds: [track.id] });
+    const playlist = createPlaylist({
+      description: null,
+      image: null,
+      title: "Keepers",
+      trackIds: [track.id],
+    });
 
     await rm(trackPath);
     await scanWith(source.id, await scanAudioFiles(folder));

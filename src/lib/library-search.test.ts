@@ -38,7 +38,7 @@ function track(
 }
 
 function playlist(id: number, title: string): PlaylistSummary {
-  return { description: null, id, title, trackCount: 0 };
+  return { description: null, id, imageUrl: null, title, trackCount: 0 };
 }
 
 function destinationTitle(destination: Destination) {

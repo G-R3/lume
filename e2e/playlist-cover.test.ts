@@ -44,7 +44,7 @@ async function launchWithArtwork() {
 
   await openDatabase(profile);
   await scanSource((await saveSource(music)).id);
-  createPlaylist({ description: null, title: "Mix", trackIds: [] });
+  createPlaylist({ description: null, image: null, title: "Mix", trackIds: [] });
   closeDatabase();
 
   return (await launchLume(profile)).firstWindow();
@@ -117,8 +117,7 @@ it("shows the selected tracks' artwork on the new playlist dialog", async () => 
   const creation = window.getByRole("dialog", { name: /^New playlist/ });
 
   await window.getByRole("button", { name: "Create playlist" }).click();
-  await creation.waitFor();
-  expect(await shownArtwork(creation)).toEqual([]);
+  await creation.getByRole("button", { name: "Add image" }).waitFor();
   await window.keyboard.press("Escape");
   await creation.waitFor({ state: "detached" });
 

@@ -70,6 +70,7 @@ export async function createLibraryProfile(
   for (const [title, trackTitles] of Object.entries(playlists)) {
     createPlaylist({
       description: null,
+      image: null,
       title,
       trackIds: trackTitles.map((trackTitle) => idByTitle.get(trackTitle) ?? -1),
     });

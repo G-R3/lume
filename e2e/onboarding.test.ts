@@ -184,7 +184,14 @@ it("shows the scan error in the library after choosing an unreadable folder", as
 it("finishes first run when a folder is chosen away from the tracks page", async () => {
   const profile = await createTemporaryFolder("lume-onboarding-route-");
   await openDatabase(profile);
-  const playlist = createPlaylist({ description: null, title: "Road trip", trackIds: [] });
+
+  const playlist = createPlaylist({
+    description: null,
+    image: null,
+    title: "Road trip",
+    trackIds: [],
+  });
+
   closeDatabase();
   const application = await launchLume(profile);
   const window = await application.firstWindow();

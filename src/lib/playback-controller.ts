@@ -41,7 +41,12 @@ export const NO_FAILURES: PlaybackFailures = {
 type SourceChange = Extract<
   QueueCommand,
   {
-    type: "sourceEntriesAdded" | "sourceEntriesRemoved" | "sourceEntryMoved" | "sourceDeleted";
+    type:
+      | "sourceEntriesAdded"
+      | "sourceEntriesRemoved"
+      | "sourceEntryMoved"
+      | "sourceRenamed"
+      | "sourceDeleted";
   }
 >;
 
@@ -78,6 +83,7 @@ function changedPlaylistId(change: SourceChange) {
     case "sourceEntriesRemoved":
       return change.source.kind === "playlist" ? change.source.playlistId : null;
     case "sourceEntryMoved":
+    case "sourceRenamed":
     case "sourceDeleted":
       return change.playlistId;
   }

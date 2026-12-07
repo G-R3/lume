@@ -1,0 +1,1 @@
+ALTER TABLE `playlists` ADD `image_artwork_id` text REFERENCES artwork(id);

@@ -230,7 +230,7 @@ describe("a playlist edit", () => {
 
   it("stays pending until the library shows a playlist whose reply came first", async () => {
     const app = await startApp(stored({ likedAt: null, revision: 1 }));
-    const mix = { description: null, id: 2, title: "New", tracks: [entry(7, 1)] };
+    const mix = { description: null, imageUrl: null, id: 2, title: "New", tracks: [entry(7, 1)] };
 
     await app.do.createPlaylist();
     await app.answer(await app.lume.creates.call(0), { playlist: mix, revision: 2 });
@@ -299,7 +299,13 @@ describe("a playlist edit", () => {
 
     await app.push({
       kind: "playlist-created",
-      playlist: { description: null, id: 1, title: "Mix", tracks: [entry(8, 1), entry(9, 2)] },
+      playlist: {
+        description: null,
+        imageUrl: null,
+        id: 1,
+        title: "Mix",
+        tracks: [entry(8, 1), entry(9, 2)],
+      },
       revision: 2,
     });
 
@@ -512,7 +518,8 @@ function SyncProbe() {
   probe.actions = {
     addToPlaylist: (trackId, onSuccess) =>
       addTracks.mutate({ duplicates: "allow", playlistId: 1, trackIds: [trackId] }, { onSuccess }),
-    createPlaylist: () => createPlaylist.mutate({ description: null, title: "New", trackIds: [1] }),
+    createPlaylist: () =>
+      createPlaylist.mutate({ description: null, image: null, title: "New", trackIds: [1] }),
     enableSource: (sourceId) =>
       command.mutate({ enabled: true, kind: "set-source-enabled", sourceId }),
     like: (...trackIds) => setLiked.mutate({ liked: true, trackIds }),
@@ -764,7 +771,9 @@ function stored({
 }): StoredLibrary {
   return {
     kind: "library",
-    playlists: [{ description: null, id: 1, title: "Mix", trackCount: playlistTracks }],
+    playlists: [
+      { description: null, imageUrl: null, id: 1, title: "Mix", trackCount: playlistTracks },
+    ],
     revision,
     sources: [source({ lastScannedAt: scannedAt })],
     tracks: [
@@ -798,7 +807,7 @@ function entry(id: number, trackId: number) {
 }
 
 function mixRead(revision: LibraryRevision, tracks: PlaylistDetails["tracks"]): PlaylistRead {
-  return { playlist: { description: null, id: 1, title: "Mix", tracks }, revision };
+  return { playlist: { description: null, id: 1, imageUrl: null, title: "Mix", tracks }, revision };
 }
 
 function added(

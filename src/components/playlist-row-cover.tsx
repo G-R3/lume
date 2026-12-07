@@ -10,6 +10,7 @@ export function PlaylistRowCover({ playlistId }: { playlistId: number }) {
   const tracksById = getTracksById(tracks);
 
   const cover = playlistCover(
+    playlist?.imageUrl ?? null,
     playlist?.tracks.map((entry) => tracksById.get(entry.trackId)?.artworkUrl ?? null) ?? [],
   );
 

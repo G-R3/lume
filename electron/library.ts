@@ -1,18 +1,7 @@
 import { realpath, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { isAbsolute, relative } from "node:path";
-import {
-  and,
-  count,
-  eq,
-  getColumns,
-  inArray,
-  isNull,
-  ne,
-  notExists,
-  sql,
-  type SQL,
-} from "drizzle-orm";
+import { and, count, eq, getColumns, inArray, isNull, ne, sql, type SQL } from "drizzle-orm";
 import {
   type LibrarySource,
   type SetTracksLikedInput,
@@ -32,6 +21,7 @@ import {
 } from "@shared/library-json";
 import { getArtworkUrl } from "@shared/app-urls";
 import type { SQLiteColumn, SQLiteInsertValue } from "drizzle-orm/sqlite-core";
+import { deleteUnusedArtwork } from "./artwork";
 import {
   getDatabase,
   parameterChunks,
@@ -721,19 +711,7 @@ function commitSourceScan(
       setMissingSince.run({ id: track.id, missingSince: now });
     });
 
-    if (savedTracks) {
-      transaction
-        .delete(ArtworkTable)
-        .where(
-          notExists(
-            transaction
-              .select({ id: TracksTable.id })
-              .from(TracksTable)
-              .where(eq(TracksTable.artworkId, ArtworkTable.id)),
-          ),
-        )
-        .run();
-    }
+    if (savedTracks) deleteUnusedArtwork(transaction);
 
     transaction
       .update(LibrarySourcesTable)

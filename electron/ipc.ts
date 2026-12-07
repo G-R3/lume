@@ -16,6 +16,7 @@ import {
 import {
   type AddTracksToPlaylistInput,
   type PlaylistCreationInput,
+  type PlaylistUpdateInput,
   type RemovePlaylistTracksInput,
 } from "@shared/library";
 import {
@@ -49,18 +50,37 @@ import {
   deletePlaylist,
   getPlaylist,
   removePlaylistTracks,
+  updatePlaylist,
 } from "./playlists";
+import { parsePlaylistImage } from "./playlist-image";
 import { loadPlaybackSession, savePlaybackPosition, savePlaybackSession } from "./playback-session";
 import { isTrustedRendererEvent } from "./protocol";
+
+const PlaylistImageBytesSchema = z.instanceof(Uint8Array, { error: "Invalid playlist image" });
 
 const PlaylistCreationSchema = z.object(
   {
     description: z.string("Invalid playlist creation input").nullable(),
+    image: PlaylistImageBytesSchema.nullable(),
     title: z.string("Invalid playlist creation input"),
     trackIds: DatabaseIdsSchema,
   },
   "Invalid playlist creation input",
 ) satisfies z.ZodType<PlaylistCreationInput>;
+
+const PlaylistUpdateSchema = z.object(
+  {
+    description: z.string("Invalid playlist update input").nullable(),
+    image: z.discriminatedUnion("kind", [
+      z.object({ kind: z.literal("keep") }),
+      z.object({ kind: z.literal("remove") }),
+      z.object({ kind: z.literal("replace"), data: PlaylistImageBytesSchema }),
+    ]),
+    playlistId: DatabaseIdSchema,
+    title: z.string("Invalid playlist update input"),
+  },
+  "Invalid playlist update input",
+) satisfies z.ZodType<PlaylistUpdateInput>;
 
 const AddTracksToPlaylistSchema = z.object({
   duplicates: PlaylistDuplicatesSchema,
@@ -106,7 +126,8 @@ export function registerIpc(options: { rendererUrl: string; userDataDirectory: s
       revision: currentLibraryRevision(),
     }),
     createPlaylist: (_window, input) => {
-      const playlist = createPlaylist(PlaylistCreationSchema.parse(input));
+      const { image, ...creation } = PlaylistCreationSchema.parse(input);
+      const playlist = createPlaylist({ ...creation, image: image && parsePlaylistImage(image) });
 
       return { playlist, revision: currentLibraryRevision() };
     },
@@ -178,6 +199,19 @@ export function registerIpc(options: { rendererUrl: string; userDataDirectory: s
       shell.showItemInFolder(path);
 
       return "shown";
+    },
+    updatePlaylist: (_window, input) => {
+      const { image, ...update } = PlaylistUpdateSchema.parse(input);
+
+      updatePlaylist({
+        ...update,
+        image:
+          image.kind === "replace"
+            ? { kind: "replace", image: parsePlaylistImage(image.data) }
+            : image,
+      });
+
+      return currentLibraryRevision();
     },
   } satisfies LumeHandlers;
 

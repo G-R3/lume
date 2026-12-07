@@ -4,22 +4,38 @@ import type {
   AddTracksToPlaylistResult,
   PlaylistCreationInput,
   PlaylistDetails,
+  PlaylistImageChange,
   PlaylistRead,
   PlaylistSummary,
+  PlaylistUpdateInput,
   RemovePlaylistTracksInput,
 } from "@shared/library";
+import { getArtworkUrl } from "@shared/app-urls";
 import {
   normalizePlaylistText,
   PLAYLIST_DESCRIPTION_MAX_LENGTH,
   PLAYLIST_TITLE_MAX_LENGTH,
 } from "@shared/playlist-text";
+import { deleteUnusedArtwork } from "./artwork";
 import { getDatabase, parameterChunks, type LibraryTransaction } from "./database";
 import { commitLibrary, currentLibraryRevision } from "./library-events";
-import { PlaylistTracksTable, PlaylistsTable, TracksTable } from "./database/schema";
+import { ArtworkTable, PlaylistTracksTable, PlaylistsTable, TracksTable } from "./database/schema";
+import type { PlaylistImage } from "./playlist-image";
+
+export type PlaylistCreation = Omit<PlaylistCreationInput, "image"> & {
+  image: PlaylistImage | null;
+};
+
+export type PlaylistUpdate = Omit<PlaylistUpdateInput, "image"> & {
+  image:
+    | Exclude<PlaylistImageChange, { kind: "replace" }>
+    | { kind: "replace"; image: PlaylistImage };
+};
 
 const PLAYLIST_COLUMNS = {
   description: PlaylistsTable.description,
   id: PlaylistsTable.id,
+  imageArtworkId: PlaylistsTable.imageArtworkId,
   title: PlaylistsTable.title,
 };
 
@@ -40,7 +56,8 @@ export function getPlaylists(): PlaylistSummary[] {
     .leftJoin(PlaylistTracksTable, eq(PlaylistTracksTable.playlistId, PlaylistsTable.id))
     .groupBy(PlaylistsTable.id)
     .orderBy(PlaylistsTable.createdAt, sql`${PlaylistsTable}.rowid`)
-    .all();
+    .all()
+    .map(withImageUrl);
 }
 
 export function getPlaylist(playlistId: number): PlaylistRead {
@@ -56,7 +73,7 @@ export function getPlaylist(playlistId: number): PlaylistRead {
     revision: currentLibraryRevision(),
     playlist: playlist
       ? {
-          ...playlist,
+          ...withImageUrl(playlist),
           tracks: database
             .select(PLAYLIST_TRACK_COLUMNS)
             .from(PlaylistTracksTable)
@@ -68,20 +85,8 @@ export function getPlaylist(playlistId: number): PlaylistRead {
   };
 }
 
-export function createPlaylist(input: PlaylistCreationInput): PlaylistDetails {
-  const { description, title } = normalizePlaylistText(input);
-
-  if (title.length === 0 || title.length > PLAYLIST_TITLE_MAX_LENGTH) {
-    throw new Error(
-      `Playlist titles must contain between 1 and ${PLAYLIST_TITLE_MAX_LENGTH} characters`,
-    );
-  }
-
-  if (description !== null && description.length > PLAYLIST_DESCRIPTION_MAX_LENGTH) {
-    throw new Error(
-      `Playlist descriptions cannot exceed ${PLAYLIST_DESCRIPTION_MAX_LENGTH} characters`,
-    );
-  }
+export function createPlaylist(input: PlaylistCreation): PlaylistDetails {
+  const { description, title } = validatePlaylistText(input);
 
   return commitLibrary(
     getDatabase(),
@@ -95,6 +100,7 @@ export function createPlaylist(input: PlaylistCreationInput): PlaylistDetails {
         .values({
           createdAt: now,
           description,
+          imageArtworkId: input.image && saveImage(transaction, input.image),
           title,
           updatedAt: now,
         })
@@ -102,11 +108,46 @@ export function createPlaylist(input: PlaylistCreationInput): PlaylistDetails {
         .get();
 
       return {
-        ...playlist,
+        ...withImageUrl(playlist),
         tracks: appendPlaylistTracks(transaction, playlist.id, input.trackIds, now),
       };
     },
     (playlist, revision) => ({ kind: "playlist-created", revision, playlist }),
+  );
+}
+
+export function updatePlaylist(input: PlaylistUpdate) {
+  const { description, title } = validatePlaylistText(input);
+
+  commitLibrary(
+    getDatabase(),
+    (transaction) => {
+      const playlist = transaction
+        .update(PlaylistsTable)
+        .set({
+          description,
+          ...imageArtworkIdChange(transaction, input.image),
+          title,
+          updatedAt: Date.now(),
+        })
+        .where(eq(PlaylistsTable.id, input.playlistId))
+        .returning(PLAYLIST_COLUMNS)
+        .get();
+
+      if (!playlist) throw new Error("Playlist does not exist");
+
+      if (input.image.kind !== "keep") deleteUnusedArtwork(transaction);
+
+      return withImageUrl(playlist);
+    },
+    (playlist, revision) => ({
+      kind: "playlist-updated",
+      revision,
+      playlistId: playlist.id,
+      title: playlist.title,
+      description: playlist.description,
+      imageUrl: playlist.imageUrl,
+    }),
   );
 }
 
@@ -121,6 +162,8 @@ export function deletePlaylist(playlistId: number) {
         .get();
 
       if (!playlist) throw new Error("Playlist does not exist");
+
+      deleteUnusedArtwork(transaction);
     },
     (_result, revision) => ({ kind: "playlist-deleted", revision, playlistId }),
   );
@@ -213,6 +256,52 @@ export function removePlaylistTracks(input: RemovePlaylistTracksInput) {
       trackCount,
     }),
   );
+}
+
+function validatePlaylistText(text: { description: string | null; title: string }) {
+  const { description, title } = normalizePlaylistText(text);
+
+  if (title.length === 0 || title.length > PLAYLIST_TITLE_MAX_LENGTH) {
+    throw new Error(
+      `Playlist titles must contain between 1 and ${PLAYLIST_TITLE_MAX_LENGTH} characters`,
+    );
+  }
+
+  if (description !== null && description.length > PLAYLIST_DESCRIPTION_MAX_LENGTH) {
+    throw new Error(
+      `Playlist descriptions cannot exceed ${PLAYLIST_DESCRIPTION_MAX_LENGTH} characters`,
+    );
+  }
+
+  return { description, title };
+}
+
+function withImageUrl<Row extends { imageArtworkId: string | null }>({
+  imageArtworkId,
+  ...playlist
+}: Row) {
+  return { ...playlist, imageUrl: imageArtworkId === null ? null : getArtworkUrl(imageArtworkId) };
+}
+
+function saveImage(database: LibraryTransaction, image: PlaylistImage) {
+  database
+    .insert(ArtworkTable)
+    .values(image)
+    .onConflictDoNothing({ target: ArtworkTable.id })
+    .run();
+
+  return image.id;
+}
+
+function imageArtworkIdChange(database: LibraryTransaction, change: PlaylistUpdate["image"]) {
+  switch (change.kind) {
+    case "keep":
+      return {};
+    case "remove":
+      return { imageArtworkId: null };
+    case "replace":
+      return { imageArtworkId: saveImage(database, change.image) };
+  }
 }
 
 function playlistTrackCount(database: LibraryTransaction, playlistId: number) {

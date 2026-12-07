@@ -8,7 +8,7 @@ import type { QueueCommand } from "./queue/commands";
 
 export type PlaylistSourceChange = Extract<
   QueueCommand,
-  { type: "sourceEntriesAdded" | "sourceEntriesRemoved" | "sourceDeleted" }
+  { type: "sourceEntriesAdded" | "sourceEntriesRemoved" | "sourceRenamed" | "sourceDeleted" }
 >;
 
 export type PlaylistEffects = {
@@ -36,6 +36,15 @@ const effectsOf: EffectsOf = {
     summaries: (summaries) => summaries.filter((summary) => summary.id !== playlistId),
     nextRead: replaceRead(revision, null),
     sourceChange: { type: "sourceDeleted", playlistId },
+  }),
+  "playlist-updated": ({ description, imageUrl, playlistId, revision, title }) => ({
+    playlistId,
+    summaries: (summaries) =>
+      summaries.map((summary) =>
+        summary.id === playlistId ? { ...summary, description, imageUrl, title } : summary,
+      ),
+    nextRead: patchRead(revision, (playlist) => ({ ...playlist, description, imageUrl, title })),
+    sourceChange: { type: "sourceRenamed", playlistId, title },
   }),
   "playlist-tracks-added": ({ playlistId, revision, trackCount, tracks }) => {
     const addedIds = new Set(tracks.map((track) => track.id));
@@ -86,8 +95,8 @@ export function playlistEffects<Kind extends PlaylistEvent["kind"]>(
   return effects(event);
 }
 
-function summaryOf({ description, id, title, tracks }: PlaylistDetails): PlaylistSummary {
-  return { description, id, title, trackCount: tracks.length };
+function summaryOf({ description, id, imageUrl, title, tracks }: PlaylistDetails): PlaylistSummary {
+  return { description, id, imageUrl, title, trackCount: tracks.length };
 }
 
 function withTrackCount(playlistId: number, trackCount: number) {

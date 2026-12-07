@@ -124,6 +124,7 @@ export const PlaylistsTable = sqliteTable(
     id: integer("id").primaryKey(),
     title: text("title").notNull(),
     description: text("description"),
+    imageArtworkId: text("image_artwork_id").references(() => ArtworkTable.id),
     createdAt: integer("created_at").notNull(),
     updatedAt: integer("updated_at").notNull(),
   },

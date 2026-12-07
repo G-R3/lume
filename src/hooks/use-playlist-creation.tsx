@@ -1,8 +1,8 @@
 import { createContext, type ReactNode, useContext, useState } from "react";
 import {
-  CreatePlaylistDialog,
+  PlaylistDetailsDialog,
   type PlaylistCreationRequest,
-} from "@/components/create-playlist-dialog";
+} from "@/components/playlist-details-dialog";
 
 type OpenPlaylistCreation = (request: PlaylistCreationRequest) => void;
 
@@ -32,11 +32,11 @@ export function PlaylistCreationProvider({ children }: { children: ReactNode }) 
     <PlaylistCreationContext.Provider value={openCreation}>
       {children}
       {creation && (
-        <CreatePlaylistDialog
+        <PlaylistDetailsDialog
           key={creation.id}
+          mode={{ kind: "create", request: creation.request }}
           onOpenChange={(open) => setCreation((current) => current && { ...current, open })}
           open={creation.open}
-          request={creation.request}
         />
       )}
     </PlaylistCreationContext.Provider>

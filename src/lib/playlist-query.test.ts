@@ -6,7 +6,7 @@ import { applyPlaylistRead, createPlaylistReader } from "./playlist-query";
 
 it("reads again instead of failing when a commit that changes nothing lands during a read", async () => {
   const loads: ((read: PlaylistRead) => void)[] = [];
-  const playlist = { description: null, id: 1, title: "Mix", tracks: [] };
+  const playlist = { description: null, imageUrl: null, id: 1, title: "Mix", tracks: [] };
 
   Object.assign(globalThis, {
     window: {
