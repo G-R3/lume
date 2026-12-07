@@ -91,7 +91,9 @@ it("offers destinations and commands before anything is typed", async () => {
     expect.stringMatching(/^Show or hide queue/),
     expect.stringMatching(/^Settings/),
   ]);
-  expect(await search.group("Go to").first().getAttribute("aria-selected")).toBe("true");
+  expect(await search.field.getAttribute("aria-activedescendant")).toBe(
+    await search.group("Go to").first().getAttribute("id"),
+  );
 
   await window.keyboard.press("ArrowDown");
   await window.keyboard.press("Enter");

@@ -12,7 +12,7 @@ import { Autocomplete } from "@base-ui/react/autocomplete";
 import type { BaseUIEvent } from "@base-ui/react/types";
 import { type KeyboardEvent, type ReactNode, useState } from "react";
 import type { PlaylistSummary } from "@shared/library";
-import { PlaylistRowCover } from "@/components/command-panel";
+import { PlaylistRowCover } from "@/components/playlist-row-cover";
 import { ShortcutKeys } from "@/components/shortcut-keys";
 import { TrackArtwork } from "@/components/track-artwork";
 import { Dialog, DialogContent } from "@/components/ui/dialog";

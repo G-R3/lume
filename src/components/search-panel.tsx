@@ -5,17 +5,14 @@ import {
   PlusIcon,
   SidebarSimpleIcon,
 } from "@phosphor-icons/react";
+import { Autocomplete } from "@base-ui/react/autocomplete";
 import { useNavigate } from "@tanstack/react-router";
-import { type KeyboardEvent, type ReactNode, useId, useState } from "react";
+import type { ReactNode } from "react";
 import type { Track } from "@shared/library";
-import {
-  CommandPanel,
-  CommandPanelRow,
-  CommandPanelSearchRow,
-  PlaylistRowCover,
-} from "@/components/command-panel";
+import { PlaylistRowCover } from "@/components/playlist-row-cover";
 import { ShortcutKeys } from "@/components/shortcut-keys";
 import { TrackArtwork } from "@/components/track-artwork";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/kbd";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useMusicLibrary } from "@/hooks/use-music-library";
@@ -34,7 +31,7 @@ type SearchResult =
   | { kind: "destination"; destination: Destination }
   | { kind: "command"; command: SearchCommand };
 
-type ResultGroup = { label: "Play" | "Go to" | "Commands"; rows: SearchResult[] };
+type ResultGroup = { label: "Play" | "Go to" | "Commands"; items: SearchResult[] };
 
 const COMMAND_ICONS: Record<SearchCommand, ReactNode> = {
   newPlaylist: <PlusIcon aria-hidden="true" className="size-4" />,
@@ -57,14 +54,24 @@ export function SearchPanel({
   toggleQueue: () => void;
 }) {
   return (
-    <CommandPanel label="Search" onClose={onClose} open={open}>
-      <SearchPanelContent
-        onClose={onClose}
-        onQueryChange={onQueryChange}
-        query={query}
-        toggleQueue={toggleQueue}
-      />
-    </CommandPanel>
+    <Dialog
+      onOpenChange={(isOpen) => {
+        if (!isOpen) onClose();
+      }}
+      open={open}
+    >
+      <DialogContent
+        aria-label="Search"
+        className="top-33 max-h-[calc(100vh-164px)] w-140 translate-y-0 bg-overlay p-0 inset-ring-0 surface-overlay"
+      >
+        <SearchPanelContent
+          onClose={onClose}
+          onQueryChange={onQueryChange}
+          query={query}
+          toggleQueue={toggleQueue}
+        />
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -85,27 +92,21 @@ function SearchPanelContent({
   const openPlaylistCreation = usePlaylistCreation();
   const openSettings = useOpenSettings();
   const navigate = useNavigate();
-  const [highlightedIndex, setHighlightedIndex] = useState(0);
-  const listId = useId();
   const results = searchLibrary(library, query);
 
   const allGroups: ResultGroup[] = [
-    { label: "Play", rows: results.tracks.map((track) => ({ kind: "track", track })) },
+    { label: "Play", items: results.tracks.map((track) => ({ kind: "track", track })) },
     {
       label: "Go to",
-      rows: results.destinations.map((destination) => ({ destination, kind: "destination" })),
+      items: results.destinations.map((destination) => ({ destination, kind: "destination" })),
     },
     {
       label: "Commands",
-      rows: searchCommands(query).map((command) => ({ command, kind: "command" })),
+      items: searchCommands(query).map((command) => ({ command, kind: "command" })),
     },
   ];
 
-  const groups = allGroups.filter((group) => group.rows.length > 0);
-
-  const rows = groups.flatMap((group) => group.rows);
-  const highlighted = Math.min(highlightedIndex, rows.length - 1);
-  const optionId = (index: number) => `${listId}-${index}`;
+  const groups = allGroups.filter((group) => group.items.length > 0);
 
   const runCommand: Record<SearchCommand, () => void> = {
     newPlaylist: () => openPlaylistCreation({ target: null }),
@@ -133,124 +134,93 @@ function SearchPanelContent({
     else runCommand[row.command]();
   };
 
-  const highlight = (index: number) => {
-    setHighlightedIndex(index);
-    document.getElementById(optionId(index))?.scrollIntoView({ block: "nearest" });
-  };
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.nativeEvent.isComposing || event.keyCode === 229 || rows.length === 0) return;
-
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-
-      const offset = event.key === "ArrowDown" ? 1 : -1;
-
-      highlight((highlighted + offset + rows.length) % rows.length);
-
-      return;
-    }
-
-    if (
-      event.key === "Enter" &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.altKey &&
-      !event.shiftKey
-    ) {
-      event.preventDefault();
-      choose(rows[highlighted]);
-    }
-  };
-
-  const renderRow = (row: SearchResult, index: number) => (
-    <CommandPanelRow
-      aria-keyshortcuts={
-        row.kind === "command" ? ariaKeyShortcuts(GLOBAL_SHORTCUTS[row.command].chord) : undefined
-      }
-      highlighted={index === highlighted}
-      id={optionId(index)}
-      key={rowKey(row)}
-      leading={rowLeading(row)}
-      onChoose={() => choose(row)}
-      onHighlight={() => setHighlightedIndex(index)}
-    >
-      {row.kind === "command" ? (
-        <>
-          <span className="min-w-0 flex-1 truncate">{GLOBAL_SHORTCUTS[row.command].label}</span>
-          <Kbd className="px-1.5 font-sans tracking-[0.04em] tabular-nums" size="lg">
-            <ShortcutKeys chord={GLOBAL_SHORTCUTS[row.command].chord} />
-          </Kbd>
-        </>
-      ) : (
-        <span className="flex min-w-0 gap-2">
-          <span className="min-w-0 truncate" dir="auto">
-            {row.kind === "track" ? row.track.title : destinationTitle(row.destination)}
-          </span>
-          {(row.kind === "track" || row.destination.kind === "playlist") && (
-            <span className="min-w-0 truncate text-secondary" dir="auto">
-              {row.kind === "track" ? formatArtists(row.track.artists) : "Playlist"}
-            </span>
-          )}
-        </span>
-      )}
-    </CommandPanelRow>
-  );
-
   return (
-    <>
-      <CommandPanelSearchRow
-        activeOptionId={highlighted >= 0 ? optionId(highlighted) : undefined}
-        isExpanded
-        label="Search tracks, playlists and commands"
-        listId={listId}
-        onKeyDown={handleKeyDown}
-        onQueryChange={(text) => {
-          setHighlightedIndex(0);
-          onQueryChange(text);
-        }}
-        placeholder="Search tracks, playlists and commands"
-        query={query}
-      />
-      <div
+    <Autocomplete.Root
+      autoHighlight="always"
+      filter={null}
+      inline
+      items={groups}
+      keepHighlight
+      onValueChange={(value, details) => {
+        if (details.reason !== "item-press") onQueryChange(value);
+      }}
+      open
+      value={query}
+    >
+      <div className="flex h-13 shrink-0 items-center gap-3 px-[18px]">
+        <Autocomplete.Input
+          aria-label="Search tracks, playlists and commands"
+          className="h-5 min-w-0 flex-1 bg-transparent text-[15px]/5 text-primary outline-none placeholder:text-secondary"
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.keyCode === 229) {
+              event.preventBaseUIHandler();
+            }
+          }}
+          placeholder="Search tracks, playlists and commands"
+          spellCheck={false}
+        />
+      </div>
+      <Autocomplete.List
         aria-label="Search results"
         className="flex min-h-0 flex-col overflow-y-auto overscroll-contain border-t border-separator p-2"
-        id={listId}
-        role="listbox"
       >
-        {rows.length === 0 ? (
+        {groups.map((group, groupIndex) => (
+          <Autocomplete.Group className="flex flex-col" items={group.items} key={group.label}>
+            <Autocomplete.GroupLabel
+              className={cn(
+                "flex shrink-0 items-center px-2.5 text-meta text-secondary",
+                groupIndex === 0 ? "h-7" : "h-8 pt-1",
+              )}
+            >
+              {group.label}
+            </Autocomplete.GroupLabel>
+            <Autocomplete.Collection>
+              {(row: SearchResult) => (
+                <Autocomplete.Item
+                  aria-keyshortcuts={
+                    row.kind === "command"
+                      ? ariaKeyShortcuts(GLOBAL_SHORTCUTS[row.command].chord)
+                      : undefined
+                  }
+                  className="flex h-10 shrink-0 cursor-default items-center gap-3 rounded-sm px-2.5 text-body text-primary select-none data-highlighted:bg-overlay-selected"
+                  key={rowKey(row)}
+                  onClick={() => choose(row)}
+                  value={row}
+                >
+                  <span className="grid size-6 shrink-0 place-items-center">{rowLeading(row)}</span>
+                  {row.kind === "command" ? (
+                    <>
+                      <span className="min-w-0 flex-1 truncate">
+                        {GLOBAL_SHORTCUTS[row.command].label}
+                      </span>
+                      <Kbd className="px-1.5 font-sans tracking-[0.04em] tabular-nums" size="lg">
+                        <ShortcutKeys chord={GLOBAL_SHORTCUTS[row.command].chord} />
+                      </Kbd>
+                    </>
+                  ) : (
+                    <span className="flex min-w-0 gap-2">
+                      <span className="min-w-0 truncate" dir="auto">
+                        {row.kind === "track" ? row.track.title : destinationTitle(row.destination)}
+                      </span>
+                      {(row.kind === "track" || row.destination.kind === "playlist") && (
+                        <span className="min-w-0 truncate text-secondary" dir="auto">
+                          {row.kind === "track" ? formatArtists(row.track.artists) : "Playlist"}
+                        </span>
+                      )}
+                    </span>
+                  )}
+                </Autocomplete.Item>
+              )}
+            </Autocomplete.Collection>
+          </Autocomplete.Group>
+        ))}
+        <Autocomplete.Empty>
           <p className="flex h-10 shrink-0 items-center px-2.5 text-body text-secondary">
             No results for “{query.trim()}”
           </p>
-        ) : (
-          groups.map((group, groupIndex) => {
-            const start = groups
-              .slice(0, groupIndex)
-              .reduce((count, previous) => count + previous.rows.length, 0);
-
-            return (
-              <div
-                aria-label={group.label}
-                className="flex flex-col"
-                key={group.label}
-                role="group"
-              >
-                <p
-                  aria-hidden="true"
-                  className={cn(
-                    "flex shrink-0 items-center px-2.5 text-meta text-secondary",
-                    groupIndex === 0 ? "h-7" : "h-8 pt-1",
-                  )}
-                >
-                  {group.label}
-                </p>
-                {group.rows.map((row, index) => renderRow(row, start + index))}
-              </div>
-            );
-          })
-        )}
-      </div>
-    </>
+        </Autocomplete.Empty>
+      </Autocomplete.List>
+    </Autocomplete.Root>
   );
 }
 
