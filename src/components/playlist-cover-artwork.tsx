@@ -34,6 +34,23 @@ export function PlaylistCoverArtwork({
     );
   }
 
+  if (cover.kind === "image") {
+    return (
+      <img
+        alt=""
+        aria-hidden="true"
+        className={cn(
+          "shrink-0 object-cover outline -outline-offset-1 outline-separator",
+          size === "header" && "size-26 rounded-lg",
+          size === "dialog" && "size-18 rounded-lg",
+          size === "row" && "size-6 rounded-sm",
+        )}
+        data-slot="playlist-cover"
+        src={cover.imageUrl}
+      />
+    );
+  }
+
   const count = cover.artworkUrls.length;
 
   return (

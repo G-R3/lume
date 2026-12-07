@@ -1,10 +1,16 @@
 export type PlaylistCover =
   | { kind: "placeholder" }
+  | { kind: "image"; imageUrl: string }
   | { kind: "mosaic"; artworkUrls: readonly [string, ...string[]] };
 
 const MOSAIC_TILES = 4;
 
-export function playlistCover(artworkUrls: Iterable<string | null>): PlaylistCover {
+export function playlistCover(
+  imageUrl: string | null,
+  artworkUrls: Iterable<string | null>,
+): PlaylistCover {
+  if (imageUrl !== null) return { kind: "image", imageUrl };
+
   const distinct = new Set<string>();
 
   for (const artworkUrl of artworkUrls) {

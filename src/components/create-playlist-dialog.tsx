@@ -140,7 +140,10 @@ export function CreatePlaylistDialog({
           ref={formRef}
         >
           <PlaylistCoverArtwork
-            cover={playlistCover(entries.map((entry) => entry.artworkUrl))}
+            cover={playlistCover(
+              null,
+              entries.map((entry) => entry.artworkUrl),
+            )}
             size="dialog"
           />
           <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-1.5">

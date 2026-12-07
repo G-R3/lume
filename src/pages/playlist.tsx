@@ -67,7 +67,10 @@ export function PlaylistContent({ playlist }: { playlist: PlaylistDetails }) {
 
   const header = (
     <PlaylistHeader
-      cover={playlistCover(rows.map((row) => row.track.artworkUrl))}
+      cover={playlistCover(
+        playlist.imageUrl,
+        rows.map((row) => row.track.artworkUrl),
+      )}
       filter={filter?.normalizedText ?? null}
       items={items}
       playlist={playlist}
