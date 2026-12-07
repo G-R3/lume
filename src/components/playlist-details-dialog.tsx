@@ -10,7 +10,8 @@ import { Kbd } from "@/components/ui/kbd";
 import { Textarea } from "@/components/ui/textarea";
 import { ariaKeyShortcuts, DIALOG_CHORDS, matchesChord } from "@/lib/keyboard-shortcuts";
 import { playlistCover } from "@/lib/playlist-cover";
-import { useCreatePlaylistMutation } from "@/lib/playlist-mutations";
+import { useCreatePlaylistMutation, useUpdatePlaylistMutation } from "@/lib/playlist-mutations";
+import type { PlaylistDetails, PlaylistImageChange } from "@shared/library";
 import {
   normalizePlaylistText,
   PLAYLIST_DESCRIPTION_MAX_LENGTH,
@@ -24,22 +25,25 @@ export type PlaylistCreationRequest = {
   title?: string;
 };
 
+export type PlaylistDetailsDialogMode =
+  | { kind: "create"; request: PlaylistCreationRequest }
+  | { kind: "edit"; playlist: PlaylistDetails; trackArtworkUrls: readonly (string | null)[] };
+
 type ImageDraft =
   | { kind: "unchanged" }
   | { kind: "removed" }
   | { kind: "chosen"; file: File; previewUrl: string };
 
-export function CreatePlaylistDialog({
+export function PlaylistDetailsDialog({
+  mode,
   onOpenChange,
   open,
-  request,
 }: {
+  mode: PlaylistDetailsDialogMode;
   onOpenChange: (open: boolean) => void;
   open: boolean;
-  request: PlaylistCreationRequest;
 }) {
-  const { finalFocus, target, title: requestedTitle } = request;
-  const entries = target?.entries ?? [];
+  const entries = mode.kind === "create" ? (mode.request.target?.entries ?? []) : [];
   const isGroup = entries.length > 1;
   const navigate = useNavigate();
   const [titleError, setTitleError] = useState<string | null>(null);
@@ -47,6 +51,8 @@ export function CreatePlaylistDialog({
   const titleRef = useRef<HTMLInputElement>(null);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const createPlaylist = useCreatePlaylistMutation();
+  const updatePlaylist = useUpdatePlaylistMutation();
+  const submission = mode.kind === "create" ? createPlaylist : updatePlaylist;
   const createdId = createPlaylist.data?.playlist.id;
   const [imageDraft, setImageDraft] = useState<ImageDraft>({ kind: "unchanged" });
 
@@ -55,18 +61,32 @@ export function CreatePlaylistDialog({
     setImageDraft(next);
   };
 
+  const storedImageUrl = mode.kind === "edit" ? mode.playlist.imageUrl : null;
+
   const cover = playlistCover(
-    imageDraft.kind === "chosen" ? imageDraft.previewUrl : null,
-    entries.map((entry) => entry.artworkUrl),
+    imageDraft.kind === "chosen"
+      ? imageDraft.previewUrl
+      : imageDraft.kind === "removed"
+        ? null
+        : storedImageUrl,
+    mode.kind === "edit" ? mode.trackArtworkUrls : entries.map((entry) => entry.artworkUrl),
   );
 
+  const defaultTitle =
+    mode.kind === "edit"
+      ? mode.playlist.title
+      : (mode.request.title?.slice(0, PLAYLIST_TITLE_MAX_LENGTH) ??
+        (isGroup
+          ? "Playlist"
+          : (entries[0]?.title.trim().slice(0, PLAYLIST_TITLE_MAX_LENGTH) ?? "")));
+
   const handleOpenChange = (nextOpen: boolean) => {
-    if (!nextOpen && createPlaylist.isPending) return;
+    if (!nextOpen && submission.isPending) return;
 
     if (!nextOpen) {
       formRef.current?.reset();
       setTitleError(null);
-      createPlaylist.reset();
+      submission.reset();
     }
 
     onOpenChange(nextOpen);
@@ -90,13 +110,21 @@ export function CreatePlaylistDialog({
 
     setTitleError(null);
 
-    const image =
-      imageDraft.kind === "chosen" ? new Uint8Array(await imageDraft.file.arrayBuffer()) : null;
+    const image = await imageChangeOf(imageDraft);
+
+    if (mode.kind === "edit") {
+      updatePlaylist.mutate(
+        { description, image, playlistId: mode.playlist.id, title },
+        { onSuccess: () => onOpenChange(false) },
+      );
+
+      return;
+    }
 
     createPlaylist.mutate(
       {
         description,
-        image,
+        image: image.kind === "replace" ? image.data : null,
         title,
         trackIds: entries.map((entry) => entry.trackId),
       },
@@ -131,9 +159,11 @@ export function CreatePlaylistDialog({
       <DialogContent
         className="top-33 w-120 translate-y-0 bg-overlay p-0 inset-ring-0 surface-overlay"
         finalFocus={
-          createdId === undefined
-            ? finalFocus
-            : () => document.querySelector<HTMLElement>(`[data-playlist-id="${createdId}"]`)
+          mode.kind === "edit"
+            ? undefined
+            : createdId === undefined
+              ? mode.request.finalFocus
+              : () => document.querySelector<HTMLElement>(`[data-playlist-id="${createdId}"]`)
         }
         initialFocus={() => {
           titleRef.current?.focus();
@@ -144,12 +174,14 @@ export function CreatePlaylistDialog({
       >
         <div className="flex h-11 items-center pr-2.5 pl-5">
           <DialogTitle className="flex h-5.5 items-center rounded-full bg-separator px-2 text-meta font-normal text-secondary">
-            {isGroup
-              ? `New playlist from ${entries.length.toLocaleString()} tracks`
-              : "New playlist"}
+            {mode.kind === "edit"
+              ? "Edit playlist"
+              : isGroup
+                ? `New playlist from ${entries.length.toLocaleString()} tracks`
+                : "New playlist"}
           </DialogTitle>
           <DialogClose
-            disabled={createPlaylist.isPending}
+            disabled={submission.isPending}
             render={
               <Button aria-label="Close" className="ml-auto" size="icon-compact" variant="ghost">
                 <XIcon className="size-3" weight="bold" />
@@ -159,7 +191,7 @@ export function CreatePlaylistDialog({
         </div>
         <form
           className="flex gap-4 px-5 pt-1 pb-2"
-          id="create-playlist"
+          id="playlist-details"
           noValidate
           onSubmit={handleSubmit}
           ref={formRef}
@@ -177,12 +209,7 @@ export function CreatePlaylistDialog({
               aria-invalid={titleError ? true : undefined}
               aria-label="Title"
               className="h-7 bg-transparent px-0 text-dialog font-bold caret-primary inset-ring-0 hover:not-disabled:bg-transparent"
-              defaultValue={
-                requestedTitle?.slice(0, PLAYLIST_TITLE_MAX_LENGTH) ??
-                (isGroup
-                  ? "Playlist"
-                  : (entries[0]?.title.trim().slice(0, PLAYLIST_TITLE_MAX_LENGTH) ?? ""))
-              }
+              defaultValue={defaultTitle}
               maxLength={PLAYLIST_TITLE_MAX_LENGTH}
               name="title"
               onChange={() => setTitleError(null)}
@@ -198,6 +225,7 @@ export function CreatePlaylistDialog({
               aria-keyshortcuts={ariaKeyShortcuts(DIALOG_CHORDS.submitDescription)}
               aria-label="Description"
               className="min-h-0 bg-transparent p-0 text-body leading-4.5 caret-primary inset-ring-0 hover:not-disabled:bg-transparent"
+              defaultValue={mode.kind === "edit" ? (mode.playlist.description ?? "") : undefined}
               maxLength={PLAYLIST_DESCRIPTION_MAX_LENGTH}
               name="description"
               onKeyDown={handleDescriptionKeyDown}
@@ -206,16 +234,16 @@ export function CreatePlaylistDialog({
             />
           </div>
         </form>
-        <FieldError className="px-5">{createPlaylist.error?.message}</FieldError>
+        <FieldError className="px-5">{submission.error?.message}</FieldError>
         <div className="flex justify-end px-5 pt-4 pb-5">
           <Button
-            busy={createPlaylist.isPending}
+            busy={submission.isPending}
             className="h-7 font-semibold has-data-[slot=kbd]:pr-1.5"
-            form="create-playlist"
+            form="playlist-details"
             type="submit"
             variant="primary"
           >
-            Create
+            {mode.kind === "edit" ? "Save" : "Create"}
             <Kbd
               aria-hidden="true"
               className="h-4.5 min-w-4.5 rounded-xs px-0.75 bg-(--color-text-inverse)/10 text-inverse/60"
@@ -228,4 +256,15 @@ export function CreatePlaylistDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+async function imageChangeOf(draft: ImageDraft): Promise<PlaylistImageChange> {
+  switch (draft.kind) {
+    case "unchanged":
+      return { kind: "keep" };
+    case "removed":
+      return { kind: "remove" };
+    case "chosen":
+      return { kind: "replace", data: new Uint8Array(await draft.file.arrayBuffer()) };
+  }
 }

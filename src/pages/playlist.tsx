@@ -7,7 +7,6 @@ import { FilterNoResults } from "@/components/filter-no-results";
 import { SortMenu } from "@/components/sort-menu";
 import { toast } from "@/components/ui/toast";
 import { useMusicLibrary } from "@/hooks/use-music-library";
-import { playlistCover } from "@/lib/playlist-cover";
 import { usePlaylist } from "@/lib/playlist-query";
 import { matchesTrackFilter, parseTrackFilter } from "@/lib/track-filter";
 import { getTracksById } from "@/lib/tracks-by-id";
@@ -67,14 +66,11 @@ export function PlaylistContent({ playlist }: { playlist: PlaylistDetails }) {
 
   const header = (
     <PlaylistHeader
-      cover={playlistCover(
-        playlist.imageUrl,
-        rows.map((row) => row.track.artworkUrl),
-      )}
       filter={filter?.normalizedText ?? null}
       items={items}
       playlist={playlist}
       sort={sort}
+      trackArtworkUrls={rows.map((row) => row.track.artworkUrl)}
     />
   );
 
