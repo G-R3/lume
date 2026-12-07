@@ -271,14 +271,14 @@ it("keeps the active source in order through playlist edits", async () => {
 
   playback.commit({
     type: "sourceEntriesRemoved",
-    playlistId: 1,
+    source: { kind: "playlist", playlistId: 1 },
     sourceEntryIds: [2],
   });
   expect(controller.getSnapshot().queue?.sourceQueue.map((item) => item.trackId)).toEqual([3]);
 
   playback.commit({
     type: "sourceEntriesAdded",
-    playlistId: 1,
+    source: { kind: "playlist", playlistId: 1 },
     entries: [{ sourceEntryId: 4, trackId: 4 }],
   });
   expect(controller.getSnapshot().queue?.sourceQueue.map((item) => item.trackId)).toEqual([3, 4]);
@@ -548,7 +548,7 @@ it("refreshes a late playlist read after a committed edit before restarting at q
   playback.controller.next();
   playback.commit({
     type: "sourceEntriesRemoved",
-    playlistId: 1,
+    source: { kind: "playlist", playlistId: 1 },
     sourceEntryIds: [11],
   });
   const resolve = finishRead;
@@ -1085,7 +1085,7 @@ it("appends a playlist addition to a sorted session", async () => {
   );
   playback.commit({
     type: "sourceEntriesAdded",
-    playlistId: 1,
+    source: { kind: "playlist", playlistId: 1 },
     entries: [{ sourceEntryId: 14, trackId: 4 }],
   });
 
@@ -1437,7 +1437,7 @@ it("ignores audio events, positions, library syncs, playlist edits, and failures
   playback.controller.syncLibrary(libraryOf([1, 2, 3]));
   playback.commit({
     type: "sourceEntriesRemoved",
-    playlistId: 1,
+    source: { kind: "playlist", playlistId: 1 },
     sourceEntryIds: [11],
   });
   check.resolve(false);
@@ -1487,7 +1487,7 @@ it("re-reads instead of failing when the playlist is edited during a failed queu
   playback.controller.next();
   playback.commit({
     type: "sourceEntriesAdded",
-    playlistId: 1,
+    source: { kind: "playlist", playlistId: 1 },
     entries: [{ sourceEntryId: 11, trackId: 2 }],
   });
   firstRead.reject(new Error("Playlist unavailable"));
@@ -1519,7 +1519,7 @@ it.each(["before", "after"] as const)(
 
     const addition = {
       type: "sourceEntriesAdded",
-      playlistId: 1,
+      source: { kind: "playlist", playlistId: 1 },
       entries: [{ sourceEntryId: 11, trackId: 2 }],
     } as const;
 
@@ -1550,7 +1550,11 @@ it("keeps out an edit older than the read a queue-end restart started from", asy
     .poll(() => selectPlaybackIntent(playback.controller.getSnapshot().queue))
     .toBe("paused");
   playback.controller.applySourceChange(
-    { type: "sourceEntriesAdded", playlistId: 1, entries: [{ sourceEntryId: 11, trackId: 2 }] },
+    {
+      type: "sourceEntriesAdded",
+      source: { kind: "playlist", playlistId: 1 },
+      entries: [{ sourceEntryId: 11, trackId: 2 }],
+    },
     1,
   );
 

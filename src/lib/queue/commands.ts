@@ -55,8 +55,8 @@ export type QueueCommand =
   | { type: "previous" }
   | { type: "playbackStarted" }
   | { type: "playbackPaused" }
-  | { type: "sourceEntriesAdded"; playlistId: number; entries: readonly SourceEntry[] }
-  | { type: "sourceEntriesRemoved"; playlistId: number; sourceEntryIds: readonly number[] }
+  | { type: "sourceEntriesAdded"; source: SourceIdentity; entries: readonly SourceEntry[] }
+  | { type: "sourceEntriesRemoved"; source: SourceIdentity; sourceEntryIds: readonly number[] }
   | {
       type: "sourceEntryMoved";
       playlistId: number;

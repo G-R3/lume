@@ -215,7 +215,11 @@ describe("a playlist edit", () => {
     expect(app.playlistEntries()).toBe("8,9");
     expect(queue.changes).toEqual([
       [
-        { type: "sourceEntriesAdded", playlistId: 1, entries: [{ sourceEntryId: 9, trackId: 2 }] },
+        {
+          type: "sourceEntriesAdded",
+          source: { kind: "playlist", playlistId: 1 },
+          entries: [{ sourceEntryId: 9, trackId: 2 }],
+        },
         2,
       ],
     ]);

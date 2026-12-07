@@ -14,9 +14,10 @@ import { createPlaybackController } from "@/lib/playback-controller";
 import { derivePlaybackNotices, type PlaybackNotice } from "@/lib/playback-notices";
 import { derivePlaybackPhase, pausesOnToggle, type PlaybackPhase } from "@/lib/playback-phase";
 import { createPlaylistReader } from "@/lib/playlist-query";
+import type { PlayableSource } from "@/lib/queue/model";
 import {
   selectActiveSourceEntryId,
-  selectActiveSourcePlaylistId,
+  selectActiveSource,
   selectCanGoNext,
   selectCurrentItem,
   selectDisplayItem,
@@ -39,7 +40,7 @@ type PlaybackContextValue = Pick<
   shuffleEnabled: boolean;
   activeQueueItemId: string | null;
   activeSourceEntryId: number | null;
-  activeSourcePlaylistId: number | null;
+  activeSource: PlayableSource | null;
   activeTrack: Track | null;
   canGoNext: boolean;
   duration: number;
@@ -118,7 +119,7 @@ export function PlaybackProvider({ children }: { children: React.ReactNode }) {
   const displayItem = selectDisplayItem(snapshot.queue);
   const activeTrack = displayItem ? (snapshot.tracksById.get(displayItem.trackId) ?? null) : null;
   const activeSourceEntryId = selectActiveSourceEntryId(snapshot.queue);
-  const activeSourcePlaylistId = selectActiveSourcePlaylistId(snapshot.queue);
+  const activeSource = selectActiveSource(snapshot.queue);
 
   const duration = media.view.kind === "requested" ? media.view.duration : 0;
 
@@ -154,7 +155,7 @@ export function PlaybackProvider({ children }: { children: React.ReactNode }) {
       ({
         activeQueueItemId: current?.queueItemId ?? null,
         activeSourceEntryId,
-        activeSourcePlaylistId,
+        activeSource,
         activeTrack,
         canGoNext: selectCanGoNext(snapshot.queue, snapshot.availableTrackIds),
         applySourceChange: controller.applySourceChange,
@@ -185,7 +186,7 @@ export function PlaybackProvider({ children }: { children: React.ReactNode }) {
       }) satisfies PlaybackContextValue,
     [
       activeSourceEntryId,
-      activeSourcePlaylistId,
+      activeSource,
       activeTrack,
       duration,
       phase,

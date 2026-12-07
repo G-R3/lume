@@ -54,7 +54,7 @@ const effectsOf: EffectsOf = {
           ? null
           : {
               type: "sourceEntriesAdded",
-              playlistId,
+              source: { kind: "playlist", playlistId },
               entries: tracks.map((track) => ({ sourceEntryId: track.id, trackId: track.trackId })),
             },
     };
@@ -69,7 +69,11 @@ const effectsOf: EffectsOf = {
         ...playlist,
         tracks: playlist.tracks.filter((entry) => !removedIds.has(entry.id)),
       })),
-      sourceChange: { type: "sourceEntriesRemoved", playlistId, sourceEntryIds: playlistTrackIds },
+      sourceChange: {
+        type: "sourceEntriesRemoved",
+        source: { kind: "playlist", playlistId },
+        sourceEntryIds: playlistTrackIds,
+      },
     };
   },
 };

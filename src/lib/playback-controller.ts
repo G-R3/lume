@@ -72,6 +72,17 @@ function createQueueRandom(random: () => number): QueueRandom {
   };
 }
 
+function changedPlaylistId(change: SourceChange) {
+  switch (change.type) {
+    case "sourceEntriesAdded":
+    case "sourceEntriesRemoved":
+      return change.source.kind === "playlist" ? change.source.playlistId : null;
+    case "sourceEntryMoved":
+    case "sourceDeleted":
+      return change.playlistId;
+  }
+}
+
 function readSavedSession(
   raw: SavedPlaybackSession | null,
   library: MusicLibrary,
@@ -515,7 +526,7 @@ export function createPlaybackController(dependencies: {
     applySourceChange: (change: SourceChange, revision: LibraryRevision) => {
       if (lifecycle === "closed") return;
 
-      if (playlistRestart?.playlistId === change.playlistId) {
+      if (playlistRestart && playlistRestart.playlistId === changedPlaylistId(change)) {
         if (revision <= playlistRestart.coveredRevision) return;
 
         playlistRestart.coveredRevision = revision;

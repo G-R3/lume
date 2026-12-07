@@ -10,7 +10,7 @@ import {
 import { usePlayback } from "@/hooks/use-playback";
 import { isEditableElement, isInOverlay, matchesChord } from "@/lib/keyboard-shortcuts";
 import type { PlayableSource } from "@/lib/queue/model";
-import { sessionSource } from "@/lib/queue/source";
+import { sameSource, sessionSource } from "@/lib/queue/source";
 import { showTruncatedText } from "@/lib/show-truncated-text";
 import type { SortField, TrackRow as TrackListItem, TrackSort } from "@/lib/track-sort";
 import { isListBackgroundPointerDown } from "@/components/track-list/list-background-pointer";
@@ -74,8 +74,7 @@ export function TrackList({
   onReady,
   children,
 }: TrackListProps) {
-  const { activeSourceEntryId, activeSourcePlaylistId, phase, playSourceEntry, queue } =
-    usePlayback();
+  const { activeSource, activeSourceEntryId, phase, playSourceEntry, queue } = usePlayback();
 
   const canQueue = queue !== null;
   const [selection, dispatchSelection] = useTrackSelection({ context: source, rows: items });
@@ -83,9 +82,8 @@ export function TrackList({
   const regionRef = useRef<HTMLDivElement>(null);
   const listOwnsFocusRef = useRef(false);
   const { duplicatesDialog, run } = useTrackActions(source);
-  const playlistId = source.kind === "playlist" ? source.playlistId : null;
   const playlistTitle = source.kind === "playlist" ? source.title : null;
-  const isPlaylist = playlistId !== null;
+  const isPlaylist = playlistTitle !== null;
 
   useLayoutEffect(() => {
     bodyRef.current?.scrollToTop();
@@ -299,7 +297,9 @@ export function TrackList({
     const item = items[index];
 
     const isActive =
-      activeSourceEntryId === item.sourceEntryId && activeSourcePlaylistId === playlistId;
+      activeSourceEntryId === item.sourceEntryId &&
+      activeSource !== null &&
+      sameSource(source, activeSource);
 
     const isSelected = selectedIds.has(item.sourceEntryId);
     const menu = selection.menu?.entryId === item.sourceEntryId ? selection.menu : null;

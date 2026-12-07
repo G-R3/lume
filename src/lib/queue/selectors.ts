@@ -1,5 +1,5 @@
 import { currentItem, currentSourceEntryId, playbackItem } from "./items";
-import type { QueueState } from "./model";
+import type { PlayableSource, QueueState } from "./model";
 
 export function selectCurrentItem(state: QueueState | null) {
   return state ? currentItem(state) : null;
@@ -25,8 +25,8 @@ export function selectQueueView(state: QueueState | null) {
   };
 }
 
-export function selectActiveSourcePlaylistId(state: QueueState | null) {
-  return state?.source.kind === "playlist" ? state.source.playlistId : null;
+export function selectActiveSource(state: QueueState | null): PlayableSource | null {
+  return state && state.source.kind !== "deleted-playlist" ? state.source : null;
 }
 
 export function selectActiveSourceEntryId(state: QueueState | null) {
