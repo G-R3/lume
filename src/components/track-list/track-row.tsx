@@ -184,12 +184,12 @@ export const TrackRow = memo(function TrackRow({
             </div>
           </div>
         </td>
-        <td className={cn("hidden pl-4 @3xl:table-cell", metadataColor)}>
+        <td className={cn("hidden pl-4 @lg/page:table-cell", metadataColor)}>
           <p className="truncate text-left text-body" data-truncate dir="auto">
             {track.album || "Unknown album"}
           </p>
         </td>
-        <td className={cn("hidden truncate pl-4 text-body @3xl:table-cell", metadataColor)}>
+        <td className={cn("hidden truncate pl-4 text-body @3xl/page:table-cell", metadataColor)}>
           {formatAddedDate(addedToListAt)}
         </td>
         <td

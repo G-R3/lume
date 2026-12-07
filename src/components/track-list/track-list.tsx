@@ -340,7 +340,7 @@ export function TrackList({
           if (isListBackgroundPointerDown(event)) dispatchSelection({ type: "clear" });
         }}
       >
-        <div className="@container pb-17">
+        <div className="pb-17">
           <table
             className="w-full table-fixed border-separate border-spacing-0 px-4 select-none"
             onClick={handleGridClick}

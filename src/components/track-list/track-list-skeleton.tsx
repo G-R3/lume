@@ -12,7 +12,7 @@ const SKELETON_ROWS = [
 
 export function TrackListSkeleton({ sort }: { sort: TrackSort }) {
   return (
-    <div aria-hidden="true" className="@container" inert>
+    <div aria-hidden="true" inert>
       <table className="w-full table-fixed border-separate border-spacing-0 px-4 select-none">
         <TrackListHead sort={sort} />
         <tbody className="before:table-row before:h-1">
@@ -28,10 +28,10 @@ export function TrackListSkeleton({ sort }: { sort: TrackSort }) {
                   </span>
                 </div>
               </td>
-              <td className="hidden pl-4 @3xl:table-cell">
+              <td className="hidden pl-4 @lg/page:table-cell">
                 <span className="block h-2 rounded-xs bg-control" style={{ width: album }} />
               </td>
-              <td className="hidden @3xl:table-cell" />
+              <td className="hidden @3xl/page:table-cell" />
               <td />
               <td className="pr-2">
                 <span className="ml-auto block h-2 w-7 rounded-xs bg-control" />
