@@ -111,7 +111,11 @@ export function PlaylistContent({ playlist }: { playlist: PlaylistDetails }) {
           source={source}
         >
           {filter && items.length === 0 && (
-            <FilterNoResults filterText={filter.text} onClear={clearFilter} />
+            <FilterNoResults
+              filterText={filter.text}
+              onClear={clearFilter}
+              playlistTitle={playlist.title}
+            />
           )}
         </TrackList>
       )}
