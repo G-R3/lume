@@ -15,10 +15,12 @@ export type ShortcutSection = "Playback" | "Library and window";
 
 type GlobalShortcut = {
   readonly chord: PlatformChord;
+  readonly label: string;
+  readonly section: ShortcutSection;
   readonly allowInEditable?: true;
   readonly yieldToControls?: true;
   readonly yieldToOverlays?: true;
-} & ({ readonly label: string; readonly section: ShortcutSection } | { readonly aliasOf: string });
+};
 
 export const GLOBAL_SHORTCUTS = {
   togglePlayback: {
@@ -35,15 +37,10 @@ export const GLOBAL_SHORTCUTS = {
   },
   toggleMute: { chord: { key: "m" }, label: "Mute", section: "Playback" },
   focusFilter: {
-    chord: { key: "/" },
+    chord: { key: "f", mod: true },
     label: "Filter tracks",
     section: "Library and window",
-    yieldToOverlays: true,
-  },
-  // Layouts such as German or French AZERTY type "/" with Shift.
-  focusFilterWithShift: {
-    aliasOf: "focusFilter",
-    chord: { key: "/", shift: true },
+    allowInEditable: true,
     yieldToOverlays: true,
   },
   newPlaylist: {
@@ -68,11 +65,9 @@ export const GLOBAL_SHORTCUTS = {
 export type ListedShortcut = { readonly label: string; readonly chord: PlatformChord };
 
 export function listShortcuts(section: ShortcutSection): ListedShortcut[] {
-  return Object.values<GlobalShortcut>(GLOBAL_SHORTCUTS).flatMap((shortcut) =>
-    "label" in shortcut && shortcut.section === section
-      ? [{ chord: shortcut.chord, label: shortcut.label }]
-      : [],
-  );
+  return Object.values<GlobalShortcut>(GLOBAL_SHORTCUTS)
+    .filter((shortcut) => shortcut.section === section)
+    .map(({ chord, label }) => ({ chord, label }));
 }
 
 export type GlobalShortcutId = keyof typeof GLOBAL_SHORTCUTS;

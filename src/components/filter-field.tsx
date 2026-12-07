@@ -8,8 +8,9 @@ import {
   useState,
 } from "react";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { ShortcutKeys } from "@/components/shortcut-keys";
 import { Kbd } from "@/components/ui/kbd";
-import { useGlobalShortcuts } from "@/lib/keyboard-shortcuts";
+import { ariaKeyShortcuts, GLOBAL_SHORTCUTS, useGlobalShortcuts } from "@/lib/keyboard-shortcuts";
 import { cn } from "@/lib/utils";
 
 export type FilterFieldHandle = { focus: () => void };
@@ -43,7 +44,7 @@ export function FilterField({
 
   useImperativeHandle(ref, () => ({ focus: () => inputRef.current?.focus() }));
 
-  useGlobalShortcuts({ focusFilter: focusField, focusFilterWithShift: focusField });
+  useGlobalShortcuts({ focusFilter: focusField });
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event);
@@ -64,6 +65,7 @@ export function FilterField({
     >
       <InputGroupInput
         {...props}
+        aria-keyshortcuts={ariaKeyShortcuts(GLOBAL_SHORTCUTS.focusFilter.chord)}
         onBlur={(event) => {
           setIsFocused(false);
           onBlur?.(event);
@@ -90,7 +92,7 @@ export function FilterField({
 function FilterFieldHint({ clearsOnEscape }: { clearsOnEscape: boolean }) {
   return (
     <Kbd aria-hidden="true" className="min-w-0 px-0 font-sans inset-ring-0">
-      {clearsOnEscape ? "esc" : "/"}
+      {clearsOnEscape ? "esc" : <ShortcutKeys chord={GLOBAL_SHORTCUTS.focusFilter.chord} />}
     </Kbd>
   );
 }
