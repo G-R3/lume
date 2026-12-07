@@ -4,7 +4,6 @@ import {
   type ReactNode,
   type RefObject,
   useContext,
-  useEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -40,18 +39,6 @@ export function TrackDragProvider({ children }: { children: ReactNode }) {
   const [store] = useState(createTrackDragStore);
   const previewRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const endDrag = () => store.dispatch({ type: "end" });
-
-    window.addEventListener("dragend", endDrag);
-    window.addEventListener("drop", endDrag);
-
-    return () => {
-      window.removeEventListener("dragend", endDrag);
-      window.removeEventListener("drop", endDrag);
-    };
-  }, [store]);
-
   return (
     <TrackDragContext.Provider value={{ previewRef, store }}>
       {children}
@@ -73,6 +60,9 @@ export function useStartTrackDrag() {
     dataTransfer.effectAllowed = "copy";
     dataTransfer.setData(TRACK_DRAG_TYPE, target.entries.map((entry) => entry.trackId).join(","));
     dataTransfer.setData("text/plain", target.entries.map((entry) => entry.title).join("\n"));
+    event.currentTarget.addEventListener("dragend", () => store.dispatch({ type: "end" }), {
+      once: true,
+    });
     flushSync(() => store.dispatch({ addToPlaylist, target, type: "start" }));
 
     if (previewRef.current) dataTransfer.setDragImage(previewRef.current, 0, 0);

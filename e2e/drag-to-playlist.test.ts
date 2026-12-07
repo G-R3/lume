@@ -161,7 +161,8 @@ it("marks only the playlist under the pointer as the drop target", async () => {
 
   await window.mouse.move(source.x, source.y, { steps: 8 });
   await window.mouse.up();
-  await expect.poll(() => dropTargets(window)).toEqual([]);
+  await window.locator("[data-slot=track-drag-preview]").waitFor({ state: "detached" });
+  expect(await dropTargets(window)).toEqual([]);
   expect(await playlistLink(window, "Road Trip").textContent()).toBe("Road Trip0");
 });
 
