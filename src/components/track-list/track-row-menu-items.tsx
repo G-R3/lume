@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import {
   ArrowElbowDownRightIcon,
@@ -48,6 +49,7 @@ export function TrackRowMenuItems({
   const count = target.entries.length;
   const countLabel = count.toLocaleString();
   const likes = target.entries.some((entry) => !entry.liked);
+  const openedByClick = useRef(false);
 
   const keyShortcuts = (action: SelectionAction) =>
     targetsSelection ? ariaKeyShortcuts(SELECTION_CHORDS[action]) : undefined;
@@ -80,10 +82,26 @@ export function TrackRowMenuItems({
           <DropdownMenuSeparator className="mx-2 my-[5px]" />
         </>
       )}
-      <DropdownMenuSub onOpenChange={onPlaylistPickerOpenChange} open={playlistPickerOpen}>
+      <DropdownMenuSub
+        onOpenChange={(open, eventDetails) => {
+          if (open) {
+            onPlaylistPickerOpenChange(true);
+          } else if (openedByClick.current && eventDetails.reason === "trigger-hover") {
+            eventDetails.cancel();
+          } else {
+            openedByClick.current = false;
+            onPlaylistPickerOpenChange(false);
+          }
+        }}
+        open={playlistPickerOpen}
+      >
         <MenuPrimitive.SubmenuTrigger
           aria-keyshortcuts={keyShortcuts("addToPlaylist")}
           className="flex h-6 cursor-default items-center gap-2 rounded-sm pr-[11px] pl-2 text-body whitespace-nowrap text-primary outline-none select-none data-highlighted:bg-hover data-popup-open:bg-hover"
+          onClick={() => {
+            openedByClick.current = true;
+            requestAnimationFrame(() => onPlaylistPickerOpenChange(true));
+          }}
         >
           <PlaylistIcon aria-hidden="true" className="size-4 shrink-0" />
           Add to playlist

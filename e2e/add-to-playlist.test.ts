@@ -93,6 +93,29 @@ it("closes only the playlist submenu on Escape", async () => {
   expect(await window.getByRole("menuitem", { name: /^Add to playlist/ }).isVisible()).toBe(true);
 });
 
+it("opens the playlist submenu when Add to playlist is clicked without moving the pointer", async () => {
+  const window = await launchWithLibrary("lume-electron-submenu-still-", letters, { Mix: [] });
+  const { search } = picker(window);
+  const moreOptions = window.getByRole("button", { name: "More options for bravo" });
+  const addToPlaylist = window.getByRole("menuitem", { name: /^Add to playlist/ });
+
+  await moreOptions.click();
+  const box = await addToPlaylist.boundingBox();
+  await window.keyboard.press("Escape");
+  await addToPlaylist.waitFor({ state: "detached" });
+
+  if (!box) throw new Error("Add to playlist has no box");
+
+  await window.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await moreOptions.focus();
+  await window.keyboard.press("Enter");
+  await addToPlaylist.waitFor();
+  await window.mouse.down();
+  await window.mouse.up();
+
+  await search.waitFor({ timeout: 2_000 });
+});
+
 it("adds the selection from the selection bar's menu opened with ⇧⌘P", async () => {
   const window = await launchWithLibrary("lume-electron-bar-add-", letters, { Mix: [], Road: [] });
   const { search } = picker(window);
