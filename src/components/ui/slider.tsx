@@ -46,7 +46,7 @@ function SliderThumb({ className, ...props }: SliderPrimitive.Thumb.Props) {
     <SliderPrimitive.Thumb
       data-slot="slider-thumb"
       className={cn(
-        "absolute size-3 rounded-full bg-inverse-hover opacity-0 group-hover/slider:not-data-disabled:opacity-100 has-focus-visible:opacity-100 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus data-dragging:opacity-100 [&_input]:outline-none",
+        "absolute size-3 rounded-full bg-[#fff] opacity-0 group-hover/slider:not-data-disabled:opacity-100 has-focus-visible:opacity-100 has-focus-visible:outline-1 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus data-dragging:opacity-100 [&_input]:outline-none",
         className,
       )}
       {...props}

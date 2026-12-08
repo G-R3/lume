@@ -1,4 +1,4 @@
-import { HourglassIcon, MusicNoteIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import { HourglassIcon, MusicNotesIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { PlayingMeter } from "@/components/playing-meter";
 import type { PlaybackPhase } from "@/lib/playback-phase";
@@ -18,12 +18,12 @@ export function TrackArtwork({
   return (
     <span
       className={cn(
-        "relative grid shrink-0 place-items-center overflow-hidden rounded-sm bg-raised outline -outline-offset-1 outline-separator",
+        "relative grid shrink-0 place-items-center overflow-hidden rounded-sm bg-control outline -outline-offset-1 outline-separator",
         className,
       )}
       data-slot="track-artwork"
     >
-      <MusicNoteIcon aria-hidden="true" className="size-[43.75%] text-disabled" />
+      <MusicNotesIcon aria-hidden="true" className="size-[43.75%] text-disabled" />
       {artworkUrl && artworkUrl !== failedArtworkUrl && (
         <img
           alt=""
