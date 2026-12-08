@@ -305,7 +305,9 @@ export function useSetTracksLiked() {
 function runLibraryCommand(command: LibraryCommand) {
   switch (command.kind) {
     case "add-source":
-      return window.lume.addSource();
+      return window.lume.addSource().catch(() => {
+        throw new Error("Lume couldn’t add that folder. Try again, or choose a different folder.");
+      });
     case "forget-source":
       return window.lume.forgetSource(command.sourceId);
     case "rescan-source":
