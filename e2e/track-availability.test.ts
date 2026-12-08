@@ -28,8 +28,8 @@ it("labels an off folder's tracks, plays them once it is on, and empties Tracks 
   await folderSwitch.click();
   await expect.poll(() => folderSwitch.getAttribute("aria-checked")).toBe("false");
   await closeSettings(window);
-  await trackRow(window, "alpha").getByText("Folder off").waitFor();
-  await trackRow(window, "bravo").getByText("Folder off").waitFor();
+  await trackRow(window, "alpha").getByText("Folder off").filter({ visible: true }).waitFor();
+  await trackRow(window, "bravo").getByText("Folder off").filter({ visible: true }).waitFor();
 
   await openFolderSettings(window);
   await folderSwitch.click();
