@@ -186,11 +186,7 @@ export function PlaylistDetailsDialog({
       >
         <div className="flex h-11 items-center pr-2.5 pl-5">
           <DialogTitle className="flex h-5.5 items-center rounded-full bg-separator px-2 text-meta font-normal text-secondary">
-            {mode.kind === "edit"
-              ? "Edit playlist"
-              : isGroup
-                ? `New playlist from ${entries.length.toLocaleString()} tracks`
-                : "New playlist"}
+            {mode.kind === "edit" ? "Edit playlist" : "New playlist"}
           </DialogTitle>
           <DialogClose
             disabled={submission.isPending}
