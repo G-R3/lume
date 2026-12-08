@@ -1,4 +1,5 @@
 import type { TrackSort } from "@/lib/track-sort";
+import { TRACK_COLUMNS } from "@/components/track-list/track-columns";
 import { TrackListHead } from "@/components/track-list/track-list-head";
 
 const SKELETON_ROWS = [
@@ -18,8 +19,8 @@ export function TrackListSkeleton({ sort }: { sort: TrackSort }) {
         <tbody className="before:table-row before:h-1">
           {SKELETON_ROWS.map(([title, artist, album, opacity], index) => (
             <tr className="*:h-12" key={index} style={{ opacity }}>
-              <td />
-              <td>
+              <td className={TRACK_COLUMNS.number.className} />
+              <td className={TRACK_COLUMNS.title.className}>
                 <div className="flex items-center gap-3">
                   <span className="size-8 shrink-0 rounded-sm bg-control" />
                   <span className="flex flex-col gap-1.5">
@@ -28,14 +29,15 @@ export function TrackListSkeleton({ sort }: { sort: TrackSort }) {
                   </span>
                 </div>
               </td>
-              <td className="hidden pl-4 @lg/page:table-cell">
-                <span className="block h-2 rounded-xs bg-control" style={{ width: album }} />
+              <td className={TRACK_COLUMNS.album.className}>
+                <span className="block h-2 max-w-full rounded-xs bg-control" style={{ width: album }} />
               </td>
-              <td className="hidden @3xl/page:table-cell" />
-              <td />
-              <td className="pr-2">
+              <td className={TRACK_COLUMNS.added.className} />
+              <td className={TRACK_COLUMNS.like.className} />
+              <td className={TRACK_COLUMNS.duration.className}>
                 <span className="ml-auto block h-2 w-7 rounded-xs bg-control" />
               </td>
+              <td className={TRACK_COLUMNS.more.className} />
             </tr>
           ))}
         </tbody>

@@ -11,12 +11,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { formatArtists } from "@/lib/format-artist";
-import { formatAddedDate } from "@/lib/format-added-date";
 import { formatDuration } from "@/lib/format-duration";
+import { formatShortDate } from "@/lib/format-short-date";
 import type { PlaybackPhase } from "@/lib/playback-phase";
 import { TRACK_UNAVAILABLE_LABELS } from "@/lib/source-presentation";
 import { cn } from "@/lib/utils";
 import type { TrackAction } from "@/components/track-list/actions/track-actions";
+import { TRACK_COLUMNS } from "@/components/track-list/track-columns";
 import { TrackRowMenuItems } from "@/components/track-list/track-row-menu-items";
 import type {
   RowMenu,
@@ -101,11 +102,11 @@ export const TrackRow = memo(function TrackRow({
             aria-selected={isSelected}
             className={cn(
               "group/track-row cursor-default rounded-md focus-visible:-outline-offset-1 *:h-12",
-              isSelected
-                ? "*:bg-selected"
-                : "hover:*:bg-hover *:first:rounded-l-md *:last:rounded-r-md",
-              isSelectionStart && "*:first:rounded-tl-lg *:last:rounded-tr-lg",
-              isSelectionEnd && "*:first:rounded-bl-lg *:last:rounded-br-lg",
+              isSelected ? "*:bg-selected" : "hover:*:bg-hover",
+              (!isSelected || (isSelectionStart && isSelectionEnd)) &&
+                "*:first:rounded-l-md *:last:rounded-r-md",
+              isSelectionStart && !isSelectionEnd && "*:first:rounded-tl-lg *:last:rounded-tr-lg",
+              isSelectionEnd && !isSelectionStart && "*:first:rounded-bl-lg *:last:rounded-br-lg",
             )}
             data-entry-id={sourceEntryId}
             draggable
@@ -116,18 +117,18 @@ export const TrackRow = memo(function TrackRow({
           />
         }
       >
-        <td className={cn("pl-2 text-body tabular-nums", metadataColor)}>
+        <td className={cn(TRACK_COLUMNS.number.className, "text-body tabular-nums", metadataColor)}>
           {playbackPhase && playbackPhase.kind !== "stopped" ? (
             <PlaybackPhaseIcon className="size-3.5" phase={playbackPhase} />
           ) : (
             <span aria-hidden={playlistTitle === null ? "true" : undefined}>{index + 1}</span>
           )}
         </td>
-        <td>
+        <td className={TRACK_COLUMNS.title.className}>
           <div className="flex min-w-0 items-center gap-3">
             <TrackArtwork
               artworkUrl={track.artworkUrl}
-              className={cn("size-8", !track.available && "opacity-disabled")}
+              className={cn("size-8", !track.available && "opacity-35")}
             />
             <div className="min-w-0 flex-1">
               <p
@@ -153,53 +154,35 @@ export const TrackRow = memo(function TrackRow({
               </p>
             </div>
             {track.unavailableReason && (
-              <span className="shrink-0 text-meta text-secondary">
+              <span className="shrink-0 pl-1 text-body text-secondary @lg/page:hidden">
                 {TRACK_UNAVAILABLE_LABELS[track.unavailableReason]}
               </span>
             )}
-            <div
-              className="contents"
-              onClick={(event) => event.stopPropagation()}
-              onDoubleClick={(event) => event.stopPropagation()}
-            >
-              <DropdownMenu {...menuProps("overflow")}>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      aria-label={`More options for ${track.title}`}
-                      className="opacity-0 group-hover/track-row:opacity-100 group-focus-visible/track-row:opacity-100 group-has-focus-visible/track-row:opacity-100 data-popup-open:opacity-100"
-                      onMouseDown={(event) => event.preventDefault()}
-                      size="icon-sm"
-                      static
-                      tabIndex={isTabStop ? 0 : -1}
-                      variant="row-action"
-                    />
-                  }
-                >
-                  <DotsThreeIcon aria-hidden="true" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="max-w-80" finalFocus>
-                  {menuItems}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
           </div>
         </td>
-        <td className={cn("hidden pl-4 @lg/page:table-cell", metadataColor)}>
+        <td
+          className={cn(
+            TRACK_COLUMNS.album.className,
+            track.unavailableReason ? "text-secondary" : metadataColor,
+          )}
+        >
           <p className="truncate text-left text-body" data-truncate dir="auto">
-            {track.album || "Unknown album"}
+            {track.unavailableReason
+              ? TRACK_UNAVAILABLE_LABELS[track.unavailableReason]
+              : track.album || "Unknown album"}
           </p>
         </td>
-        <td className={cn("hidden truncate pl-4 text-body @3xl/page:table-cell", metadataColor)}>
-          {formatAddedDate(addedToListAt)}
+        <td className={cn(TRACK_COLUMNS.added.className, "truncate text-body text-secondary")}>
+          {formatShortDate(addedToListAt, Date.now())}
         </td>
         <td
+          className={TRACK_COLUMNS.like.className}
           onClick={(event) => event.stopPropagation()}
           onDoubleClick={(event) => event.stopPropagation()}
         >
           <LikeButton
             className={cn(
-              "-my-1 -ml-1.25 aria-pressed:text-primary",
+              "-my-1 -ml-1.25 flex aria-pressed:text-primary",
               track.likedAt === null &&
                 "opacity-0 group-hover/track-row:opacity-100 group-focus-visible/track-row:opacity-100 group-has-focus-visible/track-row:opacity-100",
             )}
@@ -217,8 +200,36 @@ export const TrackRow = memo(function TrackRow({
             tabIndex={isTabStop ? 0 : -1}
           />
         </td>
-        <td className={cn("pr-2 pl-4 text-right text-body tabular-nums", metadataColor)}>
+        <td
+          className={cn(TRACK_COLUMNS.duration.className, "text-body tabular-nums", metadataColor)}
+        >
           {formatDuration(track.duration)}
+        </td>
+        <td
+          className={TRACK_COLUMNS.more.className}
+          onClick={(event) => event.stopPropagation()}
+          onDoubleClick={(event) => event.stopPropagation()}
+        >
+          <DropdownMenu {...menuProps("overflow")}>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  aria-label={`More options for ${track.title}`}
+                  className="ml-auto flex opacity-0 group-hover/track-row:opacity-100 group-focus-visible/track-row:opacity-100 group-has-focus-visible/track-row:opacity-100 group-aria-selected/track-row:opacity-100 data-popup-open:opacity-100 aria-expanded:bg-transparent aria-expanded:text-secondary"
+                  onMouseDown={(event) => event.preventDefault()}
+                  size="icon"
+                  static
+                  tabIndex={isTabStop ? 0 : -1}
+                  variant="ghost"
+                />
+              }
+            >
+              <DotsThreeIcon aria-hidden="true" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="max-w-80" finalFocus>
+              {menuItems}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </td>
       </ContextMenuTrigger>
       <ContextMenuContent className="max-w-80" finalFocus>

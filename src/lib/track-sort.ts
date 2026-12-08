@@ -6,7 +6,7 @@ import type { SourceIdentity } from "./queue/model";
 export const SORT_FIELDS = [
   {
     field: "added",
-    label: "Recently added",
+    label: "Date added",
     directions: { asc: "Oldest first", desc: "Newest first" },
   },
   { field: "title", label: "Title", directions: { asc: "A to Z", desc: "Z to A" } },
@@ -25,7 +25,9 @@ export type SortDirection = "asc" | "desc";
 
 export type TrackSort = Readonly<{ field: SortField; direction: SortDirection }>;
 
-const SORT_DIRECTIONS = ["asc", "desc"] as const satisfies readonly SortDirection[];
+export type SortUpdate = (current: TrackSort) => TrackSort;
+
+export const SORT_DIRECTIONS = ["asc", "desc"] as const satisfies readonly SortDirection[];
 
 const INTERNED_SORTS = new Map<string, TrackSort>(
   SORT_FIELDS.flatMap(({ field }) =>
@@ -63,6 +65,10 @@ export function nextSort(current: TrackSort, field: SortField): TrackSort {
   if (current.field !== field) return trackSort(field, "asc");
 
   return current.direction === "asc" ? trackSort(field, "desc") : DEFAULT_SORT;
+}
+
+export function sortByField(current: TrackSort, field: SortField): TrackSort {
+  return current.field === field ? current : trackSort(field, "asc");
 }
 
 export function formatTrackSort(sort: TrackSort): `${SortField}:${SortDirection}` {

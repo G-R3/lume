@@ -5,7 +5,6 @@ import {
   type Ref,
   useImperativeHandle,
   useRef,
-  useState,
 } from "react";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { ShortcutKeys } from "@/components/shortcut-keys";
@@ -26,8 +25,6 @@ type FilterFieldProps = Omit<
 
 export function FilterField({
   className,
-  onBlur,
-  onFocus,
   onKeyDown,
   onValueChange,
   ref,
@@ -35,7 +32,6 @@ export function FilterField({
   ...props
 }: FilterFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [isFocused, setIsFocused] = useState(false);
 
   const focusField = () => {
     inputRef.current?.focus();
@@ -59,22 +55,14 @@ export function FilterField({
   return (
     <InputGroup
       className={cn(
-        "h-7 inset-ring-0 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5",
+        "h-7 inset-ring-0 has-[[data-slot=input-group-control]:focus-visible]:bg-raised-selected has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5",
         className,
       )}
     >
       <InputGroupInput
         {...props}
         aria-keyshortcuts={ariaKeyShortcuts(GLOBAL_SHORTCUTS.focusFilter.chord)}
-        onBlur={(event) => {
-          setIsFocused(false);
-          onBlur?.(event);
-        }}
         onChange={(event) => onValueChange(event.target.value)}
-        onFocus={(event) => {
-          setIsFocused(true);
-          onFocus?.(event);
-        }}
         onKeyDown={handleKeyDown}
         ref={inputRef}
         value={value}
@@ -82,17 +70,13 @@ export function FilterField({
       <InputGroupAddon className="pl-2">
         <MagnifyingGlassIcon aria-hidden="true" />
       </InputGroupAddon>
-      <InputGroupAddon align="inline-end" className="has-[>kbd]:pr-2">
-        <FilterFieldHint clearsOnEscape={isFocused && value !== ""} />
-      </InputGroupAddon>
+      {value === "" && (
+        <InputGroupAddon align="inline-end" className="has-[>kbd]:pr-2">
+          <Kbd aria-hidden="true" className="h-auto min-w-0 px-0 tracking-normal inset-ring-0">
+            <ShortcutKeys chord={GLOBAL_SHORTCUTS.focusFilter.chord} />
+          </Kbd>
+        </InputGroupAddon>
+      )}
     </InputGroup>
-  );
-}
-
-function FilterFieldHint({ clearsOnEscape }: { clearsOnEscape: boolean }) {
-  return (
-    <Kbd aria-hidden="true" className="h-auto min-w-0 px-0 tracking-normal inset-ring-0">
-      {clearsOnEscape ? "esc" : <ShortcutKeys chord={GLOBAL_SHORTCUTS.focusFilter.chord} />}
-    </Kbd>
   );
 }

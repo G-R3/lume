@@ -14,7 +14,7 @@ import type { QueueState } from "./queue/model";
 import { parseQueueSession } from "./queue/persistence";
 import { libraryEntries, likedEntries, playlistEntries } from "./queue/source";
 import { DEFAULT_SORT, trackSort } from "./track-sort";
-import { stepViewSort } from "./view-sort";
+import { updateViewSort } from "./view-sort";
 
 it.each([
   { manualPlaying: false, paused: false },
@@ -978,7 +978,7 @@ it("restarts an all-tracks session in the order it started, not the view's later
     },
     1,
   );
-  stepViewSort({ kind: "all-tracks" }, "duration");
+  updateViewSort({ kind: "all-tracks" }, () => trackSort("duration", "asc"));
   playback.controller.next();
 
   expect(playback.controller.getSnapshot().queue).toMatchObject({

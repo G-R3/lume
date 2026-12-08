@@ -14,7 +14,7 @@ import { isEditableElement, isInOverlay, matchesChord } from "@/lib/keyboard-sho
 import type { PlayableSource } from "@/lib/queue/model";
 import { sameSource, sessionSource } from "@/lib/queue/source";
 import { showTruncatedText } from "@/lib/show-truncated-text";
-import type { SortField, TrackRow as TrackListItem, TrackSort } from "@/lib/track-sort";
+import type { SortUpdate, TrackRow as TrackListItem, TrackSort } from "@/lib/track-sort";
 import { isListBackgroundPointerDown } from "@/components/track-list/list-background-pointer";
 import {
   CLOSED_COMMAND_MENU,
@@ -53,7 +53,7 @@ type TrackListProps = {
   source: PlayableSource;
   filter: string | null;
   sort: TrackSort;
-  onStepSort: (field: SortField) => void;
+  onSortChange: (update: SortUpdate) => void;
   onReady?: (list: HTMLElement) => void;
   header: ReactNode;
   selectionHeaderLayout: SelectionHeaderLayout;
@@ -83,7 +83,7 @@ export function TrackList({
   source,
   filter,
   sort,
-  onStepSort,
+  onSortChange,
   onReady,
   header,
   selectionHeaderLayout,
@@ -385,33 +385,35 @@ export function TrackList({
         header
       )}
       <div
-        className="min-h-0 flex-1 scroll-pb-17 overflow-y-auto scroll-area-scrollbar scroll-mask-end"
+        className="min-h-0 flex-1 scroll-pb-17 overflow-y-auto scroll-area-scrollbar scroll-mask-end [container-type:scroll-state]"
         data-scroll-container
         onPointerDown={(event) => {
           if (isListBackgroundPointerDown(event)) dispatchSelection({ type: "clear" });
         }}
       >
         <div className="pb-17">
-          <table
-            className="w-full table-fixed border-separate border-spacing-0 px-4 select-none"
-            onClick={handleGridClick}
-            onDoubleClick={handleGridDoubleClick}
-            onDragStart={handleGridDragStart}
-            onPointerOver={showTruncatedText}
-            aria-multiselectable="true"
-            aria-rowcount={items.length + 1}
-            role="grid"
-          >
-            <caption className="sr-only">{caption}</caption>
-            <TrackListHead onStepSort={onStepSort} sort={sort} />
-            <TrackListBody
-              count={items.length}
-              onReady={onReady}
-              pinnedIndex={tabStopIndex}
-              ref={bodyRef}
-              renderRow={renderTrackRow}
-            />
-          </table>
+          {items.length > 0 && (
+            <table
+              className="w-full table-fixed border-separate border-spacing-0 px-4 select-none [@container_scroll-state(scrollable:y)]:pr-1.5"
+              onClick={handleGridClick}
+              onDoubleClick={handleGridDoubleClick}
+              onDragStart={handleGridDragStart}
+              onPointerOver={showTruncatedText}
+              aria-multiselectable="true"
+              aria-rowcount={items.length + 1}
+              role="grid"
+            >
+              <caption className="sr-only">{caption}</caption>
+              <TrackListHead onSortChange={onSortChange} sort={sort} />
+              <TrackListBody
+                count={items.length}
+                onReady={onReady}
+                pinnedIndex={tabStopIndex}
+                ref={bodyRef}
+                renderRow={renderTrackRow}
+              />
+            </table>
+          )}
           {children}
         </div>
       </div>
