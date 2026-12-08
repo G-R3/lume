@@ -75,7 +75,7 @@ export function TrackRowMenuItems({
         <>
           <DropdownMenuItem
             aria-keyshortcuts={keyShortcuts("playNext")}
-            className="h-6 pr-3 whitespace-nowrap [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
+            className="whitespace-nowrap"
             onClick={() => run({ kind: "playNext", target })}
           >
             <ArrowElbowDownRightIcon aria-hidden="true" />
@@ -84,14 +84,14 @@ export function TrackRowMenuItems({
           </DropdownMenuItem>
           <DropdownMenuItem
             aria-keyshortcuts={keyShortcuts("addToQueue")}
-            className="h-6 pr-3 whitespace-nowrap [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
+            className="whitespace-nowrap"
             onClick={() => run({ kind: "addToQueue", target })}
           >
             <ListPlusIcon aria-hidden="true" />
             Add to queue
             {shortcut("addToQueue")}
           </DropdownMenuItem>
-          <DropdownMenuSeparator className="mx-2 my-[5px]" />
+          <DropdownMenuSeparator />
         </>
       )}
       <MenuPrimitive.FilterProvider
@@ -117,7 +117,7 @@ export function TrackRowMenuItems({
         >
           <DropdownMenuSubTrigger
             aria-keyshortcuts={keyShortcuts("addToPlaylist")}
-            className="h-6 pr-[11px] whitespace-nowrap [&>svg]:text-inherit data-highlighted:[&>svg]:text-inherit"
+            className="whitespace-nowrap"
             onClick={() => {
               openedByClick.current = true;
               requestAnimationFrame(() => onPlaylistPickerOpenChange(true));
@@ -127,10 +127,7 @@ export function TrackRowMenuItems({
             <PlaylistIcon aria-hidden="true" />
             Add to playlist
           </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent
-            className="flex w-55 max-w-none flex-col inset-ring-0"
-            sideOffset={2}
-          >
+          <DropdownMenuSubContent className="flex w-55 max-w-none flex-col" sideOffset={2}>
             <PlaylistPicker
               onCreate={() => {
                 onClose();
@@ -147,27 +144,27 @@ export function TrackRowMenuItems({
       </MenuPrimitive.FilterProvider>
       <DropdownMenuItem
         aria-keyshortcuts={keyShortcuts("createPlaylist")}
-        className="h-6 pr-3 whitespace-nowrap [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
+        className="whitespace-nowrap"
         onClick={() => run({ kind: "createPlaylist", target })}
       >
         <PlusIcon aria-hidden="true" />
         New playlist
         {shortcut("createPlaylist")}
       </DropdownMenuItem>
-      <DropdownMenuSeparator className="mx-2 my-[5px]" />
+      <DropdownMenuSeparator />
       <DropdownMenuItem
         aria-keyshortcuts={keyShortcuts("like")}
-        className="h-6 pr-3 whitespace-nowrap [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
+        className="whitespace-nowrap"
         onClick={() => run({ kind: "like", target })}
       >
         {likes ? <HeartIcon aria-hidden="true" /> : <HeartBreakIcon aria-hidden="true" />}
         {likes ? "Like" : "Unlike"}
         {shortcut("like")}
       </DropdownMenuItem>
-      <DropdownMenuSeparator className="mx-2 my-[5px]" />
+      <DropdownMenuSeparator />
       <DropdownMenuItem
         aria-keyshortcuts={keyShortcuts("showDetails")}
-        className="h-6 pr-3 whitespace-nowrap [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
+        className="whitespace-nowrap"
         disabled={!onlyEntry}
         onClick={() => onlyEntry && run({ entry: onlyEntry, kind: "showDetails" })}
       >
@@ -177,7 +174,7 @@ export function TrackRowMenuItems({
       </DropdownMenuItem>
       <DropdownMenuItem
         aria-keyshortcuts={keyShortcuts("showInFolder")}
-        className="h-6 pr-3 whitespace-nowrap [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
+        className="whitespace-nowrap"
         disabled={!onlyEntry}
         onClick={() => onlyEntry && run({ entry: onlyEntry, kind: "showInFolder" })}
       >
@@ -187,10 +184,10 @@ export function TrackRowMenuItems({
       </DropdownMenuItem>
       {playlistTitle !== null && (
         <>
-          <DropdownMenuSeparator className="mx-2 my-[5px]" />
+          <DropdownMenuSeparator />
           <DropdownMenuItem
             aria-keyshortcuts={keyShortcuts("removeFromPlaylist")}
-            className="h-6 pr-3 whitespace-nowrap [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
+            className="whitespace-nowrap"
             onClick={() => run({ kind: "removeFromPlaylist", target })}
           >
             <MinusCircleIcon aria-hidden="true" />
@@ -208,7 +205,7 @@ export function TrackRowMenuItems({
 
   return (
     <DropdownMenuGroup>
-      <DropdownMenuLabel className="block h-6 max-w-72 truncate leading-6">
+      <DropdownMenuLabel className="block max-w-72 truncate leading-6">
         {target.entries[0].title}
       </DropdownMenuLabel>
       {items}

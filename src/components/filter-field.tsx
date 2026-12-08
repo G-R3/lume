@@ -91,7 +91,7 @@ export function FilterField({
 
 function FilterFieldHint({ clearsOnEscape }: { clearsOnEscape: boolean }) {
   return (
-    <Kbd aria-hidden="true" className="min-w-0 px-0 font-sans inset-ring-0">
+    <Kbd aria-hidden="true" className="h-auto min-w-0 px-0 tracking-normal inset-ring-0">
       {clearsOnEscape ? "esc" : <ShortcutKeys chord={GLOBAL_SHORTCUTS.focusFilter.chord} />}
     </Kbd>
   );

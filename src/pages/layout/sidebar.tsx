@@ -1,4 +1,3 @@
-import { ContextMenu } from "@base-ui/react/context-menu";
 import {
   DotsThreeIcon,
   GearIcon,
@@ -37,6 +36,7 @@ import { useScanningSources } from "@/lib/library-query";
 import { presentLibrarySources } from "@/lib/source-presentation";
 import { libraryRows, likedRows } from "@/lib/track-sort";
 import { cn } from "@/lib/utils";
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/components/ui/context-menu";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -58,13 +58,13 @@ export function AppSidebar() {
     <Sidebar className="bg-page group-data-[side=left]:border-r-0 md:absolute! md:h-auto!">
       <SidebarHeader className="h-12 shrink-0 p-0 [-webkit-app-region:drag]" />
 
-      <SidebarContent className="gap-3 pt-3 pb-2 scroll-area-scrollbar [scrollbar-width:auto]! [&::-webkit-scrollbar]:block!">
+      <SidebarContent className="gap-3 pt-3 pb-2">
         <SidebarGroup className="px-3 py-0">
           <SidebarGroupContent>
             <SidebarMenu className="gap-0.5">
               <SidebarMenuItem>
                 <SidebarMenuButton
-                  className="h-7.5 text-primary group-hover/menu-item:bg-raised [&_svg]:text-secondary data-active:[&_svg]:text-primary"
+                  className="[&_svg]:text-secondary data-active:[&_svg]:text-primary"
                   isActive={isTracks}
                   render={<Link to="/" />}
                 >
@@ -76,7 +76,7 @@ export function AppSidebar() {
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton
-                  className="h-7.5 text-primary group-hover/menu-item:bg-raised [&_svg]:text-secondary data-active:[&_svg]:text-primary"
+                  className="[&_svg]:text-secondary data-active:[&_svg]:text-primary"
                   isActive={isLiked}
                   render={<Link to="/liked" />}
                 >
@@ -127,7 +127,7 @@ export function AppSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton
               aria-keyshortcuts={ariaKeyShortcuts(GLOBAL_SHORTCUTS.openSettings.chord)}
-              className="h-7.5 text-primary group-hover/menu-item:bg-raised [&_span_svg]:size-3 [&_svg]:text-secondary"
+              className="[&_span_svg]:size-3 [&_svg]:text-secondary"
               onClick={() => openSettings("folders")}
             >
               <GearIcon aria-hidden="true" />
@@ -176,10 +176,7 @@ function PlaylistSidebarItem({
   });
 
   const menuItems = (
-    <DropdownMenuItem
-      className="h-6 pr-3 [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
-      onClick={() => setDeleteOpen(true)}
-    >
+    <DropdownMenuItem onClick={() => setDeleteOpen(true)}>
       <TrashIcon aria-hidden="true" />
       Delete playlist
     </DropdownMenuItem>
@@ -199,11 +196,11 @@ function PlaylistSidebarItem({
         layout: { duration: DURATION.move, ease: EASE.inOut },
       }}
     >
-      <ContextMenu.Root>
-        <ContextMenu.Trigger
+      <ContextMenu>
+        <ContextMenuTrigger
           render={
             <SidebarMenuButton
-              className="h-7.5 text-primary group-hover/menu-item:bg-raised data-drop-target:bg-accent-tint! data-drop-target:inset-ring data-drop-target:inset-ring-accent"
+              className="data-drop-target:bg-accent-tint! data-drop-target:inset-ring data-drop-target:inset-ring-accent"
               data-drop-target={isDropTarget ? "" : undefined}
               data-playlist-id={playlist.id}
               isActive={isActive}
@@ -216,7 +213,7 @@ function PlaylistSidebarItem({
             className="min-w-6 text-right group-hover/menu-item:invisible group-has-focus-visible/menu-item:invisible group-has-data-popup-open/menu-item:invisible"
             count={playlist.trackCount}
           />
-        </ContextMenu.Trigger>
+        </ContextMenuTrigger>
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
@@ -233,12 +230,10 @@ function PlaylistSidebarItem({
           >
             <DotsThreeIcon aria-hidden="true" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent className="inset-ring-0">{menuItems}</DropdownMenuContent>
+          <DropdownMenuContent>{menuItems}</DropdownMenuContent>
         </DropdownMenu>
-        <DropdownMenuContent className="inset-ring-0" side="right" sideOffset={0}>
-          {menuItems}
-        </DropdownMenuContent>
-      </ContextMenu.Root>
+        <ContextMenuContent>{menuItems}</ContextMenuContent>
+      </ContextMenu>
       <DeletePlaylistDialog
         focusAfterCancel={menuTriggerRef}
         focusAfterDelete={() =>

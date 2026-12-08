@@ -132,7 +132,7 @@ function TrackDragPreview({
     >
       <div className="flex h-7 items-center gap-1.5 rounded-lg bg-overlay pr-2.5 pl-[7px] shadow-menu">
         <TrackArtworkStack entries={entries} />
-        <span className="max-w-60 truncate text-body font-[510] text-primary" dir="auto">
+        <span className="max-w-60 truncate text-body font-medium text-primary" dir="auto">
           {entries.length === 1 ? entries[0].title : formatTrackCount(entries.length)}
         </span>
       </div>

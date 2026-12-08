@@ -1,7 +1,6 @@
-import { Radio } from "@base-ui/react/radio";
-import { RadioGroup } from "@base-ui/react/radio-group";
 import type { ThemePreference } from "@shared/ipc";
 import { THEME_PREFERENCES } from "@shared/schemas";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useThemePreference } from "@/lib/theme-query";
 import { cn } from "@/lib/utils";
 
@@ -38,8 +37,8 @@ export function AppearanceSettings() {
         value={theme ?? null}
       >
         {THEME_PREFERENCES.map((option) => (
-          <Radio.Root
-            className="group/theme flex w-38 shrink-0 cursor-pointer flex-col gap-2 rounded-lg"
+          <RadioGroupItem
+            className="group/theme flex w-38 shrink-0 flex-col gap-2 rounded-lg"
             key={option}
             value={option}
           >
@@ -60,7 +59,7 @@ export function AppearanceSettings() {
             <span className="text-center text-meta font-medium text-secondary group-data-checked/theme:text-primary">
               {THEME_LABELS[option]}
             </span>
-          </Radio.Root>
+          </RadioGroupItem>
         ))}
       </RadioGroup>
     </div>
