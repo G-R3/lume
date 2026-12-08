@@ -16,13 +16,13 @@ const buttonVariants = cva(
         secondary:
           "bg-control text-primary ring-[0.5px] ring-separator hover:not-data-disabled:bg-control-hover active:not-data-disabled:bg-control-pressed",
         ghost:
-          "text-secondary hover:not-data-disabled:bg-control focus-visible:-outline-offset-1 active:not-data-disabled:bg-control-pressed aria-pressed:text-primary data-popup-open:bg-selected data-popup-open:text-primary",
+          "text-secondary hover:not-data-disabled:bg-control focus-visible:-outline-offset-1 active:not-data-disabled:bg-control-pressed aria-pressed:text-primary aria-expanded:bg-selected aria-expanded:text-primary",
         toolbar:
-          "text-secondary hover:not-data-disabled:bg-control focus-visible:-outline-offset-1 active:not-data-disabled:bg-control-pressed aria-expanded:bg-selected aria-expanded:hover:not-data-disabled:bg-selected aria-pressed:bg-selected aria-pressed:hover:not-data-disabled:bg-selected aria-[current=page]:bg-selected aria-[current=page]:text-primary aria-[current=page]:hover:not-data-disabled:bg-selected data-popup-open:bg-selected data-popup-open:text-primary",
+          "text-secondary hover:not-data-disabled:bg-control focus-visible:-outline-offset-1 active:not-data-disabled:bg-control-pressed aria-expanded:bg-selected aria-expanded:hover:not-data-disabled:bg-selected aria-pressed:bg-selected aria-pressed:hover:not-data-disabled:bg-selected aria-[current=page]:bg-selected aria-[current=page]:text-primary aria-[current=page]:hover:not-data-disabled:bg-selected aria-expanded:text-primary",
         danger:
           "bg-danger font-semibold text-[#fff] hover:not-data-disabled:bg-danger-hover active:not-data-disabled:bg-danger-pressed",
         "row-action":
-          "text-secondary hover:not-data-disabled:bg-selected hover:not-data-disabled:text-primary focus-visible:-outline-offset-1 data-popup-open:bg-selected data-popup-open:text-primary",
+          "text-secondary hover:not-data-disabled:bg-selected hover:not-data-disabled:text-primary focus-visible:-outline-offset-1 aria-expanded:bg-selected aria-expanded:text-primary",
       },
       size: {
         default:

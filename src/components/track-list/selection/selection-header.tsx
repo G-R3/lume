@@ -220,7 +220,7 @@ function SelectionActions({
                 render={
                   <Button
                     aria-label="More actions for the selection"
-                    className="ring-0 data-popup-open:bg-control-pressed"
+                    className="ring-0 aria-expanded:bg-control-pressed"
                     size="icon-compact"
                   />
                 }

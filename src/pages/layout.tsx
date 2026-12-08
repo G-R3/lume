@@ -110,7 +110,7 @@ export function AppLayout() {
                   aria-controls="right-sidebar"
                   aria-expanded={rightSidebarOpen}
                   aria-label={rightSidebarOpen ? "Close right sidebar" : "Open right sidebar"}
-                  className="pointer-events-auto aria-expanded:bg-transparent aria-expanded:hover:not-data-disabled:bg-control [-webkit-app-region:no-drag]"
+                  className="pointer-events-auto aria-expanded:bg-transparent aria-expanded:text-secondary aria-expanded:hover:not-data-disabled:bg-control [-webkit-app-region:no-drag]"
                   onClick={toggleRightSidebar}
                   size="icon"
                   type="button"

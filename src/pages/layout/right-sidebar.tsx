@@ -395,7 +395,7 @@ function QueueRowMenu({ children, title }: { children: ReactNode; title: string 
         render={
           <Button
             aria-label={`More options for ${title}`}
-            className="absolute top-2 right-2 opacity-0 group-hover/menu-item:opacity-100 group-has-focus-visible/menu-item:opacity-100 hover:not-data-disabled:bg-track data-popup-open:bg-track data-popup-open:opacity-100"
+            className="absolute top-2 right-2 opacity-0 group-hover/menu-item:opacity-100 group-has-focus-visible/menu-item:opacity-100 hover:not-data-disabled:bg-track aria-expanded:bg-track data-popup-open:opacity-100"
             onMouseDown={(event) => event.preventDefault()}
             size="icon"
             static
