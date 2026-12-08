@@ -182,7 +182,7 @@ export const TrackRow = memo(function TrackRow({
         >
           <LikeButton
             className={cn(
-              "-my-1 -ml-1.25 aria-pressed:text-primary",
+              "-my-1 -ml-1.25 flex aria-pressed:text-primary",
               track.likedAt === null &&
                 "opacity-0 group-hover/track-row:opacity-100 group-focus-visible/track-row:opacity-100 group-has-focus-visible/track-row:opacity-100",
             )}
@@ -215,7 +215,7 @@ export const TrackRow = memo(function TrackRow({
               render={
                 <Button
                   aria-label={`More options for ${track.title}`}
-                  className="ml-auto flex opacity-0 group-hover/track-row:opacity-100 group-focus-visible/track-row:opacity-100 group-has-focus-visible/track-row:opacity-100 group-aria-selected/track-row:opacity-100 data-popup-open:opacity-100"
+                  className="ml-auto flex opacity-0 group-hover/track-row:opacity-100 group-focus-visible/track-row:opacity-100 group-has-focus-visible/track-row:opacity-100 group-aria-selected/track-row:opacity-100 data-popup-open:opacity-100 aria-expanded:bg-transparent aria-expanded:text-secondary"
                   onMouseDown={(event) => event.preventDefault()}
                   size="icon"
                   static
