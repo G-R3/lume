@@ -71,7 +71,7 @@ function TrackDetailsContent({ track }: { track: Track }) {
       <div className="flex flex-col items-start gap-2 border-t border-separator pt-4">
         <p className="text-meta wrap-anywhere text-secondary select-text">{file?.displayPath}</p>
         <Button
-          className="pr-3 pl-2.5"
+          className="pr-3 pl-2.5 text-meta"
           onClick={() => showTrackInFolder(track)}
           size="compact"
           type="button"
