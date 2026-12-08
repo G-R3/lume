@@ -35,6 +35,8 @@ export function transition(
   switch (command.type) {
     case "setShuffleEnabled":
       return setShuffleEnabled(state, command.enabled, context.random);
+    case "setRepeat":
+      return state.repeat === command.repeat ? state : { ...state, repeat: command.repeat };
     case "selectSourceEntry":
       return selectSourceEntry(state, command, context.availableTrackIds);
     case "enqueueTracks":
@@ -48,7 +50,7 @@ export function transition(
     case "clearManualQueue":
       return state.manualQueue.length > 0 ? { ...state, manualQueue: [] } : state;
     case "next":
-      return next(state, context.availableTrackIds);
+      return next(state, context);
     case "previous":
       return previous(state, context.availableTrackIds);
     case "playbackStarted":
@@ -118,6 +120,7 @@ function startSession(
     sourceEntries: [...entries],
     sourcePosition: { kind: "entry", sourceEntryId: startEntry.sourceEntryId },
     shuffleEnabled: command.shuffled,
+    repeat: previous?.repeat ?? "off",
     playback: playItem(startItem, "source-step", command.paused ? "paused" : "playing"),
     manualQueue: previous?.manualQueue ?? [],
     sourceQueue: command.shuffled
@@ -212,7 +215,8 @@ function placeInManualQueue(
   return position === "start" ? [...items, ...manualQueue] : [...manualQueue, ...items];
 }
 
-function next(state: QueueState, availableTrackIds: ReadonlySet<number>): QueueState {
+function next(state: QueueState, context: QueueContext): QueueState {
+  const { availableTrackIds } = context;
   const previousSourceItems = historyWithCurrent(state);
   const manualIndex = state.manualQueue.findIndex((item) => availableTrackIds.has(item.trackId));
 
@@ -242,15 +246,42 @@ function next(state: QueueState, availableTrackIds: ReadonlySet<number>): QueueS
     };
   }
 
+  const history = [...previousSourceItems, ...state.sourceQueue];
+
+  return (
+    (state.repeat === "all" && startSourceAgain(state, history, context)) || {
+      ...state,
+      playback:
+        state.playback.kind === "active"
+          ? { kind: "stopped", lastPlayed: state.playback.current }
+          : state.playback,
+      manualQueue: [],
+      previousSourceItems: history,
+      sourceQueue: [],
+    }
+  );
+}
+
+function startSourceAgain(
+  state: QueueState,
+  history: readonly QueueItem[],
+  { availableTrackIds, random }: QueueContext,
+): QueueState | null {
+  const entries = state.shuffleEnabled ? random.shuffle(state.sourceEntries) : state.sourceEntries;
+  const startIndex = entries.findIndex((entry) => availableTrackIds.has(entry.trackId));
+
+  if (startIndex === -1) return null;
+
+  const items = createSourceItems(state, entries, sourceIdentity(state.source), state.sessionId);
+
   return {
     ...state,
-    playback:
-      state.playback.kind === "active"
-        ? { kind: "stopped", lastPlayed: state.playback.current }
-        : state.playback,
+    sourcePosition: { kind: "entry", sourceEntryId: entries[startIndex].sourceEntryId },
+    playback: playItem(items[startIndex], "source-step"),
     manualQueue: [],
-    previousSourceItems: [...previousSourceItems, ...state.sourceQueue],
-    sourceQueue: [],
+    previousSourceItems: [...history, ...items.slice(0, startIndex)],
+    sourceQueue: items.slice(startIndex + 1),
+    suppressedSourceEntryIds: [],
   };
 }
 

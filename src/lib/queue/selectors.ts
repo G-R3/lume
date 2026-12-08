@@ -41,6 +41,8 @@ export function selectCanGoNext(state: QueueState | null, availableTrackIds: Rea
   return (
     state.manualQueue.length > 0 ||
     state.sourceQueue.length > 0 ||
-    (current !== null && !availableTrackIds.has(current.trackId))
+    (current !== null && !availableTrackIds.has(current.trackId)) ||
+    (state.repeat === "all" &&
+      state.sourceEntries.some((entry) => availableTrackIds.has(entry.trackId)))
   );
 }

@@ -1,5 +1,11 @@
 import type { TrackSort } from "../track-sort";
-import type { PlayableSource, QueueLane, SourceEntry, SourceIdentity } from "./model";
+import type {
+  PlayableSource,
+  QueueLane,
+  RepeatMode,
+  SourceEntry,
+  SourceIdentity,
+} from "./model";
 
 export type QueueRandom = {
   shuffle: (entries: readonly SourceEntry[]) => SourceEntry[];
@@ -31,6 +37,7 @@ export type QueueCommand =
       paused?: boolean;
     }
   | { type: "setShuffleEnabled"; enabled: boolean }
+  | { type: "setRepeat"; repeat: RepeatMode }
   | {
       type: "selectSourceEntry";
       source: SourceIdentity;

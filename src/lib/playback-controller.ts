@@ -5,7 +5,7 @@ import { createCoalescingWriter } from "@/lib/coalescing-writer";
 import type { AudioEvent, PlaybackRequest } from "@/lib/playback-media";
 import { shuffleEntries } from "@/lib/fisher-yates";
 import type { QueueCommand, QueuePosition, QueueRandom, SessionSource } from "@/lib/queue/commands";
-import type { QueueState } from "@/lib/queue/model";
+import type { QueueState, RepeatMode } from "@/lib/queue/model";
 import { parseQueueSession, serializeQueueSession } from "@/lib/queue/persistence";
 import { selectCurrentItem, selectPlaybackIntent } from "@/lib/queue/selectors";
 import { selectsWithinShuffledSession } from "@/lib/queue/shuffle";
@@ -640,6 +640,7 @@ export function createPlaybackController(dependencies: {
 
       if (snapshot.queue) persist(snapshot.queue, dependencies.audio.readLivePosition());
     }),
+    setRepeat: userCommand((repeat: RepeatMode) => dispatch({ type: "setRepeat", repeat })),
     setShuffleEnabled: userCommand((enabled: boolean) => {
       if (!snapshot.queue || snapshot.queue.shuffleEnabled === enabled) return;
       dispatch({ type: "setShuffleEnabled", enabled });

@@ -959,6 +959,31 @@ function fruitLibrary(extra: Track[] = []): MusicLibrary {
   };
 }
 
+it("plays the source from its first track when the last one ends with repeat all on", async () => {
+  const playback = await createReadyPlayback({
+    kind: "library",
+    sources: [],
+    playlists: [],
+    tracks: [track(1), track(2)],
+  });
+
+  playback.controller.playSourceEntry(tracksView([1, 2], null), 2);
+  playback.controller.setRepeat("all");
+
+  const last = playback.requests.at(-1);
+
+  if (!last) throw new Error("Expected the last track to load");
+  playback.controller.handleAudioEvent({
+    type: "ended",
+    requestId: last.requestId,
+    queueItemId: last.queueItemId,
+  });
+
+  expect(selectCurrentItem(playback.controller.getSnapshot().queue)?.trackId).toBe(1);
+  expect(playback.requests.at(-1)).toMatchObject({ shouldPlay: true, position: 0 });
+  expect(selectPlaybackIntent(playback.controller.getSnapshot().queue)).toBe("playing");
+});
+
 function trackIds(entries: readonly { trackId: number }[] | undefined) {
   return entries?.map((entry) => entry.trackId);
 }
