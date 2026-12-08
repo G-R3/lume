@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { ariaKeyShortcuts } from "@/lib/keyboard-shortcuts";
+import { ariaKeyShortcuts, listShortcuts } from "@/lib/keyboard-shortcuts";
 import {
   listSelectionShortcuts,
   matchSelectionShortcut,
@@ -144,5 +144,15 @@ describe("the shortcut list in Settings", () => {
     const labels = listSelectionShortcuts(isMac).map((shortcut) => shortcut.label);
 
     expect(labels.slice(-2)).toEqual(["Show details", label]);
+  });
+
+  it("lists every chord once across its groups", () => {
+    const chords = [
+      ...listShortcuts("Playback"),
+      ...listShortcuts("Library and window"),
+      ...listSelectionShortcuts(true),
+    ].map((shortcut) => ariaKeyShortcuts(shortcut.chord, true));
+
+    expect(new Set(chords).size).toBe(chords.length);
   });
 });
