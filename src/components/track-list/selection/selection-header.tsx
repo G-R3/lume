@@ -235,7 +235,7 @@ function SelectionActions({
             More actions for the selection
           </TooltipContent>
         </Tooltip>
-        <DropdownMenuContent align="end" className="max-w-none inset-ring-0" finalFocus>
+        <DropdownMenuContent align="end" className="max-w-none" finalFocus>
           {canQueue && (
             <>
               <MenuItem action="playNext" label="Play next" onClick={() => onAction("playNext")} />
@@ -252,7 +252,7 @@ function SelectionActions({
             label={allLiked ? "Unlike" : "Like"}
             onClick={() => onAction("like")}
           />
-          <DropdownMenuSeparator className="mx-2 my-[5px]" />
+          <DropdownMenuSeparator />
           <MenuItem
             action="createPlaylist"
             label={`New playlist from ${formatTrackCount(count)}…`}
@@ -260,7 +260,7 @@ function SelectionActions({
           />
           {playlistTitle !== null && (
             <>
-              <DropdownMenuSeparator className="mx-2 my-[5px]" />
+              <DropdownMenuSeparator />
               <MenuItem
                 action="removeFromPlaylist"
                 label={`Remove from ${playlistTitle}`}
@@ -370,7 +370,7 @@ function MenuItem({
   return (
     <DropdownMenuItem
       aria-keyshortcuts={ariaKeyShortcuts(SELECTION_CHORDS[action])}
-      className="h-6 pr-3 whitespace-nowrap"
+      className="whitespace-nowrap"
       onClick={onClick}
       variant={variant}
     >

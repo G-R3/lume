@@ -60,10 +60,7 @@ export function SearchPanel({
       }}
       open={open}
     >
-      <DialogContent
-        aria-label="Search"
-        className="top-33 max-h-[calc(100vh-164px)] w-140 translate-y-0 bg-overlay p-0 inset-ring-0 surface-overlay"
-      >
+      <DialogContent aria-label="Search" className="max-h-[calc(100vh-164px)] w-140">
         <SearchPanelContent
           onClose={onClose}
           onQueryChange={onQueryChange}

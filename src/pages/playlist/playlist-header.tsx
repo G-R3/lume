@@ -141,18 +141,12 @@ function PlaylistMenu({
         >
           <DotsThreeIcon aria-hidden="true" className="size-3.5" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="inset-ring-0">
-          <DropdownMenuItem
-            className="h-6 pr-3 [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
-            onClick={() => setEditOpen(true)}
-          >
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => setEditOpen(true)}>
             <PencilSimpleIcon aria-hidden="true" />
             Edit details…
           </DropdownMenuItem>
-          <DropdownMenuItem
-            className="h-6 pr-3 [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
-            onClick={() => setDeleteOpen(true)}
-          >
+          <DropdownMenuItem onClick={() => setDeleteOpen(true)}>
             <TrashIcon aria-hidden="true" />
             Delete playlist
           </DropdownMenuItem>

@@ -48,7 +48,7 @@ function TrackDetailsContent({ track }: { track: Track }) {
   }).data;
 
   return (
-    <SidebarContent className="gap-4 px-5 pb-5 scroll-area-scrollbar [scrollbar-width:auto]! [&::-webkit-scrollbar]:block!">
+    <SidebarContent className="gap-4 px-5 pb-5">
       <TrackArtwork artworkUrl={track.artworkUrl} className="size-70 rounded-lg" />
       <div className="flex flex-col gap-0.5">
         <h3 className="text-heading font-semibold text-primary" dir="auto">

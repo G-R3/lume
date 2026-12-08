@@ -1,10 +1,10 @@
-import { ContextMenu } from "@base-ui/react/context-menu";
 import { DotsThreeIcon } from "@phosphor-icons/react";
 import { memo, useState } from "react";
 import type { Track } from "@shared/library";
 import { LikeButton } from "@/components/like-button";
 import { PlaybackPhaseIcon, TrackArtwork } from "@/components/track-artwork";
 import { Button } from "@/components/ui/button";
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/components/ui/context-menu";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -92,8 +92,8 @@ export const TrackRow = memo(function TrackRow({
   const metadataColor = track.available ? "text-secondary" : "text-disabled";
 
   return (
-    <ContextMenu.Root {...menuProps("context")}>
-      <ContextMenu.Trigger
+    <ContextMenu {...menuProps("context")}>
+      <ContextMenuTrigger
         render={
           <tr
             aria-current={isActive ? "true" : undefined}
@@ -178,7 +178,7 @@ export const TrackRow = memo(function TrackRow({
                 >
                   <DotsThreeIcon aria-hidden="true" />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="max-w-80 inset-ring-0" finalFocus>
+                <DropdownMenuContent align="end" className="max-w-80" finalFocus>
                   {menuItems}
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -220,10 +220,10 @@ export const TrackRow = memo(function TrackRow({
         <td className={cn("pr-2 pl-4 text-right text-body tabular-nums", metadataColor)}>
           {formatDuration(track.duration)}
         </td>
-      </ContextMenu.Trigger>
-      <DropdownMenuContent className="max-w-80 inset-ring-0" finalFocus side="right" sideOffset={0}>
+      </ContextMenuTrigger>
+      <ContextMenuContent className="max-w-80" finalFocus>
         {menuItems}
-      </DropdownMenuContent>
-    </ContextMenu.Root>
+      </ContextMenuContent>
+    </ContextMenu>
   );
 });

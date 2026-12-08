@@ -3,52 +3,55 @@ import { Slider as SliderPrimitive } from "@base-ui/react/slider";
 import { cn } from "@/lib/utils";
 
 function Slider<Value extends number | readonly number[]>({
-  className,
-  defaultValue,
-  value,
-  min = 0,
-  max = 100,
   ...props
 }: SliderPrimitive.Root.Props<Value>) {
-  const thumbCount = Array.isArray(value)
-    ? value.length
-    : Array.isArray(defaultValue)
-      ? defaultValue.length
-      : 1;
+  return <SliderPrimitive.Root data-slot="slider" {...props} />;
+}
 
+function SliderControl({ className, ...props }: SliderPrimitive.Control.Props) {
   return (
-    <SliderPrimitive.Root
-      className={cn("data-horizontal:w-full data-vertical:h-full", className)}
-      data-slot="slider"
-      defaultValue={defaultValue}
-      value={value}
-      min={min}
-      max={max}
-      thumbAlignment="edge"
+    <SliderPrimitive.Control
+      data-slot="slider-control"
+      className={cn(
+        "group/slider relative flex h-4 cursor-pointer touch-none items-center data-disabled:cursor-default data-disabled:opacity-disabled",
+        className,
+      )}
       {...props}
-    >
-      <SliderPrimitive.Control className="relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-horizontal:-my-1.5 data-horizontal:min-h-6 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col">
-        <SliderPrimitive.Track
-          data-slot="slider-track"
-          className="relative grow overflow-hidden rounded-lg bg-selected select-none data-horizontal:h-1 data-horizontal:w-full data-vertical:h-full data-vertical:w-1"
-        >
-          <SliderPrimitive.Indicator
-            data-slot="slider-range"
-            className="bg-inverse select-none data-horizontal:h-full data-vertical:w-full"
-          />
-        </SliderPrimitive.Track>
-        {Array.from({ length: thumbCount }, (_, index) => (
-          <SliderPrimitive.Thumb
-            aria-label={props["aria-label"]}
-            data-slot="slider-thumb"
-            index={index}
-            key={index}
-            className="relative block size-3 shrink-0 rounded-lg border border-focus bg-inverse ring-focus ring-offset-1 ring-offset-page transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-2 has-focus-visible:ring-2 active:ring-2 disabled:pointer-events-none disabled:opacity-50"
-          />
-        ))}
-      </SliderPrimitive.Control>
-    </SliderPrimitive.Root>
+    />
   );
 }
 
-export { Slider };
+function SliderTrack({ className, ...props }: SliderPrimitive.Track.Props) {
+  return (
+    <SliderPrimitive.Track
+      data-slot="slider-track"
+      className={cn("relative h-1 w-full overflow-hidden rounded-xs bg-track", className)}
+      {...props}
+    />
+  );
+}
+
+function SliderIndicator({ className, ...props }: SliderPrimitive.Indicator.Props) {
+  return (
+    <SliderPrimitive.Indicator
+      data-slot="slider-indicator"
+      className={cn("h-full rounded-xs bg-inverse", className)}
+      {...props}
+    />
+  );
+}
+
+function SliderThumb({ className, ...props }: SliderPrimitive.Thumb.Props) {
+  return (
+    <SliderPrimitive.Thumb
+      data-slot="slider-thumb"
+      className={cn(
+        "absolute size-3 rounded-full bg-inverse-hover opacity-0 group-hover/slider:not-data-disabled:opacity-100 has-focus-visible:opacity-100 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus data-dragging:opacity-100 [&_input]:outline-none",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack };

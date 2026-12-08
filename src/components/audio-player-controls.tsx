@@ -1,4 +1,3 @@
-import { Slider } from "@base-ui/react/slider";
 import {
   PauseIcon,
   PlayIcon,
@@ -13,6 +12,13 @@ import { useState } from "react";
 import type { Track } from "@shared/library";
 import { TrackArtwork } from "@/components/track-artwork";
 import { Button } from "@/components/ui/button";
+import {
+  Slider,
+  SliderControl,
+  SliderIndicator,
+  SliderThumb,
+  SliderTrack,
+} from "@/components/ui/slider";
 import { usePlayback, usePlaybackTime } from "@/hooks/use-playback";
 import { pausesOnToggle } from "@/lib/playback-phase";
 import { formatArtists } from "@/lib/format-artist";
@@ -116,7 +122,7 @@ export function AudioPlayerControls() {
             <SpeakerHighIcon aria-hidden="true" />
           )}
         </Button>
-        <Slider.Root
+        <Slider
           aria-label="Volume"
           className="w-25"
           data-slot="player-volume"
@@ -129,16 +135,13 @@ export function AudioPlayerControls() {
           thumbAlignment="center"
           value={playback.isMuted ? 0 : playback.volume}
         >
-          <Slider.Control className="group/volume relative flex h-4 cursor-pointer touch-none items-center">
-            <Slider.Track className="relative h-1 w-full overflow-hidden rounded-xs bg-track">
-              <Slider.Indicator className="h-full rounded-xs bg-(--color-text-secondary)" />
-            </Slider.Track>
-            <Slider.Thumb
-              aria-label="Volume"
-              className="absolute size-3 rounded-full bg-inverse-hover opacity-0 group-hover/volume:opacity-100 has-focus-visible:opacity-100 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus data-dragging:opacity-100 [&_input]:outline-none"
-            />
-          </Slider.Control>
-        </Slider.Root>
+          <SliderControl>
+            <SliderTrack>
+              <SliderIndicator className="bg-(--color-text-secondary)" />
+            </SliderTrack>
+            <SliderThumb aria-label="Volume" />
+          </SliderControl>
+        </Slider>
       </div>
     </header>
   );
@@ -220,7 +223,7 @@ function PlayerProgress() {
         {elapsed}
       </span>
       {playback.activeTrack ? (
-        <Slider.Root
+        <Slider
           aria-label="Playback position in seconds"
           className="min-w-0 flex-1"
           data-slot="player-seek"
@@ -238,13 +241,12 @@ function PlayerProgress() {
           thumbAlignment="edge"
           value={displayedTime}
         >
-          <Slider.Control className="group/seek relative flex h-3.5 cursor-pointer touch-none items-center data-disabled:cursor-default data-disabled:opacity-disabled">
-            <Slider.Track className="relative h-1 w-full overflow-hidden rounded-xs bg-track">
-              <Slider.Indicator className="h-full rounded-xs bg-inverse" />
-            </Slider.Track>
-            <Slider.Thumb
+          <SliderControl className="h-3.5">
+            <SliderTrack>
+              <SliderIndicator />
+            </SliderTrack>
+            <SliderThumb
               aria-label="Playback position in seconds"
-              className="absolute size-3 rounded-full bg-inverse-hover opacity-0 group-hover/seek:not-data-disabled:opacity-100 has-focus-visible:opacity-100 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus data-dragging:opacity-100 [&_input]:outline-none"
               onKeyDown={(event) => {
                 if (playback.duration <= 0) return;
 
@@ -268,8 +270,8 @@ function PlayerProgress() {
                 setPreviewTime(null);
               }}
             />
-          </Slider.Control>
-        </Slider.Root>
+          </SliderControl>
+        </Slider>
       ) : (
         <span className="h-1 min-w-0 flex-1 rounded-xs bg-track" data-slot="player-idle-progress" />
       )}

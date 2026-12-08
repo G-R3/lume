@@ -72,14 +72,14 @@ export function SortMenu({
           shown={sortFieldInfo(sort.field).label}
         />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="max-w-none inset-ring-0" finalFocus>
+      <DropdownMenuContent align="end" className="max-w-none" finalFocus>
         <DropdownMenuRadioGroup value={sort.field}>
           {SORT_FIELDS.map((option) => {
             const isSorted = sort.field === option.field;
 
             return (
               <DropdownMenuRadioItem
-                className="h-6 gap-1.5 pr-2 whitespace-nowrap [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit [&>[data-slot=dropdown-menu-radio-item-indicator]]:hidden"
+                className="gap-1.5 pr-2 whitespace-nowrap [&>[data-slot=dropdown-menu-radio-item-indicator]]:hidden"
                 closeOnClick
                 key={option.field}
                 onClick={() => onStepSort(option.field)}

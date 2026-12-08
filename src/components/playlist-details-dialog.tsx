@@ -169,7 +169,7 @@ export function PlaylistDetailsDialog({
       open={open}
     >
       <DialogContent
-        className="top-33 w-120 translate-y-0 bg-overlay p-0 inset-ring-0 surface-overlay"
+        className="w-120"
         finalFocus={
           mode.kind === "edit"
             ? undefined

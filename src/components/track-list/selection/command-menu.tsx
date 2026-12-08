@@ -87,10 +87,7 @@ export function CommandMenu({
       }}
       open={state.kind === "open"}
     >
-      <DialogContent
-        aria-label="Command menu"
-        className="top-33 max-h-[calc(100vh-164px)] w-140 translate-y-0 bg-overlay p-0 inset-ring-0 surface-overlay"
-      >
+      <DialogContent aria-label="Command menu" className="max-h-[calc(100vh-164px)] w-140">
         {shown && (
           <CommandMenuPanel
             canQueue={canQueue}

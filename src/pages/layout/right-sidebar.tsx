@@ -1,10 +1,9 @@
-import { ContextMenu } from "@base-ui/react/context-menu";
-import { Tabs } from "@base-ui/react/tabs";
 import { BackspaceIcon, DotsThreeIcon } from "@phosphor-icons/react";
 import { type ReactNode, type Ref, useRef, useState } from "react";
 import type { Track } from "@shared/library";
 import { TrackArtwork } from "@/components/track-artwork";
 import { Button } from "@/components/ui/button";
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/components/ui/context-menu";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,6 +21,7 @@ import {
   SidebarMenu,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePlayback } from "@/hooks/use-playback";
 import { useMusicLibrary } from "@/hooks/use-music-library";
 import { formatArtists } from "@/lib/format-artist";
@@ -75,7 +75,7 @@ export function RightSidebar({
       style={style}
     >
       {open && (
-        <Tabs.Root
+        <Tabs
           className="flex min-h-0 flex-1 flex-col"
           onValueChange={(value) => {
             if (isRightSidebarTab(value)) onTabChange(value);
@@ -83,25 +83,21 @@ export function RightSidebar({
           value={tab}
         >
           <SidebarHeader className="h-16 shrink-0 flex-row items-start p-0 px-5 pt-5 [-webkit-app-region:drag]">
-            <Tabs.List className="flex gap-1 [-webkit-app-region:no-drag]">
+            <TabsList className="[-webkit-app-region:no-drag]">
               {TABS.map(({ id, label }) => (
-                <Tabs.Tab
-                  className="flex h-7 cursor-pointer items-center rounded-full px-3 text-meta font-medium text-secondary hover:text-primary data-active:bg-control data-active:text-primary"
-                  key={id}
-                  value={id}
-                >
+                <TabsTrigger key={id} value={id}>
                   {label}
-                </Tabs.Tab>
+                </TabsTrigger>
               ))}
-            </Tabs.List>
+            </TabsList>
           </SidebarHeader>
           <SidebarPlaybackNotices />
           {TABS.map(({ Content, id }) => (
-            <Tabs.Panel className="flex min-h-0 flex-1 flex-col" key={id} value={id}>
+            <TabsContent className="flex min-h-0 flex-1 flex-col" key={id} value={id}>
               <Content />
-            </Tabs.Panel>
+            </TabsContent>
           ))}
-        </Tabs.Root>
+        </Tabs>
       )}
     </Sidebar>
   );
@@ -181,10 +177,7 @@ function QueuePanel() {
       <p className="sr-only" role="status">
         {queueNotice}
       </p>
-      <SidebarContent
-        className="gap-4 pb-2 scroll-area-scrollbar [scrollbar-width:auto]! [&::-webkit-scrollbar]:block!"
-        onPointerOver={showTruncatedText}
-      >
+      <SidebarContent className="gap-4 pb-2" onPointerOver={showTruncatedText}>
         {!queue ? (
           <div className="flex flex-col gap-1 px-5">
             <p className="text-body font-medium text-primary">Nothing queued</p>
@@ -322,25 +315,17 @@ function QueueRow({
   const unavailable = !track?.available;
 
   const menuItems = (
-    <DropdownMenuItem
-      className="h-6 pr-3 [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
-      onClick={onRemove}
-    >
+    <DropdownMenuItem onClick={onRemove}>
       Remove from queue
-      <DropdownMenuShortcut
-        aria-hidden="true"
-        className="flex pl-2 font-sans text-body tracking-[0.04em]"
-      >
+      <DropdownMenuShortcut aria-hidden="true">
         <BackspaceIcon className="size-3" weight="bold" />
       </DropdownMenuShortcut>
     </DropdownMenuItem>
   );
 
   return (
-    <ContextMenu.Root>
-      <ContextMenu.Trigger
-        render={<SidebarMenuItem className="-mx-2 rounded-lg hover:bg-raised" />}
-      >
+    <ContextMenu>
+      <ContextMenuTrigger render={<SidebarMenuItem className="-mx-2 rounded-lg hover:bg-raised" />}>
         <button
           aria-disabled={unavailable}
           aria-label={unavailable ? `${title} unavailable` : `Play ${title} now`}
@@ -352,11 +337,9 @@ function QueueRow({
           <QueueTrack item={item} track={track} />
         </button>
         <QueueRowMenu title={title}>{menuItems}</QueueRowMenu>
-      </ContextMenu.Trigger>
-      <DropdownMenuContent className="inset-ring-0" side="right" sideOffset={0}>
-        {menuItems}
-      </DropdownMenuContent>
-    </ContextMenu.Root>
+      </ContextMenuTrigger>
+      <ContextMenuContent>{menuItems}</ContextMenuContent>
+    </ContextMenu>
   );
 }
 
@@ -422,9 +405,7 @@ function QueueRowMenu({ children, title }: { children: ReactNode; title: string 
       >
         <DotsThreeIcon aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="inset-ring-0">
-        {children}
-      </DropdownMenuContent>
+      <DropdownMenuContent align="end">{children}</DropdownMenuContent>
     </DropdownMenu>
   );
 }

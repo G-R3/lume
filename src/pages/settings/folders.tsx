@@ -162,21 +162,14 @@ function FolderRow({ folder }: { folder: FolderPresentation }) {
         >
           <DotsThreeIcon aria-hidden="true" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="inset-ring-0">
+        <DropdownMenuContent align="end">
           {folder.scanLabel === "Rescan" && (
-            <DropdownMenuItem
-              className="h-6 pr-3 [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
-              disabled={scanning}
-              onClick={onRescan}
-            >
+            <DropdownMenuItem disabled={scanning} onClick={onRescan}>
               <ArrowClockwiseIcon aria-hidden="true" />
               Rescan
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem
-            className="h-6 pr-3 [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
-            onClick={onForget}
-          >
+          <DropdownMenuItem onClick={onForget}>
             <FolderMinusIcon aria-hidden="true" />
             Forget folder
           </DropdownMenuItem>

@@ -50,11 +50,8 @@ export function DuplicateTracksDialog({
         if (!nextOpen) onExited();
       }}
     >
-      <AlertDialogContent
-        className="top-33 translate-y-0 bg-overlay p-0 inset-ring-0 surface-overlay"
-        initialFocus={primaryRef}
-      >
-        <AlertDialogHeader className="gap-1.5 px-5 pt-5 pb-0">
+      <AlertDialogContent initialFocus={primaryRef}>
+        <AlertDialogHeader>
           <AlertDialogTitle>Add to {destination.title}?</AlertDialogTitle>
           <AlertDialogDescription className="leading-4.5">
             {describeDuplicates(duplicates, target, destination.title)}
@@ -62,7 +59,7 @@ export function DuplicateTracksDialog({
           <FieldError>{error}</FieldError>
         </AlertDialogHeader>
 
-        <AlertDialogFooter className="rounded-none border-t-0 bg-transparent px-5 pt-6 pb-5">
+        <AlertDialogFooter>
           <AlertDialogCancel
             className="h-7 ring-[0.5px] ring-separator inset-ring-0"
             disabled={isAdding}
