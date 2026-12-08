@@ -19,8 +19,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useSidebar } from "@/components/ui/sidebar";
 import { usePlayback } from "@/hooks/use-playback";
-import { formatTotalDuration } from "@/lib/format-duration";
-import { formatTrackCount } from "@/lib/format-track-count";
+import { formatTrackTotal, sumTrackSeconds } from "@/lib/format-track-total";
 import { playlistCover } from "@/lib/playlist-cover";
 import { sessionSource } from "@/lib/queue/source";
 import type { TrackRow, TrackSort } from "@/lib/track-sort";
@@ -46,21 +45,28 @@ export function PlaylistHeader({
   filter,
   items,
   playlist,
+  rows,
   sort,
   trackArtworkUrls,
 }: {
   filter: string | null;
   items: readonly TrackRow[];
   playlist: PlaylistDetails;
+  rows: readonly TrackRow[];
   sort: TrackSort;
   trackArtworkUrls: readonly (string | null)[];
 }) {
   const playback = usePlayback();
 
   const source = { kind: "playlist", playlistId: playlist.id, title: playlist.title } as const;
-  const trackCount = filter === null ? playlist.tracks.length : items.length;
-  const showsCount = filter !== null || trackCount > 0;
+  const isFiltering = filter !== null && items.length > 0;
   const canPlay = playback.isInitialized && items.some((item) => item.track.available);
+
+  const totalText = formatTrackTotal({
+    filter: isFiltering ? { matchedCount: items.length } : undefined,
+    seconds: sumTrackSeconds(rows.map((row) => row.track)),
+    trackCount: rows.length,
+  });
 
   return (
     <header className="flex shrink-0 items-start gap-5 px-6 pt-1 pb-6">
@@ -77,17 +83,13 @@ export function PlaylistHeader({
             {playlist.description}
           </p>
         )}
-        {showsCount && (
-          <p className="text-body/4.5 text-secondary tabular-nums">
-            {formatTrackCount(trackCount)}
-            {" · "}
-            {formatTotalDuration(items.map((item) => item.track))}
-          </p>
-        )}
+        <p className="text-body/4.5 text-secondary tabular-nums">{totalText}</p>
         <div aria-label="Playback actions" className="mt-auto flex items-center gap-2" role="group">
           <Button
             disabled={!canPlay}
-            onClick={() => playback.playSource(sessionSource(source, items, filter, sort))}
+            onClick={() =>
+              playback.playSource(sessionSource(source, items, filter, sort))
+            }
             type="button"
             variant="primary"
           >
@@ -102,7 +104,9 @@ export function PlaylistHeader({
           <Button
             aria-label="Shuffle play"
             disabled={!canPlay}
-            onClick={() => playback.shufflePlay(sessionSource(source, items, filter, sort))}
+            onClick={() =>
+              playback.shufflePlay(sessionSource(source, items, filter, sort))
+            }
             type="button"
           >
             <ShuffleAngularIcon aria-hidden="true" className="size-3.5" data-icon="inline-start" />

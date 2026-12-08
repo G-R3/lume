@@ -69,6 +69,7 @@ export function PlaylistContent({ playlist }: { playlist: PlaylistDetails }) {
       filter={filter?.normalizedText ?? null}
       items={items}
       playlist={playlist}
+      rows={sorted}
       sort={sort}
       trackArtworkUrls={rows.map((row) => row.track.artworkUrl)}
     />

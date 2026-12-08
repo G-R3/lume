@@ -9,8 +9,7 @@ import { SELECTION_CHORDS } from "@/components/track-list/selection/selection-sh
 import { TrackPageHeader } from "@/components/track-page-header";
 import { useMinuteClock } from "@/hooks/use-minute-clock";
 import { useMusicLibrary } from "@/hooks/use-music-library";
-import { formatTotalDuration } from "@/lib/format-duration";
-import { formatTrackCount } from "@/lib/format-track-count";
+import { formatTrackTotal, sumTrackSeconds } from "@/lib/format-track-total";
 import { ariaKeyShortcuts } from "@/lib/keyboard-shortcuts";
 import { useScanningSources } from "@/lib/library-query";
 import { presentLibrarySources } from "@/lib/source-presentation";
@@ -45,7 +44,12 @@ export function LikedPage() {
 
   const sorted = sortRows(LIKED, liked, sort);
   const items = filter ? sorted.filter((row) => matchesTrackFilter(row.track, filter)) : sorted;
-  const unavailableCount = items.filter((row) => !row.track.available).length;
+
+  const totalText = formatTrackTotal({
+    filter: filter ? { matchedCount: items.length } : undefined,
+    seconds: sumTrackSeconds(liked.map((row) => row.track)),
+    trackCount: liked.length,
+  });
 
   const clearFilter = () => {
     setFilterText("");
@@ -64,12 +68,9 @@ export function LikedPage() {
             sort={{ onStepSort: stepSort, sort }}
             title="Liked"
           >
-            <p className="truncate text-body/4.5 text-secondary tabular-nums">
-              {formatTrackCount(items.length)}
-              {" · "}
-              {formatTotalDuration(items.map((row) => row.track))}
-              {unavailableCount > 0 && ` · ${unavailableCount.toLocaleString()} unavailable`}
-            </p>
+            {totalText !== null && (
+              <p className="truncate text-body/4.5 text-secondary tabular-nums">{totalText}</p>
+            )}
           </TrackPageHeader>
         }
         items={items}

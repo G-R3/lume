@@ -7,8 +7,7 @@ import { LibraryOnboarding } from "@/components/library-onboarding";
 import { Button } from "@/components/ui/button";
 import { useMinuteClock } from "@/hooks/use-minute-clock";
 import { useMusicLibrary } from "@/hooks/use-music-library";
-import { formatTotalDuration } from "@/lib/format-duration";
-import { formatTrackCount } from "@/lib/format-track-count";
+import { formatTrackTotal, sumTrackSeconds } from "@/lib/format-track-total";
 import { useLibraryMutation, useScanningSources } from "@/lib/library-query";
 import { presentLibrarySources, type SourceEmpty } from "@/lib/source-presentation";
 import { matchesTrackFilter, parseTrackFilter } from "@/lib/track-filter";
@@ -39,11 +38,12 @@ export function TracksPage() {
 
   const sorted = sortRows(ALL_TRACKS, listed, sort);
   const items = filter ? sorted.filter((row) => matchesTrackFilter(row.track, filter)) : sorted;
-  const unavailableCount = items.filter((row) => !row.track.available).length;
-  const totalDurationText = formatTotalDuration(items.map((row) => row.track));
 
-  const unavailableText =
-    unavailableCount > 0 ? ` · ${unavailableCount.toLocaleString()} unavailable` : "";
+  const totalText = formatTrackTotal({
+    filter: filter ? { matchedCount: items.length } : undefined,
+    seconds: sumTrackSeconds(listed.map((row) => row.track)),
+    trackCount: listed.length,
+  });
 
   const clearFilter = () => {
     setFilterText("");
@@ -56,22 +56,19 @@ export function TracksPage() {
       sort={{ onStepSort: stepSort, sort }}
       title="Tracks"
     >
-      <p className="truncate text-body/4.5 text-secondary tabular-nums">
-        {filter ? (
-          <>
-            {formatTrackCount(items.length)}
-            {" · "}
-            {totalDurationText}
-            {unavailableText}
-          </>
-        ) : (
-          <TrackCount total={listed.length} isRevealing={reveal.isRevealing}>
-            {" · "}
-            {totalDurationText}
-            {unavailableText}
-          </TrackCount>
-        )}
-      </p>
+      {totalText !== null && (
+        <p className="truncate text-body/4.5 text-secondary tabular-nums">
+          {filter ? (
+            totalText
+          ) : (
+            <TrackCount
+              isRevealing={reveal.isRevealing}
+              total={listed.length}
+              totalText={totalText}
+            />
+          )}
+        </p>
+      )}
       <LibraryStatus notice={sources.notice} />
     </TrackPageHeader>
   );

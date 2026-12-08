@@ -97,7 +97,7 @@ it("turns the page header into a selection header while several tracks are selec
 
   await selectRange(window, "Tracks", "alpha", "charlie");
   expect(await selectionTitle.textContent()).toBe("3 tracks");
-  await window.getByText("1m").waitFor();
+  await window.getByText(/^1 min/).waitFor();
   expect(await window.getByPlaceholder("Filter tracks").count()).toBe(0);
 
   await selectAll.click();

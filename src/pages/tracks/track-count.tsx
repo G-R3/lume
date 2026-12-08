@@ -1,16 +1,16 @@
 import { animate, type AnimationPlaybackControls } from "motion";
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { HEADER_DELAY } from "@/lib/first-scan";
 import { EASE } from "@/lib/motion";
 
 export function TrackCount({
   total,
+  totalText,
   isRevealing,
-  children,
 }: {
   total: number;
+  totalText: string;
   isRevealing: boolean;
-  children: ReactNode;
 }) {
   const countRef = useRef<HTMLSpanElement>(null);
   const statsRef = useRef<HTMLSpanElement>(null);
@@ -78,7 +78,7 @@ export function TrackCount({
     <>
       <span data-slot="track-count" ref={countRef} />
       <span data-slot="track-stats-after-count" ref={statsRef}>
-        {children}
+        {totalText.slice(total.toLocaleString().length)}
       </span>
     </>
   );
