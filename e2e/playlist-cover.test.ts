@@ -127,7 +127,7 @@ it("shows the selected tracks' artwork on the new playlist dialog", async () => 
   await rowIn(window, "Tracks", "lime").click({ modifiers: ["Meta"] });
   await window.keyboard.press("Meta+Shift+p");
   await window.getByRole("option", { name: "New playlist…" }).click();
-  await creation.getByText("New playlist from 4 tracks").waitFor();
+  await creation.getByText("New playlist", { exact: true }).waitFor();
   await expect
     .poll(async () => (await shownArtwork(creation)).toSorted())
     .toEqual(["coral", "sky", "lime"].map(artworkUrl).toSorted());

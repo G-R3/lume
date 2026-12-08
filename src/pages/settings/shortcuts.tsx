@@ -1,7 +1,13 @@
 import { Fragment } from "react";
 import { ShortcutKeys } from "@/components/shortcut-keys";
 import { listSelectionShortcuts } from "@/components/track-list/selection/selection-shortcuts";
-import { ariaKeyShortcuts, type ListedShortcut, listShortcuts } from "@/lib/keyboard-shortcuts";
+import {
+  ariaKeyShortcuts,
+  type ListedShortcut,
+  listShortcuts,
+  resolveChord,
+} from "@/lib/keyboard-shortcuts";
+import { cn } from "@/lib/utils";
 
 const SHORTCUT_GROUPS: readonly { title: string; shortcuts: readonly ListedShortcut[] }[] = [
   { shortcuts: listShortcuts("Playback"), title: "Playback" },
@@ -23,7 +29,12 @@ export function ShortcutSettings() {
                 {index > 0 && <div aria-hidden="true" className="ml-3.5 h-[0.5px] bg-separator" />}
                 <div className="flex h-9 items-center pr-2.5 pl-3.5">
                   <dt className="flex-1 text-body text-primary">{label}</dt>
-                  <dd className="flex h-5 items-center rounded-sm bg-control px-1.5 text-meta text-(--color-bg-inverse-pressed)">
+                  <dd
+                    className={cn(
+                      "flex h-5 items-center rounded-sm bg-control px-1.5 text-meta text-(--color-bg-inverse-pressed)",
+                      hasModifier(chord) && "tracking-[0.08em]",
+                    )}
+                  >
                     <span className="sr-only">{ariaKeyShortcuts(chord)}</span>
                     <ShortcutKeys chord={chord} />
                   </dd>
@@ -35,4 +46,10 @@ export function ShortcutSettings() {
       ))}
     </div>
   );
+}
+
+function hasModifier(chord: ListedShortcut["chord"]) {
+  const { alt, mod, shift } = resolveChord(chord);
+
+  return Boolean(alt || mod || shift);
 }

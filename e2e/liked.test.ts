@@ -67,7 +67,7 @@ it("lists liked tracks, plays them as a source and drops a track when it is unli
 
   await window.getByPlaceholder("Filter tracks").fill("alp");
   await row(window, "Liked", "charlie").waitFor({ state: "detached" });
-  await window.getByText("1 track ·").waitFor();
+  await window.getByText("1 of 2 tracks", { exact: true }).waitFor();
   await window.getByPlaceholder("Filter tracks").fill("");
   await row(window, "Liked", "charlie").waitFor();
 

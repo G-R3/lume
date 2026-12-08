@@ -161,7 +161,7 @@ it("searches all tracks from a playlist filter that finds nothing", async () => 
   ]);
 });
 
-it("lists Search and the selection's actions under mod+k in Shortcuts", async () => {
+it("lists mod+k once in Shortcuts, as Search", async () => {
   const window = await launchWithLibrary("lume-electron-search-shortcuts-", letters);
   await heading(window, "Tracks").waitFor();
   await window.keyboard.press("ControlOrMeta+Comma");
@@ -176,5 +176,5 @@ it("lists Search and the selection's actions under mod+k in Shortcuts", async ()
       .textContent();
 
   expect(await chordOf("Search")).toContain("Meta+K");
-  expect(await chordOf("Actions for selected tracks")).toContain("Meta+K");
+  expect(await settings.getByRole("definition").filter({ hasText: "Meta+K" }).count()).toBe(1);
 });

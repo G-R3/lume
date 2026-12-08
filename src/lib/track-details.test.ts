@@ -80,19 +80,11 @@ describe("listTrackDetails", () => {
     ]);
   });
 
-  it("leaves a fact blank when the file doesn't say it", () => {
-    expect(values(listTrackDetails(track({}), undefined))).toEqual({
-      Added: date.format(addedAt),
-      Album: "",
-      Bitrate: "",
-      Duration: "",
-      Format: "FLAC",
-      Genre: "",
-      Liked: "",
-      Size: "",
-      Track: "",
-      Year: "",
-    });
+  it("leaves out a fact the file doesn't say", () => {
+    expect(listTrackDetails(track({}), undefined)).toEqual([
+      { label: "Format", value: "FLAC" },
+      { label: "Added", value: date.format(addedAt) },
+    ]);
   });
 
   it("shows a track number without a total, and mono or multichannel audio", () => {

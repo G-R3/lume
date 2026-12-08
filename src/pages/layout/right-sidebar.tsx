@@ -25,6 +25,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePlayback } from "@/hooks/use-playback";
 import { useMusicLibrary } from "@/hooks/use-music-library";
 import { formatArtists } from "@/lib/format-artist";
+import { TRACK_UNAVAILABLE_LABELS } from "@/lib/source-presentation";
 import type { PlaybackPhase } from "@/lib/playback-phase";
 import type { QueueItem, QueueLane, QueueSource } from "@/lib/queue/model";
 import { PlaybackNotices } from "@/pages/layout/playback-notices";
@@ -312,7 +313,7 @@ function QueueRow({
   track?: Track;
 }) {
   const title = track?.title ?? `Track ${item.trackId}`;
-  const unavailable = !track?.available;
+  const unavailableLabel = describeUnavailable(track);
 
   const menuItems = (
     <DropdownMenuItem onClick={onRemove}>
@@ -327,10 +328,10 @@ function QueueRow({
     <ContextMenu>
       <ContextMenuTrigger render={<SidebarMenuItem className="-mx-2 rounded-lg hover:bg-raised" />}>
         <button
-          aria-disabled={unavailable}
-          aria-label={unavailable ? `${title} unavailable` : `Play ${title} now`}
+          aria-disabled={unavailableLabel !== null}
+          aria-label={unavailableLabel ? `${title}, ${unavailableLabel}` : `Play ${title} now`}
           className="flex h-11 w-full items-center gap-3 rounded-lg px-2 text-left focus-visible:-outline-offset-1"
-          onClick={unavailable ? undefined : onJump}
+          onClick={unavailableLabel ? undefined : onJump}
           ref={playRef}
           type="button"
         >
@@ -352,20 +353,21 @@ function QueueTrack({
   phase?: PlaybackPhase;
   track?: Track;
 }) {
-  const unavailable = !track?.available;
+  const unavailableLabel = describeUnavailable(track);
+  const unavailable = unavailableLabel !== null;
 
   return (
     <>
       <TrackArtwork
         artworkUrl={track?.artworkUrl ?? null}
-        className={cn("size-8", unavailable && "opacity-disabled")}
+        className={cn("size-8", unavailable && "opacity-35")}
         phase={phase}
       />
       <span className="min-w-0 flex-1">
         <span
           className={cn(
             "block truncate text-left text-body",
-            unavailable ? "text-disabled" : phase ? "text-accent" : "text-primary",
+            unavailable ? "text-secondary" : phase ? "text-accent" : "text-primary",
           )}
           data-truncate
           dir="auto"
@@ -383,9 +385,15 @@ function QueueTrack({
           {formatArtists(track?.artists)}
         </span>
       </span>
-      {unavailable && <span className="shrink-0 text-meta text-secondary">Unavailable</span>}
+      {unavailable && <span className="shrink-0 text-meta text-secondary">{unavailableLabel}</span>}
     </>
   );
+}
+
+function describeUnavailable(track: Track | undefined) {
+  if (!track) return TRACK_UNAVAILABLE_LABELS["file-missing"];
+
+  return track.unavailableReason && TRACK_UNAVAILABLE_LABELS[track.unavailableReason];
 }
 
 function QueueRowMenu({ children, title }: { children: ReactNode; title: string }) {

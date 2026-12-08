@@ -21,8 +21,8 @@ import {
 import { Kbd } from "@/components/ui/kbd";
 import { useSidebar } from "@/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { formatTotalDuration } from "@/lib/format-duration";
 import { formatTrackCount } from "@/lib/format-track-count";
+import { formatHoursAndMinutes } from "@/lib/format-track-total";
 import { ariaKeyShortcuts } from "@/lib/keyboard-shortcuts";
 import { cn } from "@/lib/utils";
 import { SelectionMenuShortcut } from "@/components/track-list/selection/selection-menu-shortcut";
@@ -62,7 +62,7 @@ export function SelectionHeader(props: SelectionHeaderProps) {
 
   const details = (
     <p className="flex min-w-0 items-center gap-2 text-body/4.5 whitespace-nowrap text-secondary tabular-nums">
-      {formatTotalDuration([{ duration }])}
+      {formatHoursAndMinutes(duration)}
       {!isEverythingSelected && (
         <>
           <span aria-hidden="true" className="text-disabled">
@@ -263,7 +263,6 @@ function SelectionActions({
                 action="removeFromPlaylist"
                 label={`Remove from ${playlistTitle}`}
                 onClick={() => onAction("removeFromPlaylist")}
-                variant="danger"
               />
             </>
           )}
@@ -358,19 +357,16 @@ function MenuItem({
   action,
   label,
   onClick,
-  variant,
 }: {
   action: SelectionAction;
   label: string;
   onClick: () => void;
-  variant?: "danger";
 }) {
   return (
     <DropdownMenuItem
       aria-keyshortcuts={ariaKeyShortcuts(SELECTION_CHORDS[action])}
       className="whitespace-nowrap"
       onClick={onClick}
-      variant={variant}
     >
       {label}
       <SelectionMenuShortcut action={action} />

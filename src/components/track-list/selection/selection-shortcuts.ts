@@ -24,8 +24,7 @@ export const SELECTION_CHORDS = {
 export type SelectionAction = keyof typeof SELECTION_CHORDS;
 
 export function listSelectionShortcuts(isMac = window.lume.isMac): ListedShortcut[] {
-  const labels: Record<SelectionAction, string> = {
-    commandMenu: "Actions for selected tracks",
+  const labels: Record<Exclude<SelectionAction, "commandMenu">, string> = {
     playNext: "Play next",
     addToQueue: "Add to queue",
     addToPlaylist: "Add to playlist",
@@ -38,6 +37,7 @@ export function listSelectionShortcuts(isMac = window.lume.isMac): ListedShortcu
 
   return Object.keys(SELECTION_CHORDS)
     .filter(isSelectionAction)
+    .filter((action) => action !== "commandMenu")
     .map((action) => ({ chord: SELECTION_CHORDS[action], label: labels[action] }));
 }
 

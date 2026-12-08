@@ -120,7 +120,11 @@ it("keeps first run after a cancelled or failed pick and adds the next folder", 
 
   await answerPicker(application, { error: "Picker exploded" });
   await chooseFolder(window).click();
-  await window.getByRole("alert").filter({ hasText: "Picker exploded" }).waitFor();
+  await window
+    .getByRole("alert")
+    .filter({ hasText: "Lume couldn’t add that folder. Try again, or choose a different folder." })
+    .waitFor();
+  expect(await window.getByRole("alert").filter({ hasText: "Picker exploded" }).count()).toBe(0);
   expect(await chooseFolder(window).isEnabled()).toBe(true);
 
   await answerPicker(application, { folder });

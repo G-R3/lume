@@ -48,14 +48,12 @@ it("shows the playing track's details and reveals its file", async () => {
   );
 
   expect(facts).toMatchObject({
-    Album: "",
     Bitrate: "64 kbps",
     Duration: "0:05",
     Format: "WAV · 8-bit · 8 kHz · Mono",
-    Genre: "",
-    Liked: "",
     Size: "40 KB",
   });
+  expect(Object.keys(facts)).not.toContain("Album");
   await sidebar.getByText(/bravo\.wav$/).waitFor();
 
   const showInFolder = sidebar.getByRole("button", { name: /^Show in (Finder|folder)$/ });
@@ -66,7 +64,7 @@ it("shows the playing track's details and reveals its file", async () => {
 
   await rm(join(sourceDirectory, "bravo.wav"));
   await showInFolder.click();
-  await window.getByLabel("Notifications").getByText("bravo is unavailable").waitFor();
+  await window.getByLabel("Notifications").getByText("bravo’s file is missing").waitFor();
   expect(await shownItems(application)).toHaveLength(1);
 
   await sidebar.getByRole("tab", { name: "Up next" }).click();
