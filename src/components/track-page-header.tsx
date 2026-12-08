@@ -40,7 +40,13 @@ export function TrackPageHeader({
       {filter && (
         <FilterField
           aria-label="Filter tracks"
-          className={cn("w-50", isLibraryVisible && "@max-3xl/page:w-40")}
+          className={cn(
+            "w-50",
+            isLibraryVisible && "@max-3xl/page:w-40",
+            !isLibraryVisible &&
+              filter.text !== "" &&
+              "@max-3xl/page:ml-[calc(var(--page-start)-1rem)] @max-3xl/page:w-auto @max-3xl/page:min-w-0 @max-3xl/page:flex-1",
+          )}
           onValueChange={filter.onTextChange}
           placeholder="Filter tracks"
           ref={filter.ref}

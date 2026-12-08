@@ -31,7 +31,7 @@ export function FilterNoResults({
         )}
         <Button className="gap-2" onClick={onClear} variant="secondary">
           Clear filter
-          <span aria-hidden="true" className="text-meta text-secondary">
+          <span aria-hidden="true" className="text-meta font-normal text-secondary">
             esc
           </span>
         </Button>
