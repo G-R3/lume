@@ -293,7 +293,7 @@ function QueueRow({
   const unavailableLabel = describeUnavailable(track);
 
   const menuItems = (
-    <DropdownMenuItem onClick={onRemove}>
+    <DropdownMenuItem className="pr-2" onClick={onRemove}>
       Remove from queue
       <DropdownMenuShortcut aria-hidden="true">
         <BackspaceIcon className="size-3" weight="bold" />
@@ -316,7 +316,7 @@ function QueueRow({
         </button>
         <QueueRowMenu title={title}>{menuItems}</QueueRowMenu>
       </ContextMenuTrigger>
-      <ContextMenuContent>{menuItems}</ContextMenuContent>
+      <ContextMenuContent className="w-47">{menuItems}</ContextMenuContent>
     </ContextMenu>
   );
 }
@@ -381,7 +381,9 @@ function QueueRowMenu({ children, title }: { children: ReactNode; title: string 
       >
         <DotsThreeIcon aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">{children}</DropdownMenuContent>
+      <DropdownMenuContent align="end" className="w-47">
+        {children}
+      </DropdownMenuContent>
     </DropdownMenu>
   );
 }
