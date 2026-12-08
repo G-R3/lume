@@ -60,7 +60,9 @@ export function PlaylistHeader({
 
   const source = { kind: "playlist", playlistId: playlist.id, title: playlist.title } as const;
   const isFiltering = filter !== null && items.length > 0;
-  const canPlay = playback.isInitialized && items.some((item) => item.track.available);
+  const playableRows = isFiltering ? items : rows;
+  const playFilter = isFiltering ? filter : null;
+  const canPlay = playback.isInitialized && playableRows.some((row) => row.track.available);
 
   const totalText = formatTrackTotal({
     filter: isFiltering ? { matchedCount: items.length } : undefined,
@@ -88,7 +90,7 @@ export function PlaylistHeader({
           <Button
             disabled={!canPlay}
             onClick={() =>
-              playback.playSource(sessionSource(source, items, filter, sort))
+              playback.playSource(sessionSource(source, playableRows, playFilter, sort))
             }
             type="button"
             variant="primary"
@@ -105,7 +107,7 @@ export function PlaylistHeader({
             aria-label="Shuffle play"
             disabled={!canPlay}
             onClick={() =>
-              playback.shufflePlay(sessionSource(source, items, filter, sort))
+              playback.shufflePlay(sessionSource(source, playableRows, playFilter, sort))
             }
             type="button"
           >
