@@ -128,7 +128,7 @@ export const TrackRow = memo(function TrackRow({
           <div className="flex min-w-0 items-center gap-3">
             <TrackArtwork
               artworkUrl={track.artworkUrl}
-              className={cn("size-8", !track.available && "opacity-disabled")}
+              className={cn("size-8", !track.available && "opacity-35")}
             />
             <div className="min-w-0 flex-1">
               <p
@@ -154,18 +154,25 @@ export const TrackRow = memo(function TrackRow({
               </p>
             </div>
             {track.unavailableReason && (
-              <span className="shrink-0 text-meta text-secondary">
+              <span className="shrink-0 pl-1 text-body text-secondary @lg/page:hidden">
                 {TRACK_UNAVAILABLE_LABELS[track.unavailableReason]}
               </span>
             )}
           </div>
         </td>
-        <td className={cn(TRACK_COLUMNS.album.className, metadataColor)}>
+        <td
+          className={cn(
+            TRACK_COLUMNS.album.className,
+            track.unavailableReason ? "text-secondary" : metadataColor,
+          )}
+        >
           <p className="truncate text-left text-body" data-truncate dir="auto">
-            {track.album || "Unknown album"}
+            {track.unavailableReason
+              ? TRACK_UNAVAILABLE_LABELS[track.unavailableReason]
+              : track.album || "Unknown album"}
           </p>
         </td>
-        <td className={cn(TRACK_COLUMNS.added.className, "truncate text-body", metadataColor)}>
+        <td className={cn(TRACK_COLUMNS.added.className, "truncate text-body text-secondary")}>
           {formatShortDate(addedToListAt, Date.now())}
         </td>
         <td

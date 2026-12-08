@@ -56,7 +56,7 @@ export function TracksPage() {
       sort={{ onSortChange: updateSort, sort }}
       title="Tracks"
     >
-      {totalText !== null && (
+      {totalText !== null && sources.notice.kind === "none" && (
         <p className="truncate text-body/4.5 text-secondary tabular-nums">
           {filter ? (
             totalText
