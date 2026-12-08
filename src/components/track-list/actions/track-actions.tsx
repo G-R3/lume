@@ -3,8 +3,8 @@ import { DuplicateTracksDialog } from "@/components/track-list/actions/duplicate
 import { toast } from "@/components/ui/toast";
 import { usePlayback } from "@/hooks/use-playback";
 import { usePlaylistCreation } from "@/hooks/use-playlist-creation";
+import { useSetTracksLikedWithToast } from "@/hooks/use-set-tracks-liked-with-toast";
 import { useTrackDetails } from "@/hooks/use-track-details";
-import { useSetTracksLiked } from "@/lib/library-query";
 import { showTrackInFolder } from "@/lib/show-track-in-folder";
 import {
   useAddTracksToPlaylistMutation,
@@ -47,7 +47,7 @@ export type TrackAction =
 
 export function useTrackActions(source: PlayableSource) {
   const { enqueueTracks } = usePlayback();
-  const { mutateAsync: setTracksLiked } = useSetTracksLiked();
+  const setTracksLiked = useSetTracksLikedWithToast();
   const { mutateAsync: removePlaylistTracks } = useRemovePlaylistTracksMutation();
   const { mutateAsync: addTracksToPlaylist } = useAddTracksToPlaylistMutation();
   const openPlaylistCreation = usePlaylistCreation();
@@ -157,21 +157,11 @@ export function useTrackActions(source: PlayableSource) {
       position,
     );
 
-  const toggleLike = async (target: ActionTarget) => {
-    try {
-      await setTracksLiked({
-        liked: target.entries.some((entry) => !entry.liked),
-        trackIds: target.entries.map((entry) => entry.trackId),
-      });
-    } catch (error) {
-      toast.add({
-        description: error instanceof Error ? error.message : String(error),
-        priority: "high",
-        title: "Could not update like",
-        type: "error",
-      });
-    }
-  };
+  const toggleLike = (target: ActionTarget) =>
+    setTracksLiked({
+      liked: target.entries.some((entry) => !entry.liked),
+      trackIds: target.entries.map((entry) => entry.trackId),
+    });
 
   const run = (action: TrackAction) => {
     switch (action.kind) {
