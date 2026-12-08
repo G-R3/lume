@@ -4,9 +4,12 @@ import type { PlaylistDetails } from "@shared/library";
 import { FilterField, type FilterFieldHandle } from "@/components/filter-field";
 import { EmptyTrackList } from "@/components/empty-track-list";
 import { FilterNoResults } from "@/components/filter-no-results";
+import { ShortcutKeys } from "@/components/shortcut-keys";
 import { SortMenu } from "@/components/sort-menu";
+import { SELECTION_CHORDS } from "@/components/track-list/selection/selection-shortcuts";
 import { toast } from "@/components/ui/toast";
 import { useMusicLibrary } from "@/hooks/use-music-library";
+import { ariaKeyShortcuts } from "@/lib/keyboard-shortcuts";
 import { usePlaylist } from "@/lib/playlist-query";
 import { matchesTrackFilter, parseTrackFilter } from "@/lib/track-filter";
 import { getTracksById } from "@/lib/tracks-by-id";
@@ -96,7 +99,9 @@ export function PlaylistContent({ playlist }: { playlist: PlaylistDetails }) {
         <>
           {header}
           <EmptyTrackList title="No tracks yet">
-            Open a track’s menu and choose Add to playlist.
+            Right-click any track and choose Add to playlist, or press{" "}
+            <span className="sr-only">{ariaKeyShortcuts(SELECTION_CHORDS.addToPlaylist)}</span>
+            <ShortcutKeys chord={SELECTION_CHORDS.addToPlaylist} />.
           </EmptyTrackList>
         </>
       ) : (
