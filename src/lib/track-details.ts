@@ -30,7 +30,7 @@ export function listTrackDetails(track: Track, file: TrackFile | null | undefine
     { label: "Size", value: file ? formatFileSize(file.size) : "" },
     { label: "Added", value: dateFormatter.format(track.addedAt) },
     { label: "Liked", value: track.likedAt === null ? "" : dateFormatter.format(track.likedAt) },
-  ];
+  ].filter((detail) => detail.value !== "");
 }
 
 export function detailsTrackId(request: TrackDetailsRequest | null, activeTrackId: number | null) {
