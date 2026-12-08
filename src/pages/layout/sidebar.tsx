@@ -64,7 +64,7 @@ export function AppSidebar() {
             <SidebarMenu className="gap-0.5">
               <SidebarMenuItem>
                 <SidebarMenuButton
-                  className="h-7.5 text-primary group-hover/menu-item:bg-raised [&_svg]:text-secondary data-active:[&_svg]:text-primary"
+                  className="[&_svg]:text-secondary data-active:[&_svg]:text-primary"
                   isActive={isTracks}
                   render={<Link to="/" />}
                 >
@@ -76,7 +76,7 @@ export function AppSidebar() {
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton
-                  className="h-7.5 text-primary group-hover/menu-item:bg-raised [&_svg]:text-secondary data-active:[&_svg]:text-primary"
+                  className="[&_svg]:text-secondary data-active:[&_svg]:text-primary"
                   isActive={isLiked}
                   render={<Link to="/liked" />}
                 >
@@ -127,7 +127,7 @@ export function AppSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton
               aria-keyshortcuts={ariaKeyShortcuts(GLOBAL_SHORTCUTS.openSettings.chord)}
-              className="h-7.5 text-primary group-hover/menu-item:bg-raised [&_span_svg]:size-3 [&_svg]:text-secondary"
+              className="[&_span_svg]:size-3 [&_svg]:text-secondary"
               onClick={() => openSettings("folders")}
             >
               <GearIcon aria-hidden="true" />
@@ -200,7 +200,7 @@ function PlaylistSidebarItem({
         <ContextMenuTrigger
           render={
             <SidebarMenuButton
-              className="h-7.5 text-primary group-hover/menu-item:bg-raised data-drop-target:bg-accent-tint! data-drop-target:inset-ring data-drop-target:inset-ring-accent"
+              className="data-drop-target:bg-accent-tint! data-drop-target:inset-ring data-drop-target:inset-ring-accent"
               data-drop-target={isDropTarget ? "" : undefined}
               data-playlist-id={playlist.id}
               isActive={isActive}
