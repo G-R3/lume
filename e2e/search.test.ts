@@ -63,11 +63,11 @@ it("plays a search result now and leaves the queue as it was", async () => {
   await search.dialog.waitFor({ state: "detached" });
 
   await expect
-    .poll(() => window.locator("[data-slot=queue-current]").textContent())
-    .toContain("alpha");
+    .poll(() => window.locator("[data-slot=player-title]").textContent())
+    .toBe("alpha");
   expect(await queueSnapshot(window)).toEqual(queueBefore);
   expect(queueBefore).toEqual({
-    source: "Next from All tracks",
+    source: "Next from Tracks",
     upcoming: ["Play charlie now", "Play delta now", "Play echo now"],
   });
 });

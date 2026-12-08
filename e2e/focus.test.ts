@@ -377,6 +377,6 @@ it("moves focus to a surviving queue control after removing or clearing", async 
   await row("echo").click();
   await window.keyboard.press("Alt+Enter");
   await queue.getByRole("button", { name: "Clear manual queue" }).click();
-  await expect.poll(() => focusedName(window)).toBe("Next from All tracks");
+  await expect.poll(() => focusedName(window)).toBe("Next from Tracks");
   await expect.poll(() => queue.getByRole("status").textContent()).toBe("Manual queue cleared");
 });

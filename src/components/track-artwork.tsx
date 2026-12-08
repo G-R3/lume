@@ -7,11 +7,9 @@ import { cn } from "@/lib/utils";
 export function TrackArtwork({
   artworkUrl,
   className,
-  phase,
 }: {
   artworkUrl: string | null;
   className?: string;
-  phase?: PlaybackPhase;
 }) {
   const [failedArtworkUrl, setFailedArtworkUrl] = useState<string | null>(null);
 
@@ -32,7 +30,6 @@ export function TrackArtwork({
           src={artworkUrl}
         />
       )}
-      {phase && <PlaybackPhaseIcon className="absolute inset-0 bg-scrim" phase={phase} />}
     </span>
   );
 }

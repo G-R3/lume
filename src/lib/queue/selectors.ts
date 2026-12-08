@@ -18,8 +18,6 @@ export function selectQueueView(state: QueueState | null) {
 
   return {
     source: state.source,
-    current: currentItem(state),
-    finished: state.playback.kind === "stopped",
     manualQueue: state.manualQueue,
     sourceQueue: state.sourceQueue,
   };

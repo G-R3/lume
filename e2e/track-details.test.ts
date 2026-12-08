@@ -68,7 +68,7 @@ it("shows the playing track's details and reveals its file", async () => {
   expect(await shownItems(application)).toHaveLength(1);
 
   await sidebar.getByRole("tab", { name: "Up next" }).click();
-  await sidebar.getByRole("heading", { name: "Now playing" }).waitFor();
+  await sidebar.getByRole("heading", { name: "Next from Tracks" }).waitFor();
 });
 
 it("shows any track's details and reveals its file from the track menu and shortcuts", async () => {

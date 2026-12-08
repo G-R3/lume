@@ -456,7 +456,7 @@ it("starts All tracks at the track when nothing has played yet", () => {
 
   expect({
     source: view?.source,
-    playing: view?.current?.trackId,
+    playing: selectCurrentItem(playingNow)?.trackId,
     upcoming: view?.sourceQueue.map((item) => item.trackId),
   }).toEqual({ source: { kind: "all-tracks" }, playing: 1, upcoming: [2] });
 });

@@ -26,7 +26,6 @@ import { usePlayback } from "@/hooks/use-playback";
 import { useMusicLibrary } from "@/hooks/use-music-library";
 import { formatArtists } from "@/lib/format-artist";
 import { TRACK_UNAVAILABLE_LABELS } from "@/lib/source-presentation";
-import type { PlaybackPhase } from "@/lib/playback-phase";
 import type { QueueItem, QueueLane, QueueSource } from "@/lib/queue/model";
 import { PlaybackNotices } from "@/pages/layout/playback-notices";
 import { TrackDetails } from "@/pages/layout/track-details";
@@ -113,7 +112,7 @@ function SidebarPlaybackNotices() {
 function sourceLabel(source: QueueSource) {
   switch (source.kind) {
     case "all-tracks":
-      return "All tracks";
+      return "Tracks";
     case "liked":
       return "Liked";
     case "playlist":
@@ -133,20 +132,18 @@ function QueuePanel() {
     source: null,
   });
 
-  const currentHeading = useRef<HTMLHeadingElement>(null);
-
   const tracksById = getTracksById(library.tracks);
 
   const queue = playback.queue;
 
-  const sourceName = queue ? sourceLabel(queue.source) : "source";
-
-  const finished = queue?.finished ?? false;
-
   const lanes = [
     { name: "manual" as const, title: "Next in queue", items: queue?.manualQueue ?? [] },
-    { name: "source" as const, title: `Next from ${sourceName}`, items: queue?.sourceQueue ?? [] },
-  ].filter((lane) => lane.items.length > 0 || (lane.name === "source" && !finished));
+    {
+      name: "source" as const,
+      title: `Next from ${queue ? sourceLabel(queue.source) : "source"}`,
+      items: queue?.sourceQueue ?? [],
+    },
+  ].filter((lane) => lane.items.length > 0 || lane.name === "source");
 
   const remove = (
     queueItemId: string,
@@ -168,7 +165,7 @@ function QueuePanel() {
     setQueueNotice("");
 
     requestAnimationFrame(() => {
-      (laneHeadings.current.source ?? currentHeading.current)?.focus();
+      laneHeadings.current.source?.focus();
       setQueueNotice("Manual queue cleared");
     });
   };
@@ -186,30 +183,6 @@ function QueuePanel() {
           </div>
         ) : (
           <>
-            <SidebarGroup className="gap-1 px-5 py-0">
-              <QueueSectionHeading headingRef={currentHeading} id="queue-current">
-                Now playing
-              </QueueSectionHeading>
-              {queue.current ? (
-                <div className="flex h-11 items-center gap-3" data-slot="queue-current">
-                  <QueueTrack
-                    item={queue.current}
-                    phase={playback.phase}
-                    track={tracksById.get(queue.current.trackId)}
-                  />
-                </div>
-              ) : (
-                <div className="flex h-11 items-center" data-slot="queue-finished">
-                  <p
-                    className="min-w-0 flex-1 truncate text-body font-medium text-primary"
-                    data-truncate
-                  >
-                    End of {sourceName}
-                  </p>
-                </div>
-              )}
-            </SidebarGroup>
-
             {lanes.map((lane) => (
               <SidebarGroup className="gap-1 px-5 py-0" key={lane.name}>
                 <QueueSectionHeading
@@ -235,7 +208,11 @@ function QueuePanel() {
                           key={item.queueItemId}
                           onJump={() => {
                             playback.jumpToQueueItem(item.queueItemId);
-                            requestAnimationFrame(() => currentHeading.current?.focus());
+                            requestAnimationFrame(() =>
+                              (
+                                laneHeadings.current.manual ?? laneHeadings.current.source
+                              )?.focus(),
+                            );
                           }}
                           onRemove={() => remove(item.queueItemId, lane.items, index, lane.name)}
                           playRef={(element) => {
@@ -344,15 +321,7 @@ function QueueRow({
   );
 }
 
-function QueueTrack({
-  item,
-  phase,
-  track,
-}: {
-  item: QueueItem;
-  phase?: PlaybackPhase;
-  track?: Track;
-}) {
+function QueueTrack({ item, track }: { item: QueueItem; track?: Track }) {
   const unavailableLabel = describeUnavailable(track);
   const unavailable = unavailableLabel !== null;
 
@@ -361,13 +330,12 @@ function QueueTrack({
       <TrackArtwork
         artworkUrl={track?.artworkUrl ?? null}
         className={cn("size-8", unavailable && "opacity-35")}
-        phase={phase}
       />
       <span className="min-w-0 flex-1">
         <span
           className={cn(
             "block truncate text-left text-body",
-            unavailable ? "text-secondary" : phase ? "text-accent" : "text-primary",
+            unavailable ? "text-secondary" : "text-primary",
           )}
           data-truncate
           dir="auto"
