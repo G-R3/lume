@@ -267,7 +267,7 @@ function SidebarTrigger({
           />
         }
       >
-        <SidebarSimpleIcon aria-hidden="true" weight={open ? "fill" : "regular"} />
+        <SidebarSimpleIcon aria-hidden="true" />
       </TooltipTrigger>
       <TooltipContent side="right">
         {label}

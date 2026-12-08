@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { formatDayMonth, formatShortDate } from "./format-short-date";
+import { formatShortDate } from "./format-short-date";
 
 const now = new Date(2026, 10, 11, 12, 0).getTime();
 
@@ -22,11 +22,5 @@ describe("formatShortDate", () => {
 
   it("includes the year for a date in another year", () => {
     expect(formatShortDate(lastYear, now)).toBe(shortDateWithYear.format(lastYear));
-  });
-});
-
-describe("formatDayMonth", () => {
-  it("never includes the year", () => {
-    expect(formatDayMonth(lastYear)).toBe(shortDate.format(lastYear));
   });
 });

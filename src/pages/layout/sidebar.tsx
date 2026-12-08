@@ -9,7 +9,7 @@ import {
 import { Link, useMatchRoute, useParams } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { type Ref, type RefObject, useRef, useState } from "react";
-import type { MusicLibrary, PlaylistSummary } from "@shared/library";
+import type { PlaylistSummary } from "@shared/library";
 import { DeletePlaylistDialog } from "@/components/delete-playlist-dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,15 +25,12 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { ShortcutKeys } from "@/components/shortcut-keys";
-import { useMinuteClock } from "@/hooks/use-minute-clock";
 import { useMusicLibrary } from "@/hooks/use-music-library";
 import { usePlaylistCreation } from "@/hooks/use-playlist-creation";
 import { useOpenSettings } from "@/hooks/use-settings";
 import { usePlaylistDropTarget } from "@/hooks/use-track-drag";
 import { ariaKeyShortcuts, GLOBAL_SHORTCUTS } from "@/lib/keyboard-shortcuts";
 import { DURATION, EASE } from "@/lib/motion";
-import { useScanningSources } from "@/lib/library-query";
-import { presentLibrarySources } from "@/lib/source-presentation";
 import { libraryRows, likedRows } from "@/lib/track-sort";
 import { cn } from "@/lib/utils";
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/components/ui/context-menu";
@@ -76,7 +73,7 @@ export function AppSidebar() {
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton
-                  className="[&_svg]:text-secondary data-active:[&_svg]:text-primary"
+                  className="[&_svg]:text-secondary"
                   isActive={isLiked}
                   render={<Link to="/liked" />}
                 >
@@ -122,7 +119,6 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="shrink-0 gap-1 px-3 pt-2 pb-4">
-        <SourceFooter library={library} />
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
@@ -246,15 +242,5 @@ function PlaylistSidebarItem({
         playlist={playlist}
       />
     </MotionSidebarMenuItem>
-  );
-}
-
-function SourceFooter({ library }: { library: MusicLibrary }) {
-  const footer = presentLibrarySources(library, useScanningSources(), useMinuteClock()).footer;
-
-  return (
-    <p className="truncate px-2 text-meta text-secondary" title={footer.tooltip}>
-      {footer.text}
-    </p>
   );
 }

@@ -336,60 +336,6 @@ describe("tracks notice", () => {
   });
 });
 
-describe("sidebar footer", () => {
-  it.each([
-    { case: "no folders", sources: [], text: "No folders" },
-    { case: "an unscanned folder", sources: [source("a", unscanned)], text: "a" },
-    {
-      case: "a recent scan",
-      sources: [source("a", scanned(30_000))],
-      text: "a · scanned just now",
-    },
-    { case: "minutes", sources: [source("a", scanned(5 * minute))], text: "a · scanned 5m" },
-    { case: "hours", sources: [source("a", scanned(3 * hour))], text: "a · scanned 3h" },
-    {
-      case: "days",
-      sources: [source("a", scanned(3 * day))],
-      text: `a · scanned ${shortDate.format(now - 3 * day)}`,
-    },
-    { case: "one folder off", sources: [source("a", off)], text: "a · off" },
-    {
-      case: "every folder off",
-      sources: [source("a", off, 1), source("b", off, 2)],
-      text: "2 folders · all off",
-    },
-    {
-      case: "one issue",
-      sources: [source("a", scanned(minute), 1), source("b", missing(hour), 2)],
-      text: "2 folders · 1 issue",
-    },
-    {
-      case: "several issues",
-      sources: [source("a", permission, 1), source("b", failed(""), 2)],
-      text: "2 folders · 2 issues",
-    },
-    {
-      case: "the oldest scan of the folders that are on",
-      sources: [
-        source("a", scanned(5 * minute), 1),
-        source("b", scanned(3 * hour), 2),
-        source("c", off, 3),
-      ],
-      text: "3 folders · scanned 3h",
-    },
-  ])("shows $case", ({ sources, text }) => {
-    expect(presentLibrarySources(library(sources), idle, now).footer.text).toBe(text);
-  });
-
-  it("lists every folder path in its tooltip", () => {
-    expect(presentLibrarySources(library([]), idle, now).footer.tooltip).toBeUndefined();
-    expect(
-      presentLibrarySources(library([source("a", off, 1), source("b", unscanned, 2)]), idle, now)
-        .footer.tooltip,
-    ).toBe("/music/a\n/music/b");
-  });
-});
-
 describe("tracks empty state", () => {
   const addMusic = {
     chooseLabel: "Choose folder",
@@ -473,14 +419,6 @@ describe("while main scans a folder", () => {
       hasIssue: false,
       statusText: "Scanning…",
     });
-  });
-
-  it("says scanning in the footer before the last scan age", () => {
-    const sources = [source("a", scanned(3 * hour), 1), source("b", scanned(hour), 2)];
-
-    expect(presentLibrarySources(library(sources), scanningA, now).footer.text).toBe(
-      "2 folders · scanning",
-    );
   });
 
   it("marks the empty state busy while a first folder scans", () => {

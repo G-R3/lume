@@ -116,11 +116,7 @@ export function AppLayout() {
                   type="button"
                   variant="toolbar"
                 >
-                  <SidebarSimpleIcon
-                    aria-hidden="true"
-                    className="-scale-x-100"
-                    weight={rightSidebarOpen ? "fill" : "regular"}
-                  />
+                  <SidebarSimpleIcon aria-hidden="true" className="-scale-x-100" />
                 </Button>
               </div>
             </TrackDragProvider>

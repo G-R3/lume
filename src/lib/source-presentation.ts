@@ -1,6 +1,6 @@
 import { AUDIO_FORMATS } from "@shared/audio-formats";
 import type { LibrarySource, MusicLibrary, TrackUnavailableReason } from "@shared/library";
-import { formatDayMonth, formatShortDate } from "./format-short-date";
+import { formatShortDate } from "./format-short-date";
 import { formatTrackCount } from "./format-track-count";
 import { libraryRows } from "./track-sort";
 
@@ -65,7 +65,6 @@ export function presentLibrarySources(
   return {
     empty: presentEmpty(library, facts),
     folders: facts.map((fact) => fact.folder),
-    footer: presentFooter(facts, now),
     notice: presentNotice(library, facts),
   };
 }
@@ -214,35 +213,6 @@ function presentNotice(library: MusicLibrary, facts: readonly FolderFacts[]): So
   return { kind: "none" };
 }
 
-function presentFooter(facts: readonly FolderFacts[], now: number) {
-  const tooltip = facts.map((fact) => fact.folder.path).join("\n") || undefined;
-
-  if (facts.length === 0) return { text: "No folders", tooltip };
-
-  const name = facts.length === 1 ? facts[0].folder.name : `${facts.length} folders`;
-  const enabled = facts.filter((fact) => fact.folder.enabled);
-  const issues = enabled.filter((fact) => fact.issue !== null).length;
-  const scanningCount = enabled.filter((fact) => fact.folder.scanning).length;
-  const scannedAt = enabled.flatMap((fact) => (fact.scannedAt === null ? [] : [fact.scannedAt]));
-
-  const detail =
-    enabled.length === 0
-      ? facts.length === 1
-        ? "off"
-        : "all off"
-      : scanningCount > 0
-        ? "scanning"
-        : issues > 0
-          ? issues === 1
-            ? "1 issue"
-            : `${issues} issues`
-          : scannedAt.length > 0
-            ? formatScanAge(Math.min(...scannedAt), now)
-            : null;
-
-  return { text: detail ? `${name} · ${detail}` : name, tooltip };
-}
-
 const AUDIO_FORMAT_LABELS = AUDIO_FORMATS.map(({ label }) => label);
 
 const AUDIO_FORMATS_TEXT = `${AUDIO_FORMAT_LABELS.slice(0, -1).join(", ")} and ${AUDIO_FORMAT_LABELS.at(-1)}`;
@@ -294,16 +264,4 @@ function formatScanTime(scannedAt: number, now: number) {
   if (hours < 24) return hours === 1 ? "1 hour ago" : `${hours} hours ago`;
 
   return formatShortDate(scannedAt, now);
-}
-
-function formatScanAge(scannedAt: number, now: number) {
-  const minutes = Math.floor((now - scannedAt) / 60_000);
-
-  if (minutes < 1) return "scanned just now";
-
-  if (minutes < 60) return `scanned ${minutes}m`;
-
-  if (minutes < 24 * 60) return `scanned ${Math.floor(minutes / 60)}h`;
-
-  return `scanned ${formatDayMonth(scannedAt)}`;
 }
