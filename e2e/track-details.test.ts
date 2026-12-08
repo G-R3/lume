@@ -66,7 +66,7 @@ it("shows the playing track's details and reveals its file", async () => {
 
   await rm(join(sourceDirectory, "bravo.wav"));
   await showInFolder.click();
-  await window.getByLabel("Notifications").getByText("bravo is unavailable").waitFor();
+  await window.getByLabel("Notifications").getByText("bravo’s file is missing").waitFor();
   expect(await shownItems(application)).toHaveLength(1);
 
   await sidebar.getByRole("tab", { name: "Up next" }).click();
