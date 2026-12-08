@@ -263,7 +263,6 @@ function SelectionActions({
                 action="removeFromPlaylist"
                 label={`Remove from ${playlistTitle}`}
                 onClick={() => onAction("removeFromPlaylist")}
-                variant="danger"
               />
             </>
           )}
@@ -358,19 +357,16 @@ function MenuItem({
   action,
   label,
   onClick,
-  variant,
 }: {
   action: SelectionAction;
   label: string;
   onClick: () => void;
-  variant?: "danger";
 }) {
   return (
     <DropdownMenuItem
       aria-keyshortcuts={ariaKeyShortcuts(SELECTION_CHORDS[action])}
       className="whitespace-nowrap"
       onClick={onClick}
-      variant={variant}
     >
       {label}
       <SelectionMenuShortcut action={action} />

@@ -26,7 +26,6 @@ import {
   type PlatformChord,
 } from "@/lib/keyboard-shortcuts";
 import { filterPlaylists } from "@/lib/playlist-filter";
-import { cn } from "@/lib/utils";
 import {
   isSingleTrackAction,
   type TrackAction,
@@ -248,7 +247,6 @@ function CommandMenuPanel({
     <CommandMenuRow
       chord={rowChord(row)}
       index={index}
-      isDanger={row.kind === "action" && row.action === "removeFromPlaylist"}
       key={
         row.kind === "playlist" ? row.playlist.id : row.kind === "action" ? row.action : "create"
       }
@@ -333,7 +331,6 @@ function CommandMenuRow({
   children,
   chord,
   index,
-  isDanger,
   label,
   onChoose,
   row,
@@ -341,7 +338,6 @@ function CommandMenuRow({
   children: ReactNode;
   chord: PlatformChord | null;
   index: number;
-  isDanger: boolean;
   label: string;
   onChoose: () => void;
   row: MenuRow;
@@ -349,10 +345,7 @@ function CommandMenuRow({
   return (
     <Autocomplete.Item
       aria-keyshortcuts={chord ? ariaKeyShortcuts(chord) : undefined}
-      className={cn(
-        "flex h-10 shrink-0 cursor-default items-center gap-3 rounded-sm px-2.5 text-body text-primary select-none data-highlighted:bg-overlay-selected",
-        isDanger && "text-danger",
-      )}
+      className="flex h-10 shrink-0 cursor-default items-center gap-3 rounded-sm px-2.5 text-body text-primary select-none data-highlighted:bg-overlay-selected"
       index={index}
       onClick={onChoose}
       value={row}
