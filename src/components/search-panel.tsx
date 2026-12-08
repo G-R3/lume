@@ -190,7 +190,7 @@ function SearchPanelContent({
                       <span className="min-w-0 flex-1 truncate">
                         {GLOBAL_SHORTCUTS[row.command].label}
                       </span>
-                      <Kbd className="px-1.5 font-sans tracking-[0.04em] tabular-nums" size="lg">
+                      <Kbd>
                         <ShortcutKeys chord={GLOBAL_SHORTCUTS[row.command].chord} />
                       </Kbd>
                     </>

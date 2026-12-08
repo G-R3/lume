@@ -82,16 +82,10 @@ export function DeletePlaylistDialog({
         </AlertDialogHeader>
 
         <AlertDialogFooter>
-          <AlertDialogCancel
-            className="h-7 ring-[0.5px] ring-separator inset-ring-0"
-            disabled={deletePlaylist.isPending}
-          >
-            Cancel
-          </AlertDialogCancel>
+          <AlertDialogCancel disabled={deletePlaylist.isPending}>Cancel</AlertDialogCancel>
           <AlertDialogAction
             aria-keyshortcuts={ariaKeyShortcuts(DIALOG_CHORDS.confirmDelete)}
             busy={deletePlaylist.isPending}
-            className="h-7 font-semibold text-[#ffffff]"
             onClick={handleDelete}
             variant="danger"
           >

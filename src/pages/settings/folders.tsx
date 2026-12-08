@@ -54,7 +54,6 @@ export function FolderSettings() {
         </p>
         <Button
           busy={addFolder.isPending}
-          className="h-7 px-3 has-data-[icon=inline-start]:pl-3"
           onClick={() => addFolder.run({ kind: "add-source" }, "Couldn’t add folder")}
           type="button"
           variant="primary"
@@ -138,7 +137,7 @@ function FolderRow({ folder }: { folder: FolderPresentation }) {
       {folder.scanLabel === "Scan again" && (
         <Button
           busy={scanning}
-          className="rounded-md px-2.5 inset-ring-0"
+          className="rounded-md px-2.5 ring-0"
           disabled={isBusy}
           onClick={onRescan}
           size="sm"
@@ -152,7 +151,6 @@ function FolderRow({ folder }: { folder: FolderPresentation }) {
           render={
             <Button
               aria-label={`More options for ${name}`}
-              className="size-7"
               disabled={isBusy}
               size="icon"
               static
@@ -178,7 +176,6 @@ function FolderRow({ folder }: { folder: FolderPresentation }) {
       <Switch
         aria-label={`Enable ${name}`}
         checked={folder.enabled}
-        className="h-5 w-8 [&_[data-slot=switch-thumb]]:size-4 [&_[data-slot=switch-thumb]]:data-checked:bg-overlay [&_[data-slot=switch-thumb]]:data-unchecked:bg-[#fff] [&_[data-slot=switch-thumb]]:data-unchecked:shadow-[0_1px_2px_light-dark(#00000026,transparent),0_0_0_0.5px_light-dark(#0000000f,transparent)]"
         disabled={isBusy}
         onCheckedChange={onToggle}
       />

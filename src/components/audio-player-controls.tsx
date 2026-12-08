@@ -41,7 +41,6 @@ export function AudioPlayerControls() {
             aria-label="Shuffle"
             aria-pressed={playback.shuffleEnabled}
             className={cn(
-              "size-7",
               playback.shuffleEnabled &&
                 "text-accent hover:not-data-disabled:text-accent focus-visible:text-accent",
             )}
@@ -55,7 +54,7 @@ export function AudioPlayerControls() {
           </Button>
           <Button
             aria-label="Previous track"
-            className="size-7 text-primary"
+            className="text-primary"
             disabled={!playback.activeTrack}
             onClick={playback.previous}
             size="icon"
@@ -90,7 +89,7 @@ export function AudioPlayerControls() {
           </Button>
           <Button
             aria-label="Next track"
-            className="size-7 text-primary"
+            className="text-primary"
             disabled={!playback.canGoNext}
             onClick={playback.next}
             size="icon"
@@ -110,7 +109,7 @@ export function AudioPlayerControls() {
         <Button
           aria-label={playback.isMuted ? "Unmute audio" : "Mute audio"}
           aria-pressed={playback.isMuted}
-          className="size-7 [&_svg]:size-3.5"
+          className="[&_svg]:size-3.5"
           onClick={playback.toggleMute}
           size="icon"
           type="button"

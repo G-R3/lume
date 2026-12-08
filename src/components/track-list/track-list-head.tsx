@@ -69,7 +69,7 @@ function SortableHeader({
       <button
         aria-label={sortName(sort, field)}
         className={cn(
-          "group/sort flex h-7.75 w-full cursor-pointer items-center gap-1 focus-visible:-outline-offset-2",
+          "group/sort flex h-7.75 w-full cursor-pointer items-center gap-1 focus-visible:-outline-offset-1",
           direction === null
             ? "text-secondary hover:text-primary focus-visible:text-primary"
             : "text-primary",

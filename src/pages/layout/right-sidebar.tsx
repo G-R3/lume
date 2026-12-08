@@ -329,7 +329,7 @@ function QueueRow({
         <button
           aria-disabled={unavailable}
           aria-label={unavailable ? `${title} unavailable` : `Play ${title} now`}
-          className="flex h-11 w-full items-center gap-3 rounded-lg px-2 text-left focus-visible:-outline-offset-2"
+          className="flex h-11 w-full items-center gap-3 rounded-lg px-2 text-left focus-visible:-outline-offset-1"
           onClick={unavailable ? undefined : onJump}
           ref={playRef}
           type="button"
@@ -395,7 +395,7 @@ function QueueRowMenu({ children, title }: { children: ReactNode; title: string 
         render={
           <Button
             aria-label={`More options for ${title}`}
-            className="absolute top-2 right-2 size-7 opacity-0 group-hover/menu-item:opacity-100 group-has-focus-visible/menu-item:opacity-100 hover:not-data-disabled:bg-track data-popup-open:bg-track data-popup-open:opacity-100"
+            className="absolute top-2 right-2 opacity-0 group-hover/menu-item:opacity-100 group-has-focus-visible/menu-item:opacity-100 hover:not-data-disabled:bg-track data-popup-open:bg-track data-popup-open:opacity-100"
             onMouseDown={(event) => event.preventDefault()}
             size="icon"
             static

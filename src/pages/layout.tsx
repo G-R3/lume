@@ -98,7 +98,7 @@ export function AppLayout() {
               >
                 <div className="flex gap-2.25">
                   <SidebarTrigger
-                    className="pointer-events-auto size-7 [-webkit-app-region:no-drag]"
+                    className="pointer-events-auto [-webkit-app-region:no-drag]"
                     shortcut={{
                       ariaKeyShortcuts: ariaKeyShortcuts(GLOBAL_SHORTCUTS.toggleSidebar.chord),
                       label: <ShortcutKeys chord={GLOBAL_SHORTCUTS.toggleSidebar.chord} />,
@@ -110,7 +110,7 @@ export function AppLayout() {
                   aria-controls="right-sidebar"
                   aria-expanded={rightSidebarOpen}
                   aria-label={rightSidebarOpen ? "Close right sidebar" : "Open right sidebar"}
-                  className="pointer-events-auto size-7 aria-expanded:bg-transparent aria-expanded:hover:not-data-disabled:bg-hover [-webkit-app-region:no-drag]"
+                  className="pointer-events-auto aria-expanded:bg-transparent aria-expanded:hover:not-data-disabled:bg-control [-webkit-app-region:no-drag]"
                   onClick={toggleRightSidebar}
                   size="icon"
                   type="button"

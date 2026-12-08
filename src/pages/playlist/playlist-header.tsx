@@ -69,7 +69,9 @@ export function PlaylistHeader({
         size="header"
       />
       <div className="flex h-26 min-w-0 flex-1 flex-col gap-1">
-        <h1 className="-mt-1 truncate text-title/7 font-bold text-primary">{playlist.title}</h1>
+        <h1 className="-mt-1 truncate text-title leading-7 font-bold text-primary">
+          {playlist.title}
+        </h1>
         {playlist.description && (
           <p className="truncate text-body/4.5 text-primary" title={playlist.description}>
             {playlist.description}
@@ -84,7 +86,6 @@ export function PlaylistHeader({
         )}
         <div aria-label="Playback actions" className="mt-auto flex items-center gap-2" role="group">
           <Button
-            className="h-7 font-semibold"
             disabled={!canPlay}
             onClick={() => playback.playSource(sessionSource(source, items, filter, sort))}
             type="button"
@@ -100,7 +101,6 @@ export function PlaylistHeader({
           </Button>
           <Button
             aria-label="Shuffle play"
-            className="h-7"
             disabled={!canPlay}
             onClick={() => playback.shufflePlay(sessionSource(source, items, filter, sort))}
             type="button"
@@ -133,7 +133,6 @@ function PlaylistMenu({
           render={
             <Button
               aria-label={`More options for ${playlist.title}`}
-              className="size-7"
               ref={menuTriggerRef}
               size="icon"
             />

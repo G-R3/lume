@@ -17,7 +17,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "flex h-7 cursor-pointer items-center rounded-full px-3 text-meta font-medium text-secondary hover:text-primary data-active:bg-control data-active:text-primary",
+        "flex h-7 cursor-pointer items-center rounded-full px-3 text-meta font-medium text-secondary hover:text-primary focus-visible:-outline-offset-1 data-active:bg-control data-active:text-primary",
         className,
       )}
       {...props}

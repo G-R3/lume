@@ -44,7 +44,7 @@ function HistoryButton({
           <Button
             aria-keyshortcuts={ariaKeyShortcuts(shortcut.chord)}
             aria-label={shortcut.label}
-            className="pointer-events-auto size-7 [-webkit-app-region:no-drag]"
+            className="pointer-events-auto [-webkit-app-region:no-drag]"
             disabled={disabled}
             onClick={onClick}
             size="icon"
@@ -57,7 +57,7 @@ function HistoryButton({
       </TooltipTrigger>
       <TooltipContent side="bottom">
         {shortcut.label}
-        <span className="flex items-center font-mono text-secondary">
+        <span className="flex items-center text-secondary">
           <ShortcutKeys chord={shortcut.chord} />
         </span>
       </TooltipContent>

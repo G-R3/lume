@@ -271,9 +271,7 @@ function SidebarTrigger({
       </TooltipTrigger>
       <TooltipContent side="right">
         {label}
-        {shortcut && (
-          <span className="flex items-center font-mono text-secondary">{shortcut.label}</span>
-        )}
+        {shortcut && <span className="flex items-center text-secondary">{shortcut.label}</span>}
       </TooltipContent>
     </Tooltip>
   );
@@ -485,7 +483,7 @@ function SidebarMenuButton({
     props: mergeProps<"button">(
       {
         className: cn(
-          "peer/menu-button group/menu-button flex h-7.5 w-full cursor-pointer items-center gap-2 overflow-hidden rounded-md px-2 text-left text-body text-primary select-none group-hover/menu-item:bg-raised focus-visible:text-primary focus-visible:-outline-offset-2 disabled:pointer-events-none disabled:opacity-disabled aria-disabled:pointer-events-none aria-disabled:opacity-disabled data-active:bg-selected data-active:font-medium data-active:text-primary data-active:group-hover/menu-item:bg-selected [&_svg]:size-4 [&_svg]:shrink-0",
+          "peer/menu-button group/menu-button flex h-7.5 w-full cursor-pointer items-center gap-2 overflow-hidden rounded-md px-2 text-left text-body text-primary select-none group-hover/menu-item:bg-raised focus-visible:-outline-offset-1 disabled:pointer-events-none disabled:opacity-disabled aria-disabled:pointer-events-none aria-disabled:opacity-disabled data-active:bg-selected data-active:font-medium data-active:text-primary data-active:group-hover/menu-item:bg-selected [&_svg]:size-4 [&_svg]:shrink-0",
           className,
         ),
       },

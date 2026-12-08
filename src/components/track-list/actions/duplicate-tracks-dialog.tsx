@@ -60,17 +60,9 @@ export function DuplicateTracksDialog({
         </AlertDialogHeader>
 
         <AlertDialogFooter>
-          <AlertDialogCancel
-            className="h-7 ring-[0.5px] ring-separator inset-ring-0"
-            disabled={isAdding}
-          >
-            Cancel
-          </AlertDialogCancel>
+          <AlertDialogCancel disabled={isAdding}>Cancel</AlertDialogCancel>
           <AlertDialogAction
             busy={addingMode === "allow"}
-            className={
-              hasNewTracks ? "h-7 ring-[0.5px] ring-separator inset-ring-0" : "h-7 font-semibold"
-            }
             disabled={isAdding}
             onClick={() => onChoose("allow")}
             ref={hasNewTracks ? undefined : primaryRef}
@@ -81,7 +73,6 @@ export function DuplicateTracksDialog({
           {hasNewTracks && (
             <AlertDialogAction
               busy={addingMode === "skip"}
-              className="h-7 font-semibold"
               disabled={isAdding}
               onClick={() => onChoose("skip")}
               ref={primaryRef}

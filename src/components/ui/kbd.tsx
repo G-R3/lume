@@ -4,34 +4,28 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const kbdVariants = cva(
-  "pointer-events-none inline-flex w-fit items-center justify-center gap-1 rounded-sm px-1 font-mono text-meta select-none [&_svg:not([class*='size-'])]:size-3",
+  "pointer-events-none inline-flex w-fit items-center justify-center gap-1 font-sans text-meta select-none [&_svg:not([class*='size-'])]:size-3",
   {
     variants: {
       variant: {
-        default: "text-secondary inset-ring inset-ring-separator",
-        inverse: "bg-(--color-text-inverse)/8 text-inverse/55",
-      },
-      size: {
-        default: "h-4 min-w-4",
-        lg: "h-5 min-w-5",
+        default:
+          "h-5 min-w-5 rounded-sm px-1.5 tracking-[0.04em] text-secondary tabular-nums inset-ring inset-ring-separator",
+        inverse:
+          "h-4.5 min-w-4.5 rounded-xs px-1 bg-[light-dark(#ffffff26,#0000001a)] text-[light-dark(#ffffffb3,#00000099)]",
       },
     },
     defaultVariants: {
       variant: "default",
-      size: "default",
     },
   },
 );
 
 function Kbd({
   className,
-  size,
   variant,
   ...props
 }: ComponentProps<"kbd"> & VariantProps<typeof kbdVariants>) {
-  return (
-    <kbd data-slot="kbd" className={cn(kbdVariants({ size, variant }), className)} {...props} />
-  );
+  return <kbd data-slot="kbd" className={cn(kbdVariants({ variant }), className)} {...props} />;
 }
 
 function KbdGroup({ className, ...props }: ComponentProps<"div">) {

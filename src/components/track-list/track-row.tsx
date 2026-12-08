@@ -100,7 +100,7 @@ export const TrackRow = memo(function TrackRow({
             aria-rowindex={index + 2}
             aria-selected={isSelected}
             className={cn(
-              "group/track-row cursor-default rounded-md focus-visible:-outline-offset-2 *:h-12",
+              "group/track-row cursor-default rounded-md focus-visible:-outline-offset-1 *:h-12",
               isSelected
                 ? "*:bg-selected"
                 : "hover:*:bg-hover *:first:rounded-l-md *:last:rounded-r-md",
