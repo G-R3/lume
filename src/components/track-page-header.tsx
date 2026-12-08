@@ -2,7 +2,7 @@ import type { ReactNode, Ref } from "react";
 import { FilterField, type FilterFieldHandle } from "@/components/filter-field";
 import { SortMenu } from "@/components/sort-menu";
 import { useSidebar } from "@/components/ui/sidebar";
-import type { SortField, TrackSort } from "@/lib/track-sort";
+import type { SortUpdate, TrackSort } from "@/lib/track-sort";
 import { cn } from "@/lib/utils";
 
 export function TrackPageHeader({
@@ -13,7 +13,7 @@ export function TrackPageHeader({
 }: {
   children?: ReactNode;
   filter?: { text: string; onTextChange: (text: string) => void; ref: Ref<FilterFieldHandle> };
-  sort?: { sort: TrackSort; onStepSort: (field: SortField) => void };
+  sort?: { sort: TrackSort; onSortChange: (update: SortUpdate) => void };
   title: string;
 }) {
   const isLibraryVisible = useSidebar().open;
@@ -47,7 +47,7 @@ export function TrackPageHeader({
           value={filter.text}
         />
       )}
-      {sort && <SortMenu onStepSort={sort.onStepSort} sort={sort.sort} />}
+      {sort && <SortMenu onSortChange={sort.onSortChange} sort={sort.sort} />}
     </header>
   );
 }

@@ -21,7 +21,7 @@ const ALL_TRACKS = { kind: "all-tracks" } as const;
 
 export function TracksPage() {
   const library = useMusicLibrary();
-  const [sort, stepSort] = useViewSort(ALL_TRACKS);
+  const [sort, updateSort] = useViewSort(ALL_TRACKS);
   const reveal = useLibraryReveal();
   const onListReady = reveal.onListReady;
   const [filterText, setFilterText] = useState("");
@@ -53,7 +53,7 @@ export function TracksPage() {
   const header = (
     <TrackPageHeader
       filter={{ onTextChange: setFilterText, ref: filterRef, text: filterText }}
-      sort={{ onStepSort: stepSort, sort }}
+      sort={{ onSortChange: updateSort, sort }}
       title="Tracks"
     >
       {totalText !== null && (
@@ -83,7 +83,7 @@ export function TracksPage() {
           selectionHeaderLayout="compact"
           items={items}
           onReady={onListReady}
-          onStepSort={stepSort}
+          onSortChange={updateSort}
           sort={sort}
           source={ALL_TRACKS}
         >

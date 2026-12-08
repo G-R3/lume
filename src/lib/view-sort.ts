@@ -4,9 +4,8 @@ import {
   DEFAULT_SORT,
   dropSortSlots,
   formatTrackSort,
-  nextSort,
   parseTrackSort,
-  type SortField,
+  type SortUpdate,
   type TrackSort,
   viewKey,
 } from "./track-sort";
@@ -67,12 +66,12 @@ export function getViewSort(view: SourceIdentity) {
   return readSort(storageKey(view));
 }
 
-export function stepViewSort(view: SourceIdentity, field: SortField) {
-  stepSort(storageKey(view), field);
+export function updateViewSort(view: SourceIdentity, update: SortUpdate) {
+  updateSort(storageKey(view), update);
 }
 
-function stepSort(key: string, field: SortField) {
-  writeSort(key, nextSort(readSort(key), field));
+function updateSort(key: string, update: SortUpdate) {
+  writeSort(key, update(readSort(key)));
 }
 
 export function forgetViewSort(view: SourceIdentity) {
@@ -88,5 +87,5 @@ export function useViewSort(view: SourceIdentity) {
     () => readSort(key),
   );
 
-  return [sort, (field: SortField) => stepSort(key, field)] as const;
+  return [sort, (update: SortUpdate) => updateSort(key, update)] as const;
 }

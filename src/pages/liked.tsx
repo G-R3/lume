@@ -22,7 +22,7 @@ const LIKED = { kind: "liked" } as const;
 export function LikedPage() {
   const library = useMusicLibrary();
   const sources = presentLibrarySources(library, useScanningSources(), useMinuteClock());
-  const [sort, stepSort] = useViewSort(LIKED);
+  const [sort, updateSort] = useViewSort(LIKED);
   const [filterText, setFilterText] = useState("");
   const filter = parseTrackFilter(useDeferredValue(filterText));
   const filterRef = useRef<FilterFieldHandle>(null);
@@ -65,7 +65,7 @@ export function LikedPage() {
         header={
           <TrackPageHeader
             filter={{ onTextChange: setFilterText, ref: filterRef, text: filterText }}
-            sort={{ onStepSort: stepSort, sort }}
+            sort={{ onSortChange: updateSort, sort }}
             title="Liked"
           >
             {totalText !== null && (
@@ -74,7 +74,7 @@ export function LikedPage() {
           </TrackPageHeader>
         }
         items={items}
-        onStepSort={stepSort}
+        onSortChange={updateSort}
         sort={sort}
         source={LIKED}
       >

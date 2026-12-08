@@ -57,7 +57,7 @@ export function PlaylistContent({ playlist }: { playlist: PlaylistDetails }) {
   const filter = playlist.tracks.length > 0 ? parseTrackFilter(deferredFilterText) : null;
   const filterRef = useRef<FilterFieldHandle>(null);
   const source = { kind: "playlist", playlistId: playlist.id, title: playlist.title } as const;
-  const [sort, stepSort] = useViewSort(source);
+  const [sort, updateSort] = useViewSort(source);
   const rows = playlistRows(playlist, getTracksById(library.tracks));
   const sorted = sortRows(source, rows, sort);
   const items = filter ? sorted.filter((row) => matchesTrackFilter(row.track, filter)) : sorted;
@@ -91,7 +91,7 @@ export function PlaylistContent({ playlist }: { playlist: PlaylistDetails }) {
               ref={filterRef}
               value={filterText}
             />
-            <SortMenu onStepSort={stepSort} sort={sort} />
+            <SortMenu onSortChange={updateSort} sort={sort} />
           </>
         )}
       </PlaylistTopBar>
@@ -111,7 +111,7 @@ export function PlaylistContent({ playlist }: { playlist: PlaylistDetails }) {
           header={header}
           selectionHeaderLayout="large"
           items={items}
-          onStepSort={stepSort}
+          onSortChange={updateSort}
           sort={sort}
           source={source}
         >

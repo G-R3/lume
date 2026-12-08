@@ -9,6 +9,7 @@ import {
   parseTrackSort,
   playlistRows,
   SORT_FIELDS,
+  sortByField,
   sortName,
   sortRows,
   trackSort,
@@ -86,7 +87,7 @@ describe("nextSort", () => {
     },
   );
 
-  it("toggles recently added between oldest and newest first", () => {
+  it("toggles date added between oldest and newest first", () => {
     const newest = nextSort(DEFAULT_SORT, "added");
 
     expect([newest, nextSort(newest, "added")]).toEqual([trackSort("added", "desc"), DEFAULT_SORT]);
@@ -100,8 +101,21 @@ describe("nextSort", () => {
     },
   );
 
-  it("defaults to recently added, oldest first", () => {
+  it("defaults to date added, oldest first", () => {
     expect(DEFAULT_SORT).toEqual({ field: "added", direction: "asc" });
+  });
+});
+
+describe("sortByField", () => {
+  it("keeps the direction when the field is already sorted", () => {
+    const newest = trackSort("added", "desc");
+
+    expect(sortByField(newest, "added")).toBe(newest);
+  });
+
+  it("starts another field at its first direction", () => {
+    expect(sortByField(trackSort("added", "desc"), "title")).toBe(trackSort("title", "asc"));
+    expect(sortByField(DEFAULT_SORT, "duration")).toBe(trackSort("duration", "asc"));
   });
 });
 
@@ -128,7 +142,7 @@ describe("sortName", () => {
   it("names the field, and its direction when sorted by it", () => {
     expect(sortName(DEFAULT_SORT, "duration")).toBe("Duration");
     expect(sortName(trackSort("duration", "asc"), "duration")).toBe("Duration, shortest first");
-    expect(sortName(DEFAULT_SORT, "added")).toBe("Recently added, oldest first");
+    expect(sortName(DEFAULT_SORT, "added")).toBe("Date added, oldest first");
     expect(sortName(trackSort("title", "desc"), "title")).toBe("Title, z to a");
   });
 });
