@@ -102,7 +102,7 @@ function FolderRow({ folder }: { folder: FolderPresentation }) {
   const isOff = !folder.enabled;
   const isBusy = command.isPending;
 
-  const detail = [folder.path, folder.trackCountText, folder.statusText]
+  const detail = [folder.displayPath, folder.trackCountText, folder.statusText]
     .filter(Boolean)
     .join(" · ");
 

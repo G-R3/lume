@@ -785,6 +785,7 @@ function stored({
 
 function source({ lastScannedAt }: { lastScannedAt: number }): LibrarySource {
   return {
+    displayPath: "/music",
     id: 1,
     path: "/music",
     status: { kind: "scanned", scannedAt: lastScannedAt, trackCount: 2 },

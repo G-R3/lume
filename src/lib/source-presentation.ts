@@ -19,6 +19,7 @@ const PERMISSION_DETAIL =
 export type FolderPresentation = {
   id: number;
   path: string;
+  displayPath: string;
   name: string;
   enabled: boolean;
   hasIssue: boolean;
@@ -82,6 +83,7 @@ function presentFolder(source: LibrarySource, now: number): FolderFacts {
   const { status } = source;
 
   const folder = {
+    displayPath: source.displayPath,
     enabled: status.kind !== "off",
     id: source.id,
     name: getSourceName(source.path),

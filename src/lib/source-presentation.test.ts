@@ -56,7 +56,7 @@ const permission: SourceStatus = {
 };
 
 function source(name: string, status: SourceStatus, id = 1): LibrarySource {
-  return { id, path: `/music/${name}`, status };
+  return { displayPath: `~/Music/${name}`, id, path: `/Users/ada/Music/${name}`, status };
 }
 
 function library(sources: LibrarySource[], tracks: Track[] = []): MusicLibrary {
@@ -237,7 +237,16 @@ describe("folder rows", () => {
     },
   ])("shows $row.statusText", ({ row, status, tooltip, trackCountText }) => {
     expect(presentLibrarySources(library([source("a", status)]), idle, now).folders).toStrictEqual([
-      { ...row, id: 1, name: "a", path: "/music/a", scanning: false, tooltip, trackCountText },
+      {
+        ...row,
+        displayPath: "~/Music/a",
+        id: 1,
+        name: "a",
+        path: "/Users/ada/Music/a",
+        scanning: false,
+        tooltip,
+        trackCountText,
+      },
     ]);
   });
 });
