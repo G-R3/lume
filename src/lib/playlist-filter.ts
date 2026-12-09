@@ -15,11 +15,14 @@ export function filterPlaylists(
   if (!normalizedQuery)
     return playlists.map((playlist) => ({ playlist, title: [playlist.title, "", ""] }));
 
-  return playlists.flatMap((playlist) => {
-    const title = splitAtMatch(playlist.title, normalizedQuery);
+  return playlists
+    .flatMap((playlist) => {
+      const match = findBestMatch(playlist.title, normalizedQuery);
 
-    return title ? [{ playlist, title }] : [];
-  });
+      return match ? [{ playlist, rank: match.rank, title: match.title }] : [];
+    })
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ playlist, title }) => ({ playlist, title }));
 }
 
 export function matchesTitle(title: string, query: string) {
@@ -28,7 +31,12 @@ export function matchesTitle(title: string, query: string) {
   return !normalizedQuery || normalizeTitleForMatch(title).includes(normalizedQuery);
 }
 
-function splitAtMatch(title: string, normalizedQuery: string): PlaylistMatch["title"] | null {
+const MATCH_RANK = { titleStart: 0, wordStart: 1, insideWord: 2 } as const;
+
+function findBestMatch(
+  title: string,
+  normalizedQuery: string,
+): { rank: number; title: PlaylistMatch["title"] } | null {
   const characters = Array.from(title.normalize("NFC"));
   const characterIndexAt: number[] = [];
   let normalizedTitle = "";
@@ -41,18 +49,38 @@ function splitAtMatch(title: string, normalizedQuery: string): PlaylistMatch["ti
     for (let unit = 0; unit < normalized.length; unit++) characterIndexAt.push(index);
   });
 
-  const start = normalizedTitle.indexOf(normalizedQuery);
+  let best: { rank: number; start: number } | null = null;
 
-  if (start === -1) return null;
+  for (
+    let start = normalizedTitle.indexOf(normalizedQuery);
+    start !== -1 && best?.rank !== MATCH_RANK.titleStart;
+    start = normalizedTitle.indexOf(normalizedQuery, start + 1)
+  ) {
+    const first = characterIndexAt[start];
 
-  const first = characterIndexAt[start];
-  const last = characterIndexAt[start + normalizedQuery.length - 1];
+    const rank: number =
+      first === 0
+        ? MATCH_RANK.titleStart
+        : /[\p{L}\p{N}]/u.test(characters[first - 1])
+          ? MATCH_RANK.insideWord
+          : MATCH_RANK.wordStart;
 
-  return [
-    characters.slice(0, first).join(""),
-    characters.slice(first, last + 1).join(""),
-    characters.slice(last + 1).join(""),
-  ];
+    if (!best || rank < best.rank) best = { rank, start };
+  }
+
+  if (!best) return null;
+
+  const first = characterIndexAt[best.start];
+  const last = characterIndexAt[best.start + normalizedQuery.length - 1];
+
+  return {
+    rank: best.rank,
+    title: [
+      characters.slice(0, first).join(""),
+      characters.slice(first, last + 1).join(""),
+      characters.slice(last + 1).join(""),
+    ],
+  };
 }
 
 function normalizeTitleForMatch(text: string) {

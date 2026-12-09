@@ -3,6 +3,7 @@ import { MagnifyingGlassIcon, PlusIcon } from "@phosphor-icons/react";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { useMusicLibrary } from "@/hooks/use-music-library";
 import { filterPlaylists } from "@/lib/playlist-filter";
+import { cn } from "@/lib/utils";
 import type { Destination } from "@/components/track-list/actions/add-to-playlist-flow";
 
 export function PlaylistPicker({
@@ -18,13 +19,15 @@ export function PlaylistPicker({
   const matches = filterPlaylists(playlists, query);
   const isSearching = query.trim() !== "";
 
-  const separator = <DropdownMenuSeparator />;
-
   const createRow = (
-    <DropdownMenuItem className="shrink-0" onClick={onCreate}>
+    <DropdownMenuItem className={cn("shrink-0", isSearching && "-order-2")} onClick={onCreate}>
       <PlusIcon aria-hidden="true" />
       New playlist…
     </DropdownMenuItem>
+  );
+
+  const separator = matches.length > 0 && (
+    <DropdownMenuSeparator className={cn(isSearching && "-order-1")} />
   );
 
   return (
@@ -43,7 +46,7 @@ export function PlaylistPicker({
         className="mt-1 flex min-h-0 flex-col overflow-y-auto overscroll-contain outline-none"
       >
         {!isSearching && createRow}
-        {!isSearching && matches.length > 0 && separator}
+        {!isSearching && separator}
         {matches.map(({ playlist, title }) => (
           <DropdownMenuItem
             className="shrink-0 pr-2"
@@ -60,7 +63,7 @@ export function PlaylistPicker({
             </span>
           </DropdownMenuItem>
         ))}
-        {isSearching && matches.length > 0 && separator}
+        {isSearching && separator}
         {isSearching && createRow}
       </MenuPrimitive.List>
     </>

@@ -32,6 +32,15 @@ describe("filterPlaylists", () => {
     ]);
   });
 
+  it("lists titles that start with the query first, then word starts, then the rest", () => {
+    expect(titlesOf("su", "Kadomatsu", "Night Sun", "Sunday Morning", "Pursuit Super")).toEqual([
+      ["", "Su", "nday Morning"],
+      ["Night ", "Su", "n"],
+      ["Pursuit ", "Su", "per"],
+      ["Kadomat", "su", ""],
+    ]);
+  });
+
   it("ignores surrounding whitespace in the query", () => {
     expect(titlesOf("  drive ", "Night Drive")).toEqual([["Night ", "Drive", ""]]);
   });
