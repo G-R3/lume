@@ -141,7 +141,10 @@ it("adds the selection to a playlist from the header's Add to playlist", async (
       expect.stringContaining("Road Trip"),
       expect.stringContaining("New playlist “road”…"),
     ]);
-  await window.keyboard.press("Meta+1");
+  expect(
+    await dialog.getByRole("option", { name: /^Road Trip/ }).getAttribute("aria-keyshortcuts"),
+  ).toBe("Meta+2");
+  await window.keyboard.press("Meta+2");
   await window.getByText("Added 3 tracks to Road Trip").waitFor();
   await dialog.waitFor({ state: "detached" });
 

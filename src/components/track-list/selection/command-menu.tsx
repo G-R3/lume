@@ -156,11 +156,17 @@ function CommandMenuPanel({
     });
   }
 
+  const chordByPlaylistId = new Map(
+    playlists
+      .slice(0, PLAYLIST_CHORDS.length)
+      .map((playlist, index) => [playlist.id, PLAYLIST_CHORDS[index]]),
+  );
+
   const playlistRows: Extract<MenuRow, { kind: "playlist" }>[] = filterPlaylists(
     playlists,
     query,
-  ).map(({ playlist }, index) => ({
-    chord: PLAYLIST_CHORDS[index] ?? null,
+  ).map(({ playlist }) => ({
+    chord: chordByPlaylistId.get(playlist.id) ?? null,
     kind: "playlist",
     playlist,
   }));
