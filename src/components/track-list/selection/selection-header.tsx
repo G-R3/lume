@@ -231,7 +231,7 @@ function SelectionActions({
             More actions for the selection
           </TooltipContent>
         </Tooltip>
-        <DropdownMenuContent align="end" className="max-w-none" finalFocus>
+        <DropdownMenuContent className="w-65 max-w-none" finalFocus sideOffset={6}>
           <MenuItem
             action="playNext"
             disabled={!canQueue}
