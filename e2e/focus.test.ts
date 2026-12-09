@@ -360,7 +360,7 @@ it("moves focus to a surviving control after a playlist is deleted", async () =>
   await expect.poll(() => focusedName(window)).toBe("Create playlist");
 });
 
-it("moves focus to a surviving queue control after removing or clearing", async () => {
+it("moves focus to a surviving queue control after removing, jumping or clearing", async () => {
   const window = await launchWithLibrary("lume-electron-queue-", letters);
   const { row } = trackGrid(window);
   await row("echo").waitFor();
@@ -374,9 +374,13 @@ it("moves focus to a surviving queue control after removing or clearing", async 
   await queue.getByRole("button", { name: "Play bravo now" }).waitFor({ state: "detached" });
   await expect.poll(() => focusedName(window)).toBe("Play charlie now");
 
+  await queue.getByRole("button", { name: "Play charlie now" }).click();
+  await queue.getByRole("button", { name: "Play charlie now" }).waitFor({ state: "detached" });
+  await expect.poll(() => focusedName(window)).toBe("Play delta now");
+
   await row("echo").click();
   await window.keyboard.press("Alt+Enter");
   await queue.getByRole("button", { name: "Clear manual queue" }).click();
-  await expect.poll(() => focusedName(window)).toBe("Next from All tracks");
+  await expect.poll(() => focusedName(window)).toBe("Next from Tracks");
   await expect.poll(() => queue.getByRole("status").textContent()).toBe("Manual queue cleared");
 });

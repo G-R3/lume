@@ -1,15 +1,17 @@
 import {
   PauseIcon,
   PlayIcon,
+  RepeatIcon,
   ShuffleAngularIcon,
   SkipBackIcon,
   SkipForwardIcon,
   SpeakerHighIcon,
-  SpeakerSlashIcon,
+  SpeakerXIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import type { Track } from "@shared/library";
+import { LikeButton } from "@/components/like-button";
 import { TrackArtwork } from "@/components/track-artwork";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +22,7 @@ import {
   SliderTrack,
 } from "@/components/ui/slider";
 import { usePlayback, usePlaybackTime } from "@/hooks/use-playback";
+import { useSetTracksLikedWithToast } from "@/hooks/use-set-tracks-liked-with-toast";
 import { pausesOnToggle } from "@/lib/playback-phase";
 import { formatArtists } from "@/lib/format-artist";
 import { formatDuration } from "@/lib/format-duration";
@@ -37,21 +40,14 @@ export function AudioPlayerControls() {
       <PlayerMetadata track={playback.activeTrack} />
       <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5" data-slot="player-unit">
         <div className="flex items-center gap-1.25" data-slot="player-transport">
-          <Button
-            aria-label="Shuffle"
-            aria-pressed={playback.shuffleEnabled}
-            className={cn(
-              playback.shuffleEnabled &&
-                "text-accent hover:not-data-disabled:text-accent focus-visible:text-accent",
-            )}
+          <PlayerToggle
             disabled={!playback.isInitialized || playback.queue === null}
-            onClick={() => playback.setShuffleEnabled(!playback.shuffleEnabled)}
-            size="icon"
-            type="button"
-            variant="toolbar"
+            label="Shuffle"
+            onPressedChange={playback.setShuffleEnabled}
+            pressed={playback.shuffleEnabled}
           >
             <ShuffleAngularIcon aria-hidden="true" />
-          </Button>
+          </PlayerToggle>
           <Button
             aria-label="Previous track"
             className="text-primary"
@@ -98,27 +94,33 @@ export function AudioPlayerControls() {
           >
             <SkipForwardIcon aria-hidden="true" className="size-4.5" weight="fill" />
           </Button>
-          <span aria-hidden="true" className="size-7" />
+          <PlayerToggle
+            disabled={!playback.isInitialized || playback.queue === null}
+            label="Repeat"
+            onPressedChange={(pressed) => playback.setRepeat(pressed ? "all" : "off")}
+            pressed={playback.repeat === "all"}
+          >
+            <RepeatIcon aria-hidden="true" />
+          </PlayerToggle>
         </div>
         <PlayerProgress key={playback.activeQueueItemId} />
       </div>
       <div
-        className="flex w-[clamp(--spacing(75),25vw,--spacing(90))] shrink-0 items-center justify-end gap-1"
+        className="flex w-50 shrink-0 items-center justify-end gap-1.25 min-[1100px]:w-[clamp(--spacing(75),25vw,--spacing(90))]"
         data-slot="player-utilities"
       >
         <Button
           aria-label={playback.isMuted ? "Unmute audio" : "Mute audio"}
           aria-pressed={playback.isMuted}
-          className="[&_svg]:size-3.5"
           onClick={playback.toggleMute}
           size="icon"
           type="button"
           variant="toolbar"
         >
           {playback.isMuted ? (
-            <SpeakerSlashIcon aria-hidden="true" />
+            <SpeakerXIcon aria-hidden="true" className="size-3.5" />
           ) : (
-            <SpeakerHighIcon aria-hidden="true" />
+            <SpeakerHighIcon aria-hidden="true" className="size-3.5" />
           )}
         </Button>
         <Slider
@@ -131,7 +133,7 @@ export function AudioPlayerControls() {
           min={0}
           onValueChange={playback.setVolume}
           step={0.01}
-          thumbAlignment="center"
+          thumbAlignment="edge"
           value={playback.isMuted ? 0 : playback.volume}
         >
           <SliderControl>
@@ -146,10 +148,41 @@ export function AudioPlayerControls() {
   );
 }
 
+function PlayerToggle({
+  children,
+  disabled,
+  label,
+  onPressedChange,
+  pressed,
+}: {
+  children: ReactNode;
+  disabled: boolean;
+  label: string;
+  onPressedChange: (pressed: boolean) => void;
+  pressed: boolean;
+}) {
+  return (
+    <Button
+      aria-label={label}
+      aria-pressed={pressed}
+      className="relative after:absolute after:bottom-0 after:left-1/2 after:hidden after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-current aria-pressed:bg-transparent aria-pressed:text-primary aria-pressed:after:block aria-pressed:hover:not-data-disabled:bg-control"
+      disabled={disabled}
+      onClick={() => onPressedChange(!pressed)}
+      size="icon"
+      type="button"
+      variant="toolbar"
+    >
+      {children}
+    </Button>
+  );
+}
+
 function PlayerMetadata({ track }: { track: Track | null }) {
+  const setTracksLiked = useSetTracksLikedWithToast();
+
   return (
     <div
-      className="flex w-[clamp(--spacing(75),25vw,--spacing(90))] shrink-0 items-center gap-3"
+      className="flex w-60 shrink-0 items-center gap-3 min-[1100px]:w-[clamp(--spacing(75),25vw,--spacing(90))]"
       data-slot="player-track"
     >
       {track ? (
@@ -181,6 +214,16 @@ function PlayerMetadata({ track }: { track: Track | null }) {
           </bdi>
         )}
       </div>
+      {track && (
+        <LikeButton
+          className="-ml-1.25 aria-pressed:text-primary"
+          label={track.likedAt === null ? `Like ${track.title}` : `Unlike ${track.title}`}
+          liked={track.likedAt !== null}
+          onToggle={() =>
+            void setTracksLiked({ liked: track.likedAt === null, trackIds: [track.id] })
+          }
+        />
+      )}
     </div>
   );
 }

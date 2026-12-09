@@ -97,6 +97,13 @@ it("restores a stored session with Play next items, paused", () => {
   expect(parseQueueSession(saved(serializeQueueSession(state)), library)).toEqual(restored);
 });
 
+it("restores repeat, and reads an older session without it as off", () => {
+  const state = apply(playlistSession("session", null), { type: "setRepeat", repeat: "all" });
+
+  expect(parseQueueSession(saved(serializeQueueSession(state)), library)?.state.repeat).toBe("all");
+  expect(parseQueueSession(saved(storedPlayNextSession), library)?.state.repeat).toBe("off");
+});
+
 it("restores a stopped session whose last played item is also in its history", () => {
   const state = stopped(apply(playlistSession("session", null, 30), { type: "next" }));
 

@@ -44,7 +44,7 @@ function HistoryButton({
           <Button
             aria-keyshortcuts={ariaKeyShortcuts(shortcut.chord)}
             aria-label={shortcut.label}
-            className="pointer-events-auto [-webkit-app-region:no-drag]"
+            className="pointer-events-auto data-disabled:text-disabled data-disabled:not-aria-busy:opacity-100 [-webkit-app-region:no-drag]"
             disabled={disabled}
             onClick={onClick}
             size="icon"

@@ -66,6 +66,8 @@ const QueuePlaybackSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 
+const RepeatModeSchema = z.enum(["off", "all"]);
+
 const QueueStateObjectSchema = z.object({
   sessionId: QueueItemIdSchema,
   source: QueueSourceSchema,
@@ -74,6 +76,7 @@ const QueueStateObjectSchema = z.object({
   sourceEntries: z.array(SourceEntrySchema).readonly(),
   sourcePosition: SourcePositionSchema,
   shuffleEnabled: z.boolean(),
+  repeat: RepeatModeSchema.default("off"),
   playback: QueuePlaybackSchema,
   manualQueue: z.array(QueueItemSchema),
   sourceQueue: z.array(QueueItemSchema),
@@ -166,6 +169,8 @@ export type QueuePlayback = z.infer<typeof QueuePlaybackSchema>;
 export type ActivePlayback = Extract<QueuePlayback, { kind: "active" }>;
 
 export type CurrentRole = ActivePlayback["role"];
+
+export type RepeatMode = z.infer<typeof RepeatModeSchema>;
 
 export type QueueState = z.infer<typeof QueueStateSchema>;
 

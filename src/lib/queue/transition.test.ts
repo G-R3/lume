@@ -1,11 +1,12 @@
 import {
   selectActiveSourceEntryId,
+  selectCanGoNext,
   selectCurrentItem,
   selectPlaybackIntent,
   selectQueueView,
 } from "./selectors";
 import { expect, it } from "vite-plus/test";
-import type { QueuePosition } from "./commands";
+import type { QueuePosition, QueueRandom } from "./commands";
 import type { QueueState } from "./model";
 import { transition } from "./transition";
 import { queueContext } from "../../../tests/helpers/queue-context";
@@ -455,7 +456,100 @@ it("starts All tracks at the track when nothing has played yet", () => {
 
   expect({
     source: view?.source,
-    playing: view?.current?.trackId,
+    playing: selectCurrentItem(playingNow)?.trackId,
     upcoming: view?.sourceQueue.map((item) => item.trackId),
   }).toEqual({ source: { kind: "all-tracks" }, playing: 1, upcoming: [2] });
+});
+
+function repeatingSession(available: number[], random?: QueueRandom) {
+  const context = queueContext(available, random);
+  const entries = [1, 2, 3].map((trackId) => ({ sourceEntryId: trackId * 10, trackId }));
+
+  const started = transition(
+    null,
+    {
+      type: "startSession",
+      sort: DEFAULT_SORT,
+      filter: null,
+      source: { kind: "playlist", playlistId: 1, title: "Mix" },
+      entries,
+      start: { kind: "first-available" },
+      shuffled: random !== undefined,
+      sessionId: "session",
+    },
+    context,
+  );
+
+  return { context, state: transition(started, { type: "setRepeat", repeat: "all" }, context) };
+}
+
+it("starts the source again after its last track when repeat all is on", () => {
+  const { context, state } = repeatingSession([1, 2, 3]);
+  const atEnd = transition(transition(state, { type: "next" }, context), { type: "next" }, context);
+  const wrapped = transition(atEnd, { type: "next" }, context);
+
+  expect(selectCurrentItem(atEnd)?.trackId).toBe(3);
+  expect(selectCanGoNext(atEnd, context.availableTrackIds)).toBe(true);
+  expect(selectPlaybackIntent(wrapped)).toBe("playing");
+  expect(selectCurrentItem(wrapped)?.trackId).toBe(1);
+  expect(selectCurrentItem(wrapped)?.queueItemId).not.toBe(selectCurrentItem(state)?.queueItemId);
+  expect(wrapped?.sourceQueue.map((item) => item.trackId)).toEqual([2, 3]);
+
+  const back = transition(wrapped, { type: "previous" }, context);
+
+  expect(selectCurrentItem(back)?.trackId).toBe(3);
+});
+
+it("shuffles the source again when repeat all wraps a shuffled session", () => {
+  const reversed: QueueRandom = { shuffle: (entries) => [...entries].reverse(), index: () => 0 };
+  const lastFirst: QueueRandom = { shuffle: (entries) => [...entries.slice(2), ...entries.slice(0, 2)], index: () => 0 };
+  const { context, state } = repeatingSession([1, 2, 3], reversed);
+  const atEnd = transition(transition(state, { type: "next" }, context), { type: "next" }, context);
+  const wrapped = transition(atEnd, { type: "next" }, { ...context, random: lastFirst });
+
+  expect(selectCurrentItem(atEnd)?.trackId).toBe(2);
+  expect(selectCurrentItem(wrapped)?.trackId).toBe(3);
+  expect(wrapped?.sourceQueue.map((item) => item.trackId)).toEqual([1, 2]);
+});
+
+it("skips unavailable tracks when repeat all wraps, and stops when none can play", () => {
+  const { context, state } = repeatingSession([2, 3]);
+  const atEnd = transition(state, { type: "next" }, context);
+  const wrapped = transition(atEnd, { type: "next" }, context);
+
+  expect(selectCurrentItem(wrapped)?.trackId).toBe(2);
+
+  const nothingPlayable = queueContext([]);
+
+  expect(transition(atEnd, { type: "next" }, nothingPlayable)?.playback.kind).toBe("stopped");
+});
+
+it("stops after the last track once repeat is turned off", () => {
+  const { context, state } = repeatingSession([1, 2, 3]);
+  const off = transition(state, { type: "setRepeat", repeat: "off" }, context);
+  const atEnd = transition(transition(off, { type: "next" }, context), { type: "next" }, context);
+
+  expect(selectCanGoNext(atEnd, context.availableTrackIds)).toBe(false);
+  expect(transition(atEnd, { type: "next" }, context)?.playback.kind).toBe("stopped");
+});
+
+it("keeps repeat when a new session starts", () => {
+  const { context, state } = repeatingSession([1, 2, 3]);
+
+  const restarted = transition(
+    state,
+    {
+      type: "startSession",
+      sort: DEFAULT_SORT,
+      filter: null,
+      source: { kind: "liked" },
+      entries: [{ sourceEntryId: 1, trackId: 1 }],
+      start: { kind: "first-available" },
+      shuffled: false,
+      sessionId: "next",
+    },
+    context,
+  );
+
+  expect(restarted?.repeat).toBe("all");
 });

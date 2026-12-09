@@ -6,10 +6,6 @@ const dayMonthYearFormatter = new Intl.DateTimeFormat(undefined, {
   year: "numeric",
 });
 
-export function formatDayMonth(at: number) {
-  return dayMonthFormatter.format(at);
-}
-
 export function formatShortDate(at: number, now: number) {
   return new Date(at).getFullYear() === new Date(now).getFullYear()
     ? dayMonthFormatter.format(at)

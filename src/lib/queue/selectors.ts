@@ -18,8 +18,6 @@ export function selectQueueView(state: QueueState | null) {
 
   return {
     source: state.source,
-    current: currentItem(state),
-    finished: state.playback.kind === "stopped",
     manualQueue: state.manualQueue,
     sourceQueue: state.sourceQueue,
   };
@@ -41,6 +39,8 @@ export function selectCanGoNext(state: QueueState | null, availableTrackIds: Rea
   return (
     state.manualQueue.length > 0 ||
     state.sourceQueue.length > 0 ||
-    (current !== null && !availableTrackIds.has(current.trackId))
+    (current !== null && !availableTrackIds.has(current.trackId)) ||
+    (state.repeat === "all" &&
+      state.sourceEntries.some((entry) => availableTrackIds.has(entry.trackId)))
   );
 }

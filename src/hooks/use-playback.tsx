@@ -14,7 +14,7 @@ import { createPlaybackController } from "@/lib/playback-controller";
 import { derivePlaybackNotices, type PlaybackNotice } from "@/lib/playback-notices";
 import { derivePlaybackPhase, pausesOnToggle, type PlaybackPhase } from "@/lib/playback-phase";
 import { createPlaylistReader } from "@/lib/playlist-query";
-import type { PlayableSource } from "@/lib/queue/model";
+import type { PlayableSource, RepeatMode } from "@/lib/queue/model";
 import {
   selectActiveSourceEntryId,
   selectActiveSource,
@@ -35,10 +35,12 @@ type PlaybackContextValue = Pick<
   | "playSource"
   | "playSourceEntry"
   | "removeQueueItem"
+  | "setRepeat"
   | "setShuffleEnabled"
   | "shufflePlay"
 > & {
   shuffleEnabled: boolean;
+  repeat: RepeatMode;
   activeQueueItemId: string | null;
   activeSourceEntryId: number | null;
   activeSource: PlayableSource | null;
@@ -168,6 +170,8 @@ export function PlaybackProvider({ children }: { children: React.ReactNode }) {
         playSource: controller.playSource,
         playSourceEntry: controller.playSourceEntry,
         removeQueueItem: controller.removeQueueItem,
+        repeat: snapshot.queue?.repeat ?? "off",
+        setRepeat: controller.setRepeat,
         setShuffleEnabled: controller.setShuffleEnabled,
         shufflePlay: controller.shufflePlay,
         shuffleEnabled: snapshot.queue?.shuffleEnabled ?? false,
