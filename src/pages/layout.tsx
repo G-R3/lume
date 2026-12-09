@@ -94,7 +94,7 @@ export function AppLayout() {
                 className={cn(
                   "pointer-events-none fixed inset-x-0 top-5 z-50 flex justify-between pr-6",
                   !rightSidebarOpen && "max-[1099px]:pr-5",
-                  window.lume.isMac ? "pl-[83px]" : "pl-5",
+                  window.lume.isMac ? "pl-[87px]" : "pl-5",
                 )}
               >
                 <div className="flex gap-2.25">
