@@ -90,7 +90,6 @@ export function TrackList({
   children,
 }: TrackListProps) {
   const { activeSource, activeSourceEntryId, phase, playSourceEntry, queue } = usePlayback();
-
   const canQueue = queue !== null;
   const [selection, dispatchSelection] = useTrackSelection({ context: source, rows: items });
   const bodyRef = useRef<TrackListBodyHandle>(null);

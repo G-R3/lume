@@ -71,29 +71,27 @@ export function TrackRowMenuItems({
 
   const items = (
     <>
-      {canQueue && (
-        <>
-          <DropdownMenuItem
-            aria-keyshortcuts={keyShortcuts("playNext")}
-            className="whitespace-nowrap"
-            onClick={() => run({ kind: "playNext", target })}
-          >
-            <ArrowElbowDownRightIcon aria-hidden="true" />
-            Play next
-            {shortcut("playNext")}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            aria-keyshortcuts={keyShortcuts("addToQueue")}
-            className="whitespace-nowrap"
-            onClick={() => run({ kind: "addToQueue", target })}
-          >
-            <ListPlusIcon aria-hidden="true" />
-            Add to queue
-            {shortcut("addToQueue")}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-        </>
-      )}
+      <DropdownMenuItem
+        aria-keyshortcuts={keyShortcuts("playNext")}
+        className="whitespace-nowrap"
+        disabled={!canQueue}
+        onClick={() => run({ kind: "playNext", target })}
+      >
+        <ArrowElbowDownRightIcon aria-hidden="true" />
+        Play next
+        {shortcut("playNext")}
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        aria-keyshortcuts={keyShortcuts("addToQueue")}
+        className="whitespace-nowrap"
+        disabled={!canQueue}
+        onClick={() => run({ kind: "addToQueue", target })}
+      >
+        <ListPlusIcon aria-hidden="true" />
+        Add to queue
+        {shortcut("addToQueue")}
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
       <MenuPrimitive.FilterProvider
         autoHighlight
         filter={null}
