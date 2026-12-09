@@ -1,3 +1,4 @@
+import type { FirstRunLibrary, MusicLibrary } from "@shared/library";
 import { Outlet, useLocation } from "@tanstack/react-router";
 import { useLayoutEffect, useRef, useState } from "react";
 import { FirstRunScreen } from "@/components/library-onboarding";
@@ -5,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { playFirstScan } from "@/lib/first-scan";
 import { cn } from "@/lib/utils";
 import { useLibrary, useLibraryMutation, useScanningSources } from "@/lib/library-query";
+import { presentLibraryEmpty } from "@/lib/source-presentation";
 import { MusicLibraryContext } from "@/hooks/use-music-library";
 import { usePlayback } from "@/hooks/use-playback";
 import {
@@ -14,6 +16,10 @@ import {
   useOnboarding,
 } from "@/hooks/use-onboarding";
 
+const FIRST_RUN = { kind: "first-run" } as const;
+
+const LIBRARY = { kind: "library" } as const;
+
 export function AppRoot() {
   const onTracksRoute = useLocation({ select: (location) => location.pathname === "/" });
   const { applySourceChange } = usePlayback();
@@ -21,8 +27,7 @@ export function AppRoot() {
   const [recoveryError, setRecoveryError] = useState<string | null>(null);
   const scanning = useScanningSources();
 
-  const stage: LibraryStage | undefined =
-    library?.kind === "library" && scanning.size > 0 ? "scanning" : library?.kind;
+  const stage = libraryStage(library, scanning);
 
   const { onboarding, onRevealEnd, reveal } = useOnboarding(stage, onTracksRoute);
 
@@ -71,22 +76,29 @@ export function AppRoot() {
         </MusicLibraryContext.Provider>
       )}
       {onboarding.phase !== "none" && (
-        <FirstRun
-          isScanning={stage === "scanning"}
-          onboarding={onboarding}
-          onRevealEnd={onRevealEnd}
-        />
+        <FirstRun onboarding={onboarding} onRevealEnd={onRevealEnd} />
       )}
     </LibraryRevealContext.Provider>
   );
 }
 
+function libraryStage(
+  library: FirstRunLibrary | MusicLibrary | undefined,
+  scanning: ReadonlySet<number>,
+): LibraryStage | undefined {
+  if (library === undefined) return undefined;
+
+  if (library.kind === "first-run") return FIRST_RUN;
+
+  const empty = presentLibraryEmpty(library, scanning);
+
+  return empty ? { empty, kind: "empty" } : LIBRARY;
+}
+
 function FirstRun({
-  isScanning,
   onboarding,
   onRevealEnd,
 }: {
-  isScanning: boolean;
   onboarding: Exclude<Onboarding, { phase: "none" }>;
   onRevealEnd: () => void;
 }) {
@@ -110,10 +122,14 @@ function FirstRun({
       ref={screenRef}
     >
       <FirstRunScreen
+        chooseFolder={{
+          busy: libraryMutation.isPending,
+          disabled: isCovering,
+          onClick: () => libraryMutation.mutate({ kind: "add-source" }),
+        }}
+        empty={onboarding.screen}
         errorMessage={isCovering ? null : (libraryMutation.error?.message ?? null)}
-        isLoading={isCovering || isScanning || libraryMutation.isPending}
         isMac={window.lume.isMac}
-        onAddSource={() => libraryMutation.mutate({ kind: "add-source" })}
       />
     </div>
   );

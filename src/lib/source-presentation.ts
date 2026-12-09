@@ -1,4 +1,3 @@
-import { AUDIO_FORMATS } from "@shared/audio-formats";
 import type { LibrarySource, MusicLibrary, TrackUnavailableReason } from "@shared/library";
 import { formatTrackCount } from "./format-track-count";
 import { libraryRows } from "./track-sort";
@@ -29,23 +28,17 @@ export type FolderPresentation = {
   scanLabel: "Scan again" | "Rescan" | null;
 };
 
-export type SourceEmpty =
-  | { kind: "hidden" }
-  | { kind: "add"; title: string; description: string; chooseLabel: string; scanning: boolean }
-  | {
-      kind: "no-audio";
-      title: string;
-      description: string;
-      chooseLabel: string;
-      sourceId: number;
-      scanning: boolean;
-    };
+export type LibraryEmpty =
+  | { kind: "choose-folder" }
+  | { kind: "scanning"; folderName: string }
+  | { kind: "no-audio"; folderName: string };
+
+const CHOOSE_FOLDER: LibraryEmpty = { kind: "choose-folder" };
 
 type FolderIssue = "missing" | "permission" | "failed";
 
 export function presentLibrarySources(library: MusicLibrary, scanning: ReadonlySet<number>) {
   return {
-    empty: presentEmpty(library, scanning),
     folders: library.sources.map((source) =>
       whileScanning(presentFolder(source), scanning.has(source.id)),
     ),
@@ -163,39 +156,26 @@ function presentNotice(library: MusicLibrary): string | null {
   return null;
 }
 
-const AUDIO_FORMAT_LABELS = AUDIO_FORMATS.map(({ label }) => label);
-
-const AUDIO_FORMATS_TEXT = `${AUDIO_FORMAT_LABELS.slice(0, -1).join(", ")} and ${AUDIO_FORMAT_LABELS.at(-1)}`;
-
-function presentEmpty(library: MusicLibrary, scanning: ReadonlySet<number>): SourceEmpty {
+export function presentLibraryEmpty(
+  library: MusicLibrary,
+  scanning: ReadonlySet<number>,
+): LibraryEmpty | null {
   if (
     libraryRows(library.tracks).length > 0 ||
     library.sources.some((source) => source.status.kind === "off" || folderIssue(source) !== null)
   ) {
-    return { kind: "hidden" };
+    return null;
   }
+
+  const scanningSource = library.sources.find(
+    (source) => scanning.has(source.id) || source.status.kind === "unscanned",
+  );
+
+  if (scanningSource) return { folderName: getSourceName(scanningSource.path), kind: "scanning" };
 
   const scanned = library.sources.find((source) => source.status.kind === "scanned");
-  const isScanning = library.sources.some((source) => scanning.has(source.id));
 
-  if (!scanned) {
-    return {
-      chooseLabel: "Choose folder",
-      description: "Choose a folder of audio files. Lume plays them where they are.",
-      kind: "add",
-      scanning: isScanning,
-      title: "Add your music",
-    };
-  }
-
-  return {
-    chooseLabel: "Choose another folder",
-    description: `Lume plays ${AUDIO_FORMATS_TEXT} files.`,
-    kind: "no-audio",
-    scanning: isScanning,
-    sourceId: scanned.id,
-    title: `No audio in “${getSourceName(scanned.path)}”`,
-  };
+  return scanned ? { folderName: getSourceName(scanned.path), kind: "no-audio" } : CHOOSE_FOLDER;
 }
 
 function getSourceName(path: string) {

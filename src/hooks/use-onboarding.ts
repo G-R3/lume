@@ -1,13 +1,17 @@
 import { createContext, useCallback, useContext, useMemo, useReducer } from "react";
+import type { LibraryEmpty } from "@/lib/source-presentation";
 
-export type LibraryStage = "first-run" | "scanning" | "library";
+export type LibraryStage =
+  | { kind: "first-run" }
+  | { kind: "empty"; empty: LibraryEmpty }
+  | { kind: "library" };
 
 export type Onboarding =
   | { phase: "none" }
-  | { phase: "first-run" }
-  | { phase: "waiting-for-list" }
-  | { phase: "revealing"; list: HTMLElement }
-  | { phase: "fading-out" };
+  | { phase: "first-run"; screen: LibraryEmpty }
+  | { phase: "waiting-for-list"; screen: LibraryEmpty }
+  | { phase: "revealing"; list: HTMLElement; screen: LibraryEmpty }
+  | { phase: "fading-out"; screen: LibraryEmpty };
 
 export type OnboardingEvent =
   | { type: "library-shown"; stage: LibraryStage | undefined; onTracksRoute: boolean }
@@ -16,28 +20,56 @@ export type OnboardingEvent =
 
 const NONE = { phase: "none" } as const;
 
-const FIRST_RUN = { phase: "first-run" } as const;
+const CHOOSE_FOLDER_FIRST_RUN = { phase: "first-run", screen: { kind: "choose-folder" } } as const;
 
-const WAITING_FOR_LIST = { phase: "waiting-for-list" } as const;
+function isSameScreen(left: LibraryEmpty, right: LibraryEmpty) {
+  const folderName = (screen: LibraryEmpty) =>
+    screen.kind === "choose-folder" ? null : screen.folderName;
 
-const FADING_OUT = { phase: "fading-out" } as const;
+  return left.kind === right.kind && folderName(left) === folderName(right);
+}
 
 export function stepOnboarding(state: Onboarding, event: OnboardingEvent): Onboarding {
   switch (event.type) {
-    case "library-shown":
-      if (event.stage === "first-run") return state.phase === "first-run" ? state : FIRST_RUN;
+    case "library-shown": {
+      const { stage } = event;
 
-      if (event.stage === undefined || event.stage === "scanning") return state;
+      if (stage === undefined) return state;
 
-      if (state.phase === "first-run") return event.onTracksRoute ? WAITING_FOR_LIST : FADING_OUT;
+      if (stage.kind === "first-run") {
+        return state.phase === "first-run" && state.screen.kind === "choose-folder"
+          ? state
+          : CHOOSE_FOLDER_FIRST_RUN;
+      }
 
-      if (state.phase === "waiting-for-list" && !event.onTracksRoute) return FADING_OUT;
+      if (state.phase === "none") return state;
+
+      if (stage.kind === "empty") {
+        if (state.phase !== "first-run" || isSameScreen(state.screen, stage.empty)) return state;
+
+        return { phase: "first-run", screen: stage.empty };
+      }
+
+      if (state.phase === "first-run") {
+        return {
+          phase: event.onTracksRoute ? "waiting-for-list" : "fading-out",
+          screen: state.screen,
+        };
+      }
+
+      if (state.phase === "waiting-for-list" && !event.onTracksRoute) {
+        return { phase: "fading-out", screen: state.screen };
+      }
 
       return state;
+    }
+
     case "list-ready":
       if (state.phase !== "waiting-for-list") return state;
 
-      return event.list ? { phase: "revealing", list: event.list } : FADING_OUT;
+      return event.list
+        ? { list: event.list, phase: "revealing", screen: state.screen }
+        : { phase: "fading-out", screen: state.screen };
     case "reveal-ended":
       return state.phase === "revealing" || state.phase === "fading-out" ? NONE : state;
   }

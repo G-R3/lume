@@ -4,11 +4,14 @@ import { useLibraryReveal } from "@/hooks/use-onboarding";
 import type { FilterFieldHandle } from "@/components/filter-field";
 import { FilterNoResults } from "@/components/filter-no-results";
 import { LibraryOnboarding } from "@/components/library-onboarding";
-import { Button } from "@/components/ui/button";
 import { useMusicLibrary } from "@/hooks/use-music-library";
 import { formatTrackTotal, sumTrackSeconds } from "@/lib/format-track-total";
 import { useLibraryMutation, useScanningSources } from "@/lib/library-query";
-import { presentLibrarySources, type SourceEmpty } from "@/lib/source-presentation";
+import {
+  type LibraryEmpty,
+  presentLibraryEmpty,
+  presentLibrarySources,
+} from "@/lib/source-presentation";
 import { matchesTrackFilter, parseTrackFilter } from "@/lib/track-filter";
 import { libraryRows, sortRows } from "@/lib/track-sort";
 import { useViewSort } from "@/lib/view-sort";
@@ -26,14 +29,16 @@ export function TracksPage() {
   const [filterText, setFilterText] = useState("");
   const filter = parseTrackFilter(useDeferredValue(filterText));
   const filterRef = useRef<FilterFieldHandle>(null);
-  const sources = presentLibrarySources(library, useScanningSources());
+  const scanning = useScanningSources();
+  const { notice } = presentLibrarySources(library, scanning);
+  const empty = presentLibraryEmpty(library, scanning);
   const listed = libraryRows(library.tracks);
 
   useLayoutEffect(() => {
     if (listed.length === 0) onListReady(null);
   }, [listed.length, onListReady]);
 
-  if (sources.empty.kind !== "hidden") return <EmptyLibrary empty={sources.empty} />;
+  if (empty) return <EmptyLibrary empty={empty} />;
 
   const sorted = sortRows(ALL_TRACKS, listed, sort);
   const items = filter ? sorted.filter((row) => matchesTrackFilter(row.track, filter)) : sorted;
@@ -55,7 +60,7 @@ export function TracksPage() {
       sort={{ onSortChange: updateSort, sort }}
       title="Tracks"
     >
-      {totalText !== null && sources.notice === null && (
+      {totalText !== null && notice === null && (
         <p className="truncate text-body/4.5 text-secondary tabular-nums">
           {filter ? (
             totalText
@@ -68,7 +73,7 @@ export function TracksPage() {
           )}
         </p>
       )}
-      <LibraryStatus notice={sources.notice} />
+      <LibraryStatus notice={notice} />
     </TrackPageHeader>
   );
 
@@ -97,49 +102,19 @@ export function TracksPage() {
   );
 }
 
-function EmptyLibrary({ empty }: { empty: Exclude<SourceEmpty, { kind: "hidden" }> }) {
+function EmptyLibrary({ empty }: { empty: LibraryEmpty }) {
   const libraryMutation = useLibraryMutation();
 
-  const chooseFolderButton = (
-    <Button
-      busy={
-        (libraryMutation.isPending && libraryMutation.variables?.kind === "add-source") ||
-        (empty.kind === "add" && empty.scanning)
-      }
-      disabled={libraryMutation.isPending || empty.scanning}
-      onClick={() => libraryMutation.mutate({ kind: "add-source" })}
-      type="button"
-      variant="primary"
-    >
-      {empty.chooseLabel}
-    </Button>
-  );
-
   return (
-    <div className="flex flex-1 items-center justify-center overflow-clip px-6 pb-6">
+    <div className="relative flex-1">
       <LibraryOnboarding
-        actions={
-          empty.kind === "no-audio" ? (
-            <>
-              {chooseFolderButton}
-              <Button
-                busy={empty.scanning}
-                disabled={libraryMutation.isPending}
-                onClick={() =>
-                  libraryMutation.mutate({ kind: "rescan-source", sourceId: empty.sourceId })
-                }
-                type="button"
-              >
-                Scan again
-              </Button>
-            </>
-          ) : (
-            chooseFolderButton
-          )
-        }
-        description={empty.description}
+        chooseFolder={{
+          busy: libraryMutation.isPending && libraryMutation.variables?.kind === "add-source",
+          disabled: libraryMutation.isPending,
+          onClick: () => libraryMutation.mutate({ kind: "add-source" }),
+        }}
+        empty={empty}
         errorMessage={libraryMutation.error?.message}
-        title={empty.title}
       />
     </div>
   );

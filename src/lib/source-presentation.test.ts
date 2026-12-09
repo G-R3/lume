@@ -6,7 +6,7 @@ import type {
   Track,
   TrackUnavailableReason,
 } from "@shared/library";
-import { presentLibrarySources } from "./source-presentation";
+import { presentLibraryEmpty, presentLibrarySources } from "./source-presentation";
 
 const now = new Date(2026, 10, 11, 12, 0).getTime();
 
@@ -240,57 +240,58 @@ describe("tracks notice", () => {
   });
 });
 
-describe("tracks empty state", () => {
-  const addMusic = {
-    chooseLabel: "Choose folder",
-    description: "Choose a folder of audio files. Lume plays them where they are.",
-    kind: "add",
-    scanning: false,
-    title: "Add your music",
-  };
+describe("empty library", () => {
+  const chooseFolder = { kind: "choose-folder" };
 
   it.each([
-    { case: "no folders", sources: [], tracks: [], empty: addMusic },
-    { case: "an unscanned folder", sources: [source("a", unscanned)], tracks: [], empty: addMusic },
+    { case: "choose folder with no folders", sources: [], tracks: [], empty: chooseFolder },
     {
-      case: "the first scanned folder with no audio",
-      sources: [source("a", unscanned, 1), source("quiet", scanned(minute, 0), 2)],
+      case: "the scan of a folder that has not been scanned yet",
+      sources: [source("music", unscanned)],
       tracks: [],
-      empty: {
-        chooseLabel: "Choose another folder",
-        description: "Lume plays FLAC, M4A, MP3, AAC, OGG, OPUS and WAV files.",
-        kind: "no-audio",
-        scanning: false,
-        sourceId: 2,
-        title: "No audio in “quiet”",
-      },
+      empty: { folderName: "music", kind: "scanning" },
+    },
+    {
+      case: "no audio in the first scanned folder",
+      sources: [source("quiet", scanned(minute, 0), 2)],
+      tracks: [],
+      empty: { folderName: "quiet", kind: "no-audio" },
+    },
+    {
+      case: "choose folder after every folder is forgotten",
+      sources: [],
+      tracks: [track(1, "source-forgotten")],
+      empty: chooseFolder,
     },
     {
       case: "nothing once tracks exist",
       sources: [source("a", scanned(minute))],
       tracks: [track(1, "file-missing")],
-      empty: { kind: "hidden" },
+      empty: null,
     },
     {
       case: "nothing while a folder is off",
       sources: [source("a", off)],
       tracks: [],
-      empty: { kind: "hidden" },
+      empty: null,
     },
     {
       case: "nothing while a folder fails",
       sources: [source("a", scanned(minute, 0), 1), source("b", failed(""), 2)],
       tracks: [],
-      empty: { kind: "hidden" },
+      empty: null,
     },
   ])("shows $case", ({ empty, sources, tracks }) => {
-    expect(presentLibrarySources(library(sources, tracks), idle).empty).toStrictEqual(empty);
+    expect(presentLibraryEmpty(library(sources, tracks), idle)).toStrictEqual(empty);
   });
 
-  it("marks the empty state busy while a first folder scans", () => {
-    expect(
-      presentLibrarySources(library([source("a", unscanned)]), new Set([1])).empty,
-    ).toMatchObject({ kind: "add", scanning: true });
+  it("shows the scan of another folder after the first one had no audio", () => {
+    const sources = [source("quiet", scanned(minute, 0), 1), source("City Pop", scanned(hour), 2)];
+
+    expect(presentLibraryEmpty(library(sources), new Set([2]))).toStrictEqual({
+      folderName: "City Pop",
+      kind: "scanning",
+    });
   });
 });
 
