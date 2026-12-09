@@ -173,7 +173,12 @@ export function presentLibraryEmpty(
 
   if (scanningSource) return { folderName: getSourceName(scanningSource.path), kind: "scanning" };
 
-  const scanned = library.sources.find((source) => source.status.kind === "scanned");
+  const scanned = library.sources
+    .filter((source) => source.status.kind === "scanned")
+    .reduce<MusicLibrary["sources"][number] | null>(
+      (latest, source) => (latest && latest.id > source.id ? latest : source),
+      null,
+    );
 
   return scanned ? { folderName: getSourceName(scanned.path), kind: "no-audio" } : CHOOSE_FOLDER;
 }

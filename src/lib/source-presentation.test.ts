@@ -258,6 +258,12 @@ describe("empty library", () => {
       empty: { folderName: "quiet", kind: "no-audio" },
     },
     {
+      case: "no audio in the folder added last",
+      sources: [source("quiet", scanned(minute, 0), 1), source("still", scanned(minute, 0), 2)],
+      tracks: [],
+      empty: { folderName: "still", kind: "no-audio" },
+    },
+    {
       case: "choose folder after every folder is forgotten",
       sources: [],
       tracks: [track(1, "source-forgotten")],

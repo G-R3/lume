@@ -88,7 +88,7 @@ export function LibraryOnboarding({
           <div className="flex h-7 items-center" data-onboarding-part>
             {empty.kind === "scanning" ? (
               <p className="flex items-center gap-2 text-body/4 text-secondary" role="status">
-                <CircleNotchIcon aria-hidden="true" className="size-3.5 animate-spin" />
+                <CircleNotchIcon aria-hidden="true" className="size-3.5 animate-spin motion-reduce:animate-none" />
                 Scanning {empty.folderName}…
               </p>
             ) : (
