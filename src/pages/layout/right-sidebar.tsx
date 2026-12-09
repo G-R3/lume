@@ -209,9 +209,11 @@ function QueuePanel() {
                           onJump={() => {
                             playback.jumpToQueueItem(item.queueItemId);
                             requestAnimationFrame(() =>
-                              (
-                                laneHeadings.current.manual ?? laneHeadings.current.source
-                              )?.focus(),
+                              document
+                                .querySelector<HTMLButtonElement>(
+                                  '[data-slot="queue-play"]:not([aria-disabled="true"])',
+                                )
+                                ?.focus(),
                             );
                           }}
                           onRemove={() => remove(item.queueItemId, lane.items, index, lane.name)}
@@ -308,6 +310,7 @@ function QueueRow({
           aria-disabled={unavailableLabel !== null}
           aria-label={unavailableLabel ? `${title}, ${unavailableLabel}` : `Play ${title} now`}
           className="flex h-11 w-full items-center gap-3 rounded-lg px-2 text-left focus-visible:-outline-offset-1"
+          data-slot="queue-play"
           onClick={unavailableLabel ? undefined : onJump}
           ref={playRef}
           type="button"
