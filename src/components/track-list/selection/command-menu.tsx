@@ -51,7 +51,7 @@ type MenuAction =
   | "removeFromPlaylist";
 
 type MenuRow =
-  | { kind: "action"; action: MenuAction; label: string; icon: Icon }
+  | { kind: "action"; action: MenuAction; label: string; icon: Icon; disabled?: boolean }
   | { kind: "playlist"; playlist: PlaylistSummary; chord: Chord | null }
   | { kind: "create"; label: string };
 
@@ -120,16 +120,21 @@ function CommandMenuPanel({
   const trimmedQuery = query.trim();
   const allLiked = target.entries.every((entry) => entry.liked);
 
-  const actionRows: Extract<MenuRow, { kind: "action" }>[] = [];
-
-  if (canQueue) {
-    actionRows.push(
-      { action: "playNext", icon: ArrowElbowDownRightIcon, kind: "action", label: "Play next" },
-      { action: "addToQueue", icon: ListPlusIcon, kind: "action", label: "Add to queue" },
-    );
-  }
-
-  actionRows.push(
+  const actionRows: Extract<MenuRow, { kind: "action" }>[] = [
+    {
+      action: "playNext",
+      disabled: !canQueue,
+      icon: ArrowElbowDownRightIcon,
+      kind: "action",
+      label: "Play next",
+    },
+    {
+      action: "addToQueue",
+      disabled: !canQueue,
+      icon: ListPlusIcon,
+      kind: "action",
+      label: "Add to queue",
+    },
     { action: "addToPlaylist", icon: PlaylistIcon, kind: "action", label: "Add to playlist…" },
     {
       action: "createPlaylist",
@@ -140,7 +145,7 @@ function CommandMenuPanel({
     allLiked
       ? { action: "like", icon: HeartBreakIcon, kind: "action", label: "Unlike" }
       : { action: "like", icon: HeartIcon, kind: "action", label: "Like" },
-  );
+  ];
 
   if (playlistTitle !== null) {
     actionRows.push({
@@ -151,11 +156,17 @@ function CommandMenuPanel({
     });
   }
 
+  const chordByPlaylistId = new Map(
+    playlists
+      .slice(0, PLAYLIST_CHORDS.length)
+      .map((playlist, index) => [playlist.id, PLAYLIST_CHORDS[index]]),
+  );
+
   const playlistRows: Extract<MenuRow, { kind: "playlist" }>[] = filterPlaylists(
     playlists,
     query,
-  ).map(({ playlist }, index) => ({
-    chord: PLAYLIST_CHORDS[index] ?? null,
+  ).map(({ playlist }) => ({
+    chord: chordByPlaylistId.get(playlist.id) ?? null,
     kind: "playlist",
     playlist,
   }));
@@ -225,6 +236,13 @@ function CommandMenuPanel({
       return;
     }
 
+    if (event.key === "Enter" && (event.altKey || event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      event.preventBaseUIHandler();
+
+      return;
+    }
+
     const pickedRow =
       step === "playlists" &&
       playlistRows.find((row) => row.chord && matchesChord(row.chord, event));
@@ -250,6 +268,7 @@ function CommandMenuPanel({
       key={
         row.kind === "playlist" ? row.playlist.id : row.kind === "action" ? row.action : "create"
       }
+      disabled={row.kind === "action" && row.disabled === true}
       label={row.kind === "playlist" ? row.playlist.title : row.label}
       onChoose={() => choose(row)}
       row={row}
@@ -330,6 +349,7 @@ function rowChord(row: MenuRow): PlatformChord | null {
 function CommandMenuRow({
   children,
   chord,
+  disabled,
   index,
   label,
   onChoose,
@@ -337,6 +357,7 @@ function CommandMenuRow({
 }: {
   children: ReactNode;
   chord: PlatformChord | null;
+  disabled: boolean;
   index: number;
   label: string;
   onChoose: () => void;
@@ -345,7 +366,8 @@ function CommandMenuRow({
   return (
     <Autocomplete.Item
       aria-keyshortcuts={chord ? ariaKeyShortcuts(chord) : undefined}
-      className="flex h-10 shrink-0 cursor-default items-center gap-3 rounded-sm px-2.5 text-body text-primary select-none data-highlighted:bg-overlay-selected"
+      className="flex h-10 shrink-0 cursor-default items-center gap-3 rounded-sm px-2.5 text-body text-primary select-none data-disabled:opacity-disabled data-highlighted:bg-overlay-selected"
+      disabled={disabled}
       index={index}
       onClick={onChoose}
       value={row}

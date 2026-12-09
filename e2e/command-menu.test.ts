@@ -141,7 +141,10 @@ it("adds the selection to a playlist from the header's Add to playlist", async (
       expect.stringContaining("Road Trip"),
       expect.stringContaining("New playlist “road”…"),
     ]);
-  await window.keyboard.press("Meta+1");
+  expect(
+    await dialog.getByRole("option", { name: /^Road Trip/ }).getAttribute("aria-keyshortcuts"),
+  ).toBe("Meta+2");
+  await window.keyboard.press("Meta+2");
   await window.getByText("Added 3 tracks to Road Trip").waitFor();
   await dialog.waitFor({ state: "detached" });
 
@@ -172,4 +175,58 @@ it("replaces a playlist's header and removes the selection from its menu", async
     2,
   );
   await window.getByRole("heading", { exact: true, name: "Mix" }).waitFor();
+});
+
+it("queues a track once when its row menu's shortcut runs on a highlighted item", async () => {
+  const window = await launchWithLibrary("lume-electron-row-menu-chord-", letters);
+  const menu = window.getByRole("menu");
+  await startPlayback(window);
+
+  await row(window, "Tracks", "bravo").click();
+  await window.keyboard.press("Shift+F10");
+  const playNext = menu.getByRole("menuitem", { name: /^Play next/ });
+  await playNext.waitFor();
+  await window.keyboard.press("ArrowDown");
+  await expect.poll(() => playNext.getAttribute("data-highlighted")).toBe("");
+  await window.keyboard.press("Alt+Enter");
+  await menu.waitFor({ state: "detached" });
+
+  expect(await queuedTitles(window)).toEqual(["Play bravo now"]);
+});
+
+it("disables Play next and Add to queue while nothing is playing", async () => {
+  const window = await launchWithLibrary("lume-electron-queue-actions-idle-", letters);
+  const menu = window.getByRole("menu");
+  const { dialog } = commandMenu(window);
+
+  await row(window, "Tracks", "bravo").click();
+  await window.keyboard.press("Shift+F10");
+  await menu.getByRole("menuitem", { name: /^Play next/ }).waitFor();
+  expect(
+    await menu.getByRole("menuitem", { name: /^Play next/ }).getAttribute("aria-disabled"),
+  ).toBe("true");
+  expect(
+    await menu.getByRole("menuitem", { name: /^Add to queue/ }).getAttribute("aria-disabled"),
+  ).toBe("true");
+  await window.keyboard.press("Alt+Enter");
+  await window.keyboard.press("Shift+Alt+Enter");
+  await menu.waitFor();
+  await window.keyboard.press("Escape");
+  await menu.waitFor({ state: "detached" });
+
+  await selectRange(window, "Tracks", "alpha", "charlie");
+  expect(await window.getByRole("button", { name: "Play next" }).isDisabled()).toBe(true);
+  expect(await window.getByRole("button", { name: "Add to queue" }).isDisabled()).toBe(true);
+  await window.keyboard.press("Alt+Enter");
+
+  await window.keyboard.press("Meta+k");
+  await dialog.waitFor();
+  expect(
+    await dialog.getByRole("option", { name: /^Play next/ }).getAttribute("aria-disabled"),
+  ).toBe("true");
+  await window.keyboard.press("Alt+Enter");
+  await window.keyboard.press("Shift+Alt+Enter");
+  await dialog.waitFor();
+
+  expect(await window.getByRole("button", { name: "Pause" }).count()).toBe(0);
 });

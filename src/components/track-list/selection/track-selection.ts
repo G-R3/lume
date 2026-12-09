@@ -29,7 +29,6 @@ export type RowMenu = {
   readonly trigger: RowMenuTrigger;
   readonly open: boolean;
   readonly target: ActionTarget;
-  readonly targetsSelection: boolean;
   readonly namesTarget: boolean;
   readonly opensPlaylistPicker: boolean;
 };
@@ -132,18 +131,15 @@ export function reduceSelection(state: SelectionState, event: SelectionEvent): S
 
       if (!target) return state;
 
-      const targetsSelection = state.selectedIds.has(event.entryId);
-
       return {
         ...state,
         focusedId: event.entryId,
         menu: {
           entryId: event.entryId,
-          namesTarget: !targetsSelection && state.selectedIds.size > 0,
+          namesTarget: !state.selectedIds.has(event.entryId) && state.selectedIds.size > 0,
           open: true,
           opensPlaylistPicker: false,
           target,
-          targetsSelection,
           trigger: event.trigger,
         },
       };

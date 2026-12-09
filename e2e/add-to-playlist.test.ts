@@ -13,8 +13,15 @@ function picker(window: Page) {
     return id === null ? null : window.locator(`[id="${id}"]`).textContent();
   };
 
-  const items = () =>
-    window.getByRole("menu", { name: "Playlists" }).getByRole("menuitem").allTextContents();
+  const items = async () => {
+    const rows = await window.getByRole("menu", { name: "Playlists" }).getByRole("menuitem").all();
+
+    const placed = await Promise.all(
+      rows.map(async (row) => ({ text: await row.textContent(), y: (await row.boundingBox())?.y })),
+    );
+
+    return placed.sort((a, b) => (a.y ?? 0) - (b.y ?? 0)).map((row) => row.text);
+  };
 
   return { highlighted, items, search };
 }
@@ -60,13 +67,19 @@ it("adds a track from its menu by searching for a playlist and pressing Enter", 
 
   await search.fill("");
   await window.keyboard.type("RIV");
-  expect(await items()).toEqual(["Night Drive0", "New playlist…"]);
+  expect(await items()).toEqual(["New playlist…", "Night Drive0"]);
   expect(await highlighted()).toBe("Night Drive0");
 
   await search.fill("");
   await window.keyboard.type("r");
-  expect(await highlighted()).toBe("Night Drive0");
+  expect(await items()).toEqual(["New playlist…", "Road Trip0", "Night Drive0", "Sunday Morning0"]);
+  expect(await highlighted()).toBe("Road Trip0");
+  await window.keyboard.press("ArrowUp");
+  expect(await highlighted()).toBe("New playlist…");
   await window.keyboard.press("ArrowDown");
+  await window.keyboard.press("ArrowDown");
+  expect(await highlighted()).toBe("Night Drive0");
+  await window.keyboard.press("ArrowUp");
   expect(await highlighted()).toBe("Road Trip0");
   await window.keyboard.press("Enter");
 

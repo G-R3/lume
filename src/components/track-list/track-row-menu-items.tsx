@@ -48,7 +48,7 @@ export function TrackRowMenuItems({
   playlistTitle: string | null;
   run: (action: TrackAction) => void;
 }) {
-  const { namesTarget, target, targetsSelection } = menu;
+  const { namesTarget, target } = menu;
   const count = target.entries.length;
   const countLabel = count.toLocaleString();
   const onlyEntry = count === 1 ? target.entries[0] : null;
@@ -63,37 +63,33 @@ export function TrackRowMenuItems({
     if (playlistPickerOpen) setPlaylistQuery("");
   }
 
-  const keyShortcuts = (action: SelectionAction) =>
-    targetsSelection ? ariaKeyShortcuts(SELECTION_CHORDS[action]) : undefined;
+  const keyShortcuts = (action: SelectionAction) => ariaKeyShortcuts(SELECTION_CHORDS[action]);
 
-  const shortcut = (action: SelectionAction) =>
-    targetsSelection && <SelectionMenuShortcut action={action} />;
+  const shortcut = (action: SelectionAction) => <SelectionMenuShortcut action={action} />;
 
   const items = (
     <>
-      {canQueue && (
-        <>
-          <DropdownMenuItem
-            aria-keyshortcuts={keyShortcuts("playNext")}
-            className="whitespace-nowrap"
-            onClick={() => run({ kind: "playNext", target })}
-          >
-            <ArrowElbowDownRightIcon aria-hidden="true" />
-            Play next
-            {shortcut("playNext")}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            aria-keyshortcuts={keyShortcuts("addToQueue")}
-            className="whitespace-nowrap"
-            onClick={() => run({ kind: "addToQueue", target })}
-          >
-            <ListPlusIcon aria-hidden="true" />
-            Add to queue
-            {shortcut("addToQueue")}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-        </>
-      )}
+      <DropdownMenuItem
+        aria-keyshortcuts={keyShortcuts("playNext")}
+        className="whitespace-nowrap"
+        disabled={!canQueue}
+        onClick={() => run({ kind: "playNext", target })}
+      >
+        <ArrowElbowDownRightIcon aria-hidden="true" />
+        Play next
+        {shortcut("playNext")}
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        aria-keyshortcuts={keyShortcuts("addToQueue")}
+        className="whitespace-nowrap"
+        disabled={!canQueue}
+        onClick={() => run({ kind: "addToQueue", target })}
+      >
+        <ListPlusIcon aria-hidden="true" />
+        Add to queue
+        {shortcut("addToQueue")}
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
       <MenuPrimitive.FilterProvider
         autoHighlight
         filter={null}

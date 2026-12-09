@@ -86,9 +86,9 @@ export function SelectionHeader(props: SelectionHeaderProps) {
 
   if (layout === "large") {
     return (
-      <header className="flex shrink-0 items-start gap-5 px-6 pt-1 pb-6">
+      <header className="flex shrink-0 items-start gap-5 px-6 pt-1 pb-6 @max-3xl/page:gap-4 @max-3xl/page:pt-3">
         <SelectionCoverStack artworkUrls={artworkUrls} layout="large" />
-        <div className="@container/selection-header flex h-26 min-w-0 flex-1 flex-col gap-1">
+        <div className="@container/selection-header flex h-26 min-w-0 flex-1 flex-col gap-1 @max-3xl/page:gap-0.5">
           <h1 className="-mt-1 truncate text-title leading-7 font-bold text-primary">{title}</h1>
           {details}
           <div className="mt-auto">
@@ -180,24 +180,22 @@ function SelectionActions({
 
   return (
     <div aria-label="Selection actions" className="flex shrink-0 items-center gap-2" role="group">
-      {canQueue && (
-        <ActionButton
-          action="playNext"
-          icon={ArrowElbowDownRightIcon}
-          label="Play next"
-          layout={layout}
-          onClick={() => onAction("playNext")}
-        />
-      )}
-      {canQueue && (
-        <ActionButton
-          action="addToQueue"
-          icon={ListPlusIcon}
-          label="Add to queue"
-          layout={layout}
-          onClick={() => onAction("addToQueue")}
-        />
-      )}
+      <ActionButton
+        action="playNext"
+        disabled={!canQueue}
+        icon={ArrowElbowDownRightIcon}
+        label="Play next"
+        layout={layout}
+        onClick={() => onAction("playNext")}
+      />
+      <ActionButton
+        action="addToQueue"
+        disabled={!canQueue}
+        icon={ListPlusIcon}
+        label="Add to queue"
+        layout={layout}
+        onClick={() => onAction("addToQueue")}
+      />
       <ActionButton
         action="addToPlaylist"
         icon={PlaylistIcon}
@@ -233,17 +231,19 @@ function SelectionActions({
             More actions for the selection
           </TooltipContent>
         </Tooltip>
-        <DropdownMenuContent align="end" className="max-w-none" finalFocus>
-          {canQueue && (
-            <>
-              <MenuItem action="playNext" label="Play next" onClick={() => onAction("playNext")} />
-              <MenuItem
-                action="addToQueue"
-                label="Add to queue"
-                onClick={() => onAction("addToQueue")}
-              />
-            </>
-          )}
+        <DropdownMenuContent className="w-65 max-w-none" finalFocus sideOffset={6}>
+          <MenuItem
+            action="playNext"
+            disabled={!canQueue}
+            label="Play next"
+            onClick={() => onAction("playNext")}
+          />
+          <MenuItem
+            action="addToQueue"
+            disabled={!canQueue}
+            label="Add to queue"
+            onClick={() => onAction("addToQueue")}
+          />
           <MenuItem action="addToPlaylist" label="Add to playlist…" onClick={onOpenPlaylists} />
           <MenuItem
             action="like"
@@ -288,12 +288,14 @@ function SelectionActions({
 
 function ActionButton({
   action,
+  disabled,
   icon: ActionIcon,
   label,
   layout,
   onClick,
 }: {
   action: SelectionAction;
+  disabled?: boolean;
   icon: Icon;
   label: string;
   layout: SelectionHeaderLayout;
@@ -326,6 +328,7 @@ function ActionButton({
                 ? "@max-3xl/selection-header:w-7 @max-3xl/selection-header:px-0"
                 : "@max-xl/selection-header:w-7 @max-xl/selection-header:px-0",
             )}
+            disabled={disabled}
             onClick={onClick}
             size="compact"
           />
@@ -355,10 +358,12 @@ function ActionButton({
 
 function MenuItem({
   action,
+  disabled,
   label,
   onClick,
 }: {
   action: SelectionAction;
+  disabled?: boolean;
   label: string;
   onClick: () => void;
 }) {
@@ -366,6 +371,7 @@ function MenuItem({
     <DropdownMenuItem
       aria-keyshortcuts={ariaKeyShortcuts(SELECTION_CHORDS[action])}
       className="whitespace-nowrap"
+      disabled={disabled}
       onClick={onClick}
     >
       {label}
