@@ -73,7 +73,12 @@ describe("library transport from stored rows", () => {
     if (decoded.kind !== "library") throw new Error("Expected a populated library");
     expect(decoded.playlists).toStrictEqual([]);
     expect(decoded.sources).toStrictEqual([
-      { id: 1, path: "/s", status: { kind: "scanned", scannedAt: 3, trackCount: 0 } },
+      {
+        displayPath: "/s",
+        id: 1,
+        path: "/s",
+        status: { kind: "scanned", scannedAt: 3, trackCount: 0 },
+      },
     ]);
     expect(decoded.tracks).toStrictEqual([
       {
@@ -244,11 +249,17 @@ describe("library transport from stored rows", () => {
     ]);
     expect(library.sources).toStrictEqual([
       {
+        displayPath: source.path,
         id: source.id,
         path: source.path,
         status: { kind: "scanned", scannedAt: expect.any(Number), trackCount: 2 },
       },
-      { id: failingSource.id, path: failingSource.path, status: { kind: "off" } },
+      {
+        displayPath: failingSource.path,
+        id: failingSource.id,
+        path: failingSource.path,
+        status: { kind: "off" },
+      },
     ]);
     expect(library.playlists).toStrictEqual([
       { description: null, imageUrl: null, id: playlist.id, title: "Mix", trackCount: 2 },

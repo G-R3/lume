@@ -276,8 +276,8 @@ const NOT_FORGOTTEN_SOURCE = ne(LibrarySourcesTable.status, "forgotten");
 
 const ENABLED_SOURCE = eq(LibrarySourcesTable.status, "active");
 
-export function getSources() {
-  return selectSources(NOT_FORGOTTEN_SOURCE).map(sourceFromRow);
+export function getSources(homeDirectory = homedir()) {
+  return selectSources(NOT_FORGOTTEN_SOURCE).map((row) => sourceFromRow(row, homeDirectory));
 }
 
 function getEnabledSources() {
@@ -318,8 +318,13 @@ function selectSources(condition: SQL) {
 
 type SourceRow = ReturnType<typeof selectSources>[number];
 
-function sourceFromRow(row: SourceRow): LibrarySource {
-  return { id: row.id, path: row.path, status: sourceStatusFromRow(row) };
+function sourceFromRow(row: SourceRow, homeDirectory: string): LibrarySource {
+  return {
+    displayPath: shortenHome(row.path, homeDirectory),
+    id: row.id,
+    path: row.path,
+    status: sourceStatusFromRow(row),
+  };
 }
 
 // The table's CHECKs keep these combinations consistent, but Drizzle types each column alone.

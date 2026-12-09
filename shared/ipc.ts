@@ -43,7 +43,6 @@ export type LumeInvokeApi = {
   openDataFolder: () => Promise<void>;
   removePlaylistTracks: (input: RemovePlaylistTracksInput) => Promise<LibraryRevision>;
   rescanSource: (sourceId: number) => Promise<LibraryRevision>;
-  rescanSources: () => Promise<LibraryRevision>;
   savePlaybackPosition: (position: number) => Promise<void>;
   savePlaybackSession: (session: SavedPlaybackSession) => Promise<void>;
   setThemePreference: (theme: ThemePreference) => Promise<void>;
@@ -84,7 +83,6 @@ export const LUME_CHANNELS = {
   openDataFolder: "lume:open-data-folder",
   removePlaylistTracks: "lume:remove-playlist-tracks",
   rescanSource: "lume:rescan-source",
-  rescanSources: "lume:rescan-sources",
   savePlaybackPosition: "lume:save-playback-position",
   savePlaybackSession: "lume:save-playback-session",
   setThemePreference: "lume:set-theme-preference",

@@ -51,7 +51,7 @@ it("opens the Folders section from the library notice", async () => {
   await window.keyboard.press("Escape");
   await settingsDialog(window).waitFor({ state: "detached" });
 
-  await window.getByRole("button", { name: "Manage folders" }).click();
+  await window.getByRole("button", { name: "All folders are off" }).click();
   await settingsDialog(window).getByRole("heading", { name: "Folders" }).waitFor();
   expect(
     await settingsDialog(window)

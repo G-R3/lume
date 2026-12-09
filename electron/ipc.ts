@@ -38,7 +38,6 @@ import {
   getTrackFile,
   hasTrackFile,
   saveSource,
-  scanEnabledSources,
   scanInBackground,
   scanSource,
   setTracksLiked,
@@ -170,11 +169,6 @@ export function registerIpc(options: { rendererUrl: string; userDataDirectory: s
     },
     rescanSource: (_window, input) => {
       scanInBackground(scanSource(DatabaseIdSchema.parse(input)));
-
-      return currentLibraryRevision();
-    },
-    rescanSources: () => {
-      scanInBackground(scanEnabledSources());
 
       return currentLibraryRevision();
     },

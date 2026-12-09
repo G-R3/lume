@@ -68,7 +68,7 @@ export type SourceStatus =
       errorMessage: string;
     };
 
-export type LibrarySource = { id: number; path: string; status: SourceStatus };
+export type LibrarySource = { id: number; path: string; displayPath: string; status: SourceStatus };
 
 export type ScanFrame = {
   afterRevision: LibraryRevision;

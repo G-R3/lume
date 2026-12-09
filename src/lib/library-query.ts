@@ -35,7 +35,6 @@ type LibraryCommand =
   | { kind: "add-source" }
   | { kind: "forget-source"; sourceId: number }
   | { kind: "rescan-source"; sourceId: number }
-  | { kind: "rescan-sources" }
   | { enabled: boolean; kind: "set-source-enabled"; sourceId: number };
 
 const LIBRARY_QUERY_OPTIONS = queryOptions({
@@ -312,8 +311,6 @@ function runLibraryCommand(command: LibraryCommand) {
       return window.lume.forgetSource(command.sourceId);
     case "rescan-source":
       return window.lume.rescanSource(command.sourceId);
-    case "rescan-sources":
-      return window.lume.rescanSources();
     case "set-source-enabled":
       return command.enabled
         ? window.lume.enableSource(command.sourceId)

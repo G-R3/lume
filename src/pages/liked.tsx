@@ -7,12 +7,11 @@ import { ShortcutKeys } from "@/components/shortcut-keys";
 import { TrackList } from "@/components/track-list/track-list";
 import { SELECTION_CHORDS } from "@/components/track-list/selection/selection-shortcuts";
 import { TrackPageHeader } from "@/components/track-page-header";
-import { useMinuteClock } from "@/hooks/use-minute-clock";
 import { useMusicLibrary } from "@/hooks/use-music-library";
 import { formatTrackTotal, sumTrackSeconds } from "@/lib/format-track-total";
 import { ariaKeyShortcuts } from "@/lib/keyboard-shortcuts";
 import { useScanningSources } from "@/lib/library-query";
-import { presentLibrarySources } from "@/lib/source-presentation";
+import { presentLibraryEmpty } from "@/lib/source-presentation";
 import { matchesTrackFilter, parseTrackFilter } from "@/lib/track-filter";
 import { likedRows, sortRows } from "@/lib/track-sort";
 import { useViewSort } from "@/lib/view-sort";
@@ -21,14 +20,14 @@ const LIKED = { kind: "liked" } as const;
 
 export function LikedPage() {
   const library = useMusicLibrary();
-  const sources = presentLibrarySources(library, useScanningSources(), useMinuteClock());
+  const empty = presentLibraryEmpty(library, useScanningSources());
   const [sort, updateSort] = useViewSort(LIKED);
   const [filterText, setFilterText] = useState("");
   const filter = parseTrackFilter(useDeferredValue(filterText));
   const filterRef = useRef<FilterFieldHandle>(null);
   const liked = likedRows(library.tracks);
 
-  if (sources.empty.kind !== "hidden") return <Navigate replace to="/" />;
+  if (empty) return <Navigate replace to="/" />;
 
   if (liked.length === 0)
     return (

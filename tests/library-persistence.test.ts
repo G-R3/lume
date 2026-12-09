@@ -37,9 +37,19 @@ describe("library source persistence", () => {
 
     await openTestDatabase(databasePath);
     expect(getSources()).toEqual([
-      { id: source.id, path: source.path, status: { kind: "unscanned" } },
+      { displayPath: source.path, id: source.id, path: source.path, status: { kind: "unscanned" } },
     ]);
     await expect(saveSource(folder)).resolves.toEqual(source);
+  });
+
+  it("shows a source inside the home folder with a home-relative path", async () => {
+    await openTestDatabase();
+    const folder = await createTemporaryFolder("lume-source-");
+    const source = await saveSource(folder);
+
+    expect(getSources(dirname(source.path))).toMatchObject([
+      { displayPath: `~/${basename(source.path)}`, path: source.path },
+    ]);
   });
 
   it("rejects nested and containing source folders", async () => {

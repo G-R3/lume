@@ -47,8 +47,8 @@ function chooseFolder(window: Page) {
   return window.getByRole("button", { name: "Choose folder" });
 }
 
-function onboardingScreen(window: Page) {
-  return window.getByText("Add your music", { exact: true });
+function firstRunSheet(window: Page) {
+  return window.locator("[data-slot=first-run-sheet]");
 }
 
 const frameRecorder = `(() => {
@@ -57,7 +57,7 @@ const frameRecorder = `(() => {
   const sample = () => {
     samples.push({
       count: document.querySelector("[data-slot=track-count]")?.textContent ?? null,
-      onboarding: [...document.querySelectorAll("h1")].some((h) => h.textContent === "Add your music"),
+      onboarding: document.querySelector("[data-slot=first-run-sheet]") !== null,
       rows: document.querySelectorAll("tr[data-entry-id]").length,
       time: performance.now(),
     });
@@ -91,7 +91,7 @@ async function expectSettledLibrary(window: Page, titles: readonly string[]) {
     await grid.getByRole("row", { name: new RegExp(`^${title} `) }).waitFor();
   }
 
-  await expect.poll(() => onboardingScreen(window).count(), { timeout: 5_000 }).toBe(0);
+  await expect.poll(() => firstRunSheet(window).count(), { timeout: 5_000 }).toBe(0);
   await expect
     .poll(() => window.locator("[data-slot=track-count]").textContent(), { timeout: 5_000 })
     .toBe(String(titles.length));
@@ -163,13 +163,18 @@ it("fades first run out without the reveal under reduced motion", async () => {
   expect([...counts]).toEqual(["3"]);
 });
 
-it("lands on the empty library after choosing a folder with no audio", async () => {
+it("stays on first run after a folder with no audio until another folder brings tracks", async () => {
   const { application, profile, window } = await launchFirstRun("lume-onboarding-empty-");
+  const titles = ["alpha", "bravo"];
   await answerPicker(application, { folder: await musicFolder(profile, "quiet", []) });
 
   await chooseFolder(window).click();
-  await window.getByRole("heading", { name: "No audio in “quiet”" }).waitFor();
-  await expect.poll(() => onboardingScreen(window).count(), { timeout: 5_000 }).toBe(0);
+  await firstRunSheet(window).getByRole("heading", { name: "No audio in “quiet”" }).waitFor();
+  expect(await window.getByRole("button", { name: "Settings" }).count()).toBe(0);
+
+  await answerPicker(application, { folder: await musicFolder(profile, "music", titles) });
+  await window.getByRole("button", { name: "Choose another folder" }).click();
+  await expectSettledLibrary(window, titles);
 });
 
 it("shows the scan error in the library after choosing an unreadable folder", async () => {
@@ -181,7 +186,7 @@ it("shows the scan error in the library after choosing an unreadable folder", as
 
   await chooseFolder(window).click();
   await window.getByRole("heading", { exact: true, name: "Tracks" }).waitFor();
-  await expect.poll(() => onboardingScreen(window).count(), { timeout: 5_000 }).toBe(0);
+  await expect.poll(() => firstRunSheet(window).count(), { timeout: 5_000 }).toBe(0);
   await window.getByText("locked couldn’t be scanned").waitFor();
 });
 
@@ -205,7 +210,7 @@ it("finishes first run when a folder is chosen away from the tracks page", async
 
   await chooseFolder(window).click();
   await window.getByRole("heading", { exact: true, name: "Road trip" }).waitFor();
-  await expect.poll(() => onboardingScreen(window).count(), { timeout: 5_000 }).toBe(0);
+  await expect.poll(() => firstRunSheet(window).count(), { timeout: 5_000 }).toBe(0);
 });
 
 it("keeps the library shell after its only folder is forgotten and Lume restarts", async () => {

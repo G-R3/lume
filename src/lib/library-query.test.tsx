@@ -402,7 +402,7 @@ describe("a folder command", () => {
   it("settles without a read when it committed nothing new", async () => {
     const app = await startApp(stored({ likedAt: null, revision: 1 }));
 
-    await app.do.rescanSources();
+    await app.do.rescanSource(1);
     await app.answer(await app.lume.commands.call(0), 1);
 
     expect(app.commandPending()).toBe(false);
@@ -494,7 +494,7 @@ type Actions = {
   createPlaylist: () => void;
   enableSource: (sourceId: number) => void;
   like: (...trackIds: number[]) => void;
-  rescanSources: () => void;
+  rescanSource: (sourceId: number) => void;
   unlike: (...trackIds: number[]) => void;
 };
 
@@ -523,7 +523,7 @@ function SyncProbe() {
     enableSource: (sourceId) =>
       command.mutate({ enabled: true, kind: "set-source-enabled", sourceId }),
     like: (...trackIds) => setLiked.mutate({ liked: true, trackIds }),
-    rescanSources: () => command.mutate({ kind: "rescan-sources" }),
+    rescanSource: (sourceId) => command.mutate({ kind: "rescan-source", sourceId }),
     unlike: (...trackIds) => setLiked.mutate({ liked: false, trackIds }),
   };
 
@@ -592,7 +592,7 @@ async function startApp(
       createPlaylist: () => step(() => probe.actions?.createPlaylist()),
       enableSource: (sourceId: number) => step(() => probe.actions?.enableSource(sourceId)),
       like: (...trackIds: number[]) => step(() => probe.actions?.like(...trackIds)),
-      rescanSources: () => step(() => probe.actions?.rescanSources()),
+      rescanSource: (sourceId: number) => step(() => probe.actions?.rescanSource(sourceId)),
       unlike: (...trackIds: number[]) => step(() => probe.actions?.unlike(...trackIds)),
     },
     fail: async (call: { reject: (error: Error) => void }, error: Error) => {
@@ -691,7 +691,7 @@ function createLume() {
 
         return () => listeners.delete(listener);
       },
-      rescanSources: commands.invoke,
+      rescanSource: commands.invoke,
       setTracksLiked: likes.invoke,
     },
   });
@@ -785,6 +785,7 @@ function stored({
 
 function source({ lastScannedAt }: { lastScannedAt: number }): LibrarySource {
   return {
+    displayPath: "/music",
     id: 1,
     path: "/music",
     status: { kind: "scanned", scannedAt: lastScannedAt, trackCount: 2 },
