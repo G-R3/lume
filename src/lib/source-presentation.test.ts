@@ -16,18 +16,6 @@ const minute = 60_000;
 
 const hour = 60 * minute;
 
-const day = 24 * hour;
-
-const lastYear = new Date(2025, 2, 4, 12, 0).getTime();
-
-const shortDate = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
-
-const shortDateWithYear = new Intl.DateTimeFormat(undefined, {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-});
-
 const permissionCopy =
   "Lume does not have permission to read this folder. Allow access in System Settings, then try again.";
 
@@ -97,7 +85,12 @@ describe("folder rows", () => {
   it.each([
     {
       status: off,
-      row: { enabled: false, hasIssue: false, scanLabel: null, statusText: "Off" },
+      row: {
+        enabled: false,
+        hasIssue: false,
+        scanLabel: null,
+        statusText: "Off · hidden from library",
+      },
       tooltip: undefined,
       trackCountText: null,
     },
@@ -114,91 +107,14 @@ describe("folder rows", () => {
       trackCountText: null,
     },
     {
-      status: scanned(30_000),
-      row: { enabled: true, hasIssue: false, scanLabel: "Rescan", statusText: "Scanned just now" },
+      status: scanned(30_000, 1284),
+      row: { enabled: true, hasIssue: false, scanLabel: "Rescan", statusText: null },
       tooltip: undefined,
-      trackCountText: "12 tracks",
-    },
-    {
-      status: scanned(minute),
-      row: {
-        enabled: true,
-        hasIssue: false,
-        scanLabel: "Rescan",
-        statusText: "Scanned 1 minute ago",
-      },
-      tooltip: undefined,
-      trackCountText: "12 tracks",
-    },
-    {
-      status: scanned(5 * minute),
-      row: {
-        enabled: true,
-        hasIssue: false,
-        scanLabel: "Rescan",
-        statusText: "Scanned 5 minutes ago",
-      },
-      tooltip: undefined,
-      trackCountText: "12 tracks",
-    },
-    {
-      status: scanned(hour),
-      row: {
-        enabled: true,
-        hasIssue: false,
-        scanLabel: "Rescan",
-        statusText: "Scanned 1 hour ago",
-      },
-      tooltip: undefined,
-      trackCountText: "12 tracks",
-    },
-    {
-      status: scanned(3 * hour),
-      row: {
-        enabled: true,
-        hasIssue: false,
-        scanLabel: "Rescan",
-        statusText: "Scanned 3 hours ago",
-      },
-      tooltip: undefined,
-      trackCountText: "12 tracks",
-    },
-    {
-      status: scanned(3 * day),
-      row: {
-        enabled: true,
-        hasIssue: false,
-        scanLabel: "Rescan",
-        statusText: `Scanned ${shortDate.format(now - 3 * day)}`,
-      },
-      tooltip: undefined,
-      trackCountText: "12 tracks",
-    },
-    {
-      status: scanned(now - lastYear),
-      row: {
-        enabled: true,
-        hasIssue: false,
-        scanLabel: "Rescan",
-        statusText: `Scanned ${shortDateWithYear.format(lastYear)}`,
-      },
-      tooltip: undefined,
-      trackCountText: "12 tracks",
+      trackCountText: "1,284 tracks",
     },
     {
       status: missing(now - 2 * hour),
-      row: {
-        enabled: true,
-        hasIssue: true,
-        scanLabel: "Scan again",
-        statusText: "Not connected · last scanned 2 hours ago",
-      },
-      tooltip: missingDetail,
-      trackCountText: null,
-    },
-    {
-      status: missing(null),
-      row: { enabled: true, hasIssue: true, scanLabel: "Scan again", statusText: "Not connected" },
+      row: { enabled: true, hasIssue: true, scanLabel: "Scan again", statusText: "Unavailable" },
       tooltip: missingDetail,
       trackCountText: null,
     },
@@ -236,7 +152,7 @@ describe("folder rows", () => {
       trackCountText: null,
     },
   ])("shows $row.statusText", ({ row, status, tooltip, trackCountText }) => {
-    expect(presentLibrarySources(library([source("a", status)]), idle, now).folders).toStrictEqual([
+    expect(presentLibrarySources(library([source("a", status)]), idle).folders).toStrictEqual([
       {
         ...row,
         displayPath: "~/Music/a",
@@ -253,95 +169,74 @@ describe("folder rows", () => {
 
 describe("tracks notice", () => {
   it.each([
-    { case: "no folders", sources: [], tracks: [], notice: { kind: "none" } },
+    { case: "no folders", sources: [], tracks: [], notice: null },
     {
       case: "healthy folders",
       sources: [source("a", scanned(minute))],
       tracks: [track(1)],
-      notice: { kind: "none" },
+      notice: null,
     },
     {
-      case: "the first failing folder, in folder order",
-      sources: [
-        source("a", scanned(minute), 1),
-        source("b", missing(hour), 2),
-        source("c", failed("Disk read failed"), 3),
-      ],
+      case: "an unavailable folder",
+      sources: [source("a", scanned(minute), 1), source("Archive", missing(hour), 2)],
       tracks: [track(1, "source-missing"), track(2, "file-missing")],
-      notice: {
-        detail: "Its tracks can’t play until it’s back.",
-        kind: "issue",
-        scanning: false,
-        sourceId: 2,
-        title: "b isn’t connected",
-      },
+      notice: "Archive is unavailable",
     },
     {
       case: "a folder that could not be read",
-      sources: [source("c", failed("Disk read failed"), 3), source("b", missing(hour), 2)],
+      sources: [source("c", failed("Disk read failed"), 3)],
       tracks: [],
-      notice: {
-        detail: "Disk read failed",
-        kind: "issue",
-        scanning: false,
-        sourceId: 3,
-        title: "c couldn’t be scanned",
-      },
+      notice: "c couldn’t be scanned",
     },
     {
       case: "a folder without permission",
       sources: [source("d", permission, 4)],
       tracks: [],
-      notice: {
-        detail: permissionCopy,
-        kind: "issue",
-        scanning: false,
-        sourceId: 4,
-        title: "d couldn’t be scanned",
-      },
+      notice: "d couldn’t be scanned",
+    },
+    {
+      case: "a count once several folders fail, leaving off folders out",
+      sources: [
+        source("a", missing(hour), 1),
+        source("b", permission, 2),
+        source("c", failed(""), 3),
+        source("d", off, 4),
+      ],
+      tracks: [],
+      notice: "3 folders need attention",
     },
     {
       case: "every folder off",
       sources: [source("a", off, 1), source("b", off, 2)],
       tracks: [track(1, "source-off")],
-      notice: { kind: "off", title: "All folders are off" },
+      notice: "All folders are off",
     },
     {
       case: "nothing for an off folder's tracks while another folder is on",
       sources: [source("a", off, 1), source("b", scanned(minute), 2)],
       tracks: [track(1, "source-off"), track(2)],
-      notice: { kind: "none" },
+      notice: null,
     },
     {
       case: "one missing file",
       sources: [source("a", scanned(minute))],
       tracks: [track(1, "file-missing"), track(2)],
-      notice: {
-        detail: "Their files were moved or deleted since the last scan.",
-        kind: "missing-files",
-        scanning: false,
-        title: "1 track is missing",
-      },
+      notice: "1 track is missing",
     },
     {
       case: "missing files while another folder is off",
       sources: [source("a", off, 1), source("b", scanned(minute), 2)],
       tracks: [track(1, "source-off"), track(2, "file-missing"), track(3, "file-missing")],
-      notice: {
-        detail: "Their files were moved or deleted since the last scan.",
-        kind: "missing-files",
-        scanning: false,
-        title: "2 tracks are missing",
-      },
+      notice: "2 tracks are missing",
     },
     {
       case: "nothing for the tracks of forgotten folders",
       sources: [],
       tracks: [track(1, "source-forgotten"), track(2, "source-forgotten")],
-      notice: { kind: "none" },
+      notice: null,
     },
   ])("shows $case", ({ notice, sources, tracks }) => {
-    expect(presentLibrarySources(library(sources, tracks), idle, now).notice).toStrictEqual(notice);
+    expect(presentLibrarySources(library(sources, tracks), idle).notice).toBe(notice);
   });
 });
 
@@ -371,12 +266,6 @@ describe("tracks empty state", () => {
       },
     },
     {
-      case: "add music after every folder is forgotten",
-      sources: [],
-      tracks: [track(1, "source-forgotten")],
-      empty: addMusic,
-    },
-    {
       case: "nothing once tracks exist",
       sources: [source("a", scanned(minute))],
       tracks: [track(1, "file-missing")],
@@ -395,50 +284,41 @@ describe("tracks empty state", () => {
       empty: { kind: "hidden" },
     },
   ])("shows $case", ({ empty, sources, tracks }) => {
-    expect(presentLibrarySources(library(sources, tracks), idle, now).empty).toStrictEqual(empty);
+    expect(presentLibrarySources(library(sources, tracks), idle).empty).toStrictEqual(empty);
+  });
+
+  it("marks the empty state busy while a first folder scans", () => {
+    expect(
+      presentLibrarySources(library([source("a", unscanned)]), new Set([1])).empty,
+    ).toMatchObject({ kind: "add", scanning: true });
   });
 });
 
 describe("while main scans a folder", () => {
   const scanningA = new Set([1]);
 
-  it("shows the row scanning and keeps its last track count", () => {
+  it("shows the row scanning without its last track count", () => {
     const [row] = presentLibrarySources(
       library([source("a", scanned(hour, 40))]),
       scanningA,
-      now,
     ).folders;
 
-    expect(row).toMatchObject({
-      scanning: true,
-      statusText: "Scanning…",
-      trackCountText: "40 tracks",
-    });
+    expect(row).toMatchObject({ scanning: true, statusText: "Scanning…", trackCountText: null });
   });
 
-  it("keeps a folder's issue notice and marks its scan as running", () => {
+  it("keeps a folder's notice while its scan runs", () => {
     const sources = [source("a", missing(hour))];
 
-    expect(presentLibrarySources(library(sources), scanningA, now).notice).toMatchObject({
-      kind: "issue",
-      scanning: true,
-      title: "a isn’t connected",
-    });
-    expect(presentLibrarySources(library(sources), scanningA, now).folders[0]).toMatchObject({
+    expect(presentLibrarySources(library(sources), scanningA).notice).toBe("a is unavailable");
+    expect(presentLibrarySources(library(sources), scanningA).folders[0]).toMatchObject({
       hasIssue: false,
       statusText: "Scanning…",
     });
   });
 
-  it("marks the empty state busy while a first folder scans", () => {
-    expect(
-      presentLibrarySources(library([source("a", unscanned)]), scanningA, now).empty,
-    ).toMatchObject({ kind: "add", scanning: true });
-  });
-
   it("ignores a scan reported for a folder that is off", () => {
-    const [row] = presentLibrarySources(library([source("a", off)]), scanningA, now).folders;
+    const [row] = presentLibrarySources(library([source("a", off)]), scanningA).folders;
 
-    expect(row).toMatchObject({ scanning: false, statusText: "Off" });
+    expect(row).toMatchObject({ scanning: false, statusText: "Off · hidden from library" });
   });
 });

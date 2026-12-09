@@ -7,7 +7,6 @@ import { ShortcutKeys } from "@/components/shortcut-keys";
 import { TrackList } from "@/components/track-list/track-list";
 import { SELECTION_CHORDS } from "@/components/track-list/selection/selection-shortcuts";
 import { TrackPageHeader } from "@/components/track-page-header";
-import { useMinuteClock } from "@/hooks/use-minute-clock";
 import { useMusicLibrary } from "@/hooks/use-music-library";
 import { formatTrackTotal, sumTrackSeconds } from "@/lib/format-track-total";
 import { ariaKeyShortcuts } from "@/lib/keyboard-shortcuts";
@@ -21,7 +20,7 @@ const LIKED = { kind: "liked" } as const;
 
 export function LikedPage() {
   const library = useMusicLibrary();
-  const sources = presentLibrarySources(library, useScanningSources(), useMinuteClock());
+  const sources = presentLibrarySources(library, useScanningSources());
   const [sort, updateSort] = useViewSort(LIKED);
   const [filterText, setFilterText] = useState("");
   const filter = parseTrackFilter(useDeferredValue(filterText));

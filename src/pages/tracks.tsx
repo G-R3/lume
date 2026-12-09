@@ -5,7 +5,6 @@ import type { FilterFieldHandle } from "@/components/filter-field";
 import { FilterNoResults } from "@/components/filter-no-results";
 import { LibraryOnboarding } from "@/components/library-onboarding";
 import { Button } from "@/components/ui/button";
-import { useMinuteClock } from "@/hooks/use-minute-clock";
 import { useMusicLibrary } from "@/hooks/use-music-library";
 import { formatTrackTotal, sumTrackSeconds } from "@/lib/format-track-total";
 import { useLibraryMutation, useScanningSources } from "@/lib/library-query";
@@ -27,7 +26,7 @@ export function TracksPage() {
   const [filterText, setFilterText] = useState("");
   const filter = parseTrackFilter(useDeferredValue(filterText));
   const filterRef = useRef<FilterFieldHandle>(null);
-  const sources = presentLibrarySources(library, useScanningSources(), useMinuteClock());
+  const sources = presentLibrarySources(library, useScanningSources());
   const listed = libraryRows(library.tracks);
 
   useLayoutEffect(() => {
@@ -56,7 +55,7 @@ export function TracksPage() {
       sort={{ onSortChange: updateSort, sort }}
       title="Tracks"
     >
-      {totalText !== null && sources.notice.kind === "none" && (
+      {totalText !== null && sources.notice === null && (
         <p className="truncate text-body/4.5 text-secondary tabular-nums">
           {filter ? (
             totalText

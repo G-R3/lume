@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
-import { useMinuteClock } from "@/hooks/use-minute-clock";
 import { useMusicLibrary } from "@/hooks/use-music-library";
 import { useLibraryMutation, useScanningSources } from "@/lib/library-query";
 import { type FolderPresentation, presentLibrarySources } from "@/lib/source-presentation";
@@ -40,11 +39,7 @@ function useFolderCommand() {
 export function FolderSettings() {
   const addFolder = useFolderCommand();
 
-  const { folders } = presentLibrarySources(
-    useMusicLibrary(),
-    useScanningSources(),
-    useMinuteClock(),
-  );
+  const { folders } = presentLibrarySources(useMusicLibrary(), useScanningSources());
 
   return (
     <div className="flex flex-col gap-4">

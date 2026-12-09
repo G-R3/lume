@@ -1,6 +1,5 @@
 import { AUDIO_FORMATS } from "@shared/audio-formats";
 import type { LibrarySource, MusicLibrary, TrackUnavailableReason } from "@shared/library";
-import { formatShortDate } from "./format-short-date";
 import { formatTrackCount } from "./format-track-count";
 import { libraryRows } from "./track-sort";
 
@@ -24,23 +23,11 @@ export type FolderPresentation = {
   enabled: boolean;
   hasIssue: boolean;
   scanning: boolean;
-  statusText: string;
+  statusText: string | null;
   tooltip: string | undefined;
   trackCountText: string | null;
   scanLabel: "Scan again" | "Rescan" | null;
 };
-
-type FolderFacts = {
-  folder: FolderPresentation;
-  issue: { kind: "missing" | "permission" | "failed"; detail: string } | null;
-  scannedAt: number | null;
-};
-
-export type SourceNotice =
-  | { kind: "none" }
-  | { kind: "issue"; title: string; detail: string; sourceId: number; scanning: boolean }
-  | { kind: "off"; title: string }
-  | { kind: "missing-files"; title: string; detail: string; scanning: boolean };
 
 export type SourceEmpty =
   | { kind: "hidden" }
@@ -54,32 +41,31 @@ export type SourceEmpty =
       scanning: boolean;
     };
 
-export function presentLibrarySources(
-  library: MusicLibrary,
-  scanning: ReadonlySet<number>,
-  now: number,
-) {
-  const facts = library.sources.map((source) =>
-    whileScanning(presentFolder(source, now), scanning.has(source.id)),
-  );
+type FolderIssue = "missing" | "permission" | "failed";
 
+export function presentLibrarySources(library: MusicLibrary, scanning: ReadonlySet<number>) {
   return {
-    empty: presentEmpty(library, facts),
-    folders: facts.map((fact) => fact.folder),
-    notice: presentNotice(library, facts),
+    empty: presentEmpty(library, scanning),
+    folders: library.sources.map((source) =>
+      whileScanning(presentFolder(source), scanning.has(source.id)),
+    ),
+    notice: presentNotice(library),
   };
 }
 
-function whileScanning(facts: FolderFacts, scanning: boolean): FolderFacts {
-  if (!scanning || !facts.folder.enabled) return facts;
+function whileScanning(folder: FolderPresentation, scanning: boolean): FolderPresentation {
+  if (!scanning || !folder.enabled) return folder;
 
   return {
-    ...facts,
-    folder: { ...facts.folder, hasIssue: false, scanning: true, statusText: "Scanning…" },
+    ...folder,
+    hasIssue: false,
+    scanning: true,
+    statusText: "Scanning…",
+    trackCountText: null,
   };
 }
 
-function presentFolder(source: LibrarySource, now: number): FolderFacts {
+function presentFolder(source: LibrarySource): FolderPresentation {
   const { status } = source;
 
   const folder = {
@@ -94,109 +80,76 @@ function presentFolder(source: LibrarySource, now: number): FolderFacts {
   switch (status.kind) {
     case "off":
       return {
-        folder: {
-          ...folder,
-          hasIssue: false,
-          scanLabel: null,
-          statusText: "Off",
-          tooltip: undefined,
-          trackCountText: null,
-        },
-        issue: null,
-        scannedAt: null,
+        ...folder,
+        hasIssue: false,
+        scanLabel: null,
+        statusText: "Off · hidden from library",
+        tooltip: undefined,
+        trackCountText: null,
       };
     case "unscanned":
       return {
-        folder: {
-          ...folder,
-          hasIssue: false,
-          scanLabel: "Rescan",
-          statusText: "Not scanned yet",
-          tooltip: undefined,
-          trackCountText: null,
-        },
-        issue: null,
-        scannedAt: null,
+        ...folder,
+        hasIssue: false,
+        scanLabel: "Rescan",
+        statusText: "Not scanned yet",
+        tooltip: undefined,
+        trackCountText: null,
       };
     case "scanned":
       return {
-        folder: {
-          ...folder,
-          hasIssue: false,
-          scanLabel: "Rescan",
-          statusText:
-            status.trackCount === 0
-              ? "No audio found"
-              : `Scanned ${formatScanTime(status.scannedAt, now)}`,
-          tooltip: undefined,
-          trackCountText: status.trackCount === 0 ? null : formatTrackCount(status.trackCount),
-        },
-        issue: null,
-        scannedAt: status.scannedAt,
+        ...folder,
+        hasIssue: false,
+        scanLabel: "Rescan",
+        statusText: status.trackCount === 0 ? "No audio found" : null,
+        tooltip: undefined,
+        trackCountText: status.trackCount === 0 ? null : formatTrackCount(status.trackCount),
       };
     case "missing":
     case "permission":
     case "failed": {
       const detail = displayDetail(status);
 
-      const lastScanned =
-        status.lastScannedAt === null
-          ? ""
-          : ` · last scanned ${formatScanTime(status.lastScannedAt, now)}`;
-
       return {
-        folder: {
-          ...folder,
-          hasIssue: true,
-          scanLabel: "Scan again",
-          statusText:
-            status.kind === "missing" ? `Not connected${lastScanned}` : `Couldn’t scan · ${detail}`,
-          tooltip: detail,
-          trackCountText: null,
-        },
-        issue: { detail, kind: status.kind },
-        scannedAt: null,
+        ...folder,
+        hasIssue: true,
+        scanLabel: "Scan again",
+        statusText: status.kind === "missing" ? "Unavailable" : `Couldn’t scan · ${detail}`,
+        tooltip: detail,
+        trackCountText: null,
       };
     }
   }
 }
 
-function displayDetail(status: {
-  kind: "missing" | "permission" | "failed";
-  errorMessage: string;
-}) {
+function displayDetail(status: { kind: FolderIssue; errorMessage: string }) {
   if (status.kind === "permission") return PERMISSION_DETAIL;
 
   return status.errorMessage || "Unknown scan error.";
 }
 
-function presentNotice(library: MusicLibrary, facts: readonly FolderFacts[]): SourceNotice {
-  const failed = facts.find((fact) => fact.issue !== null);
+function folderIssue(source: LibrarySource): FolderIssue | null {
+  const { kind } = source.status;
 
-  if (failed?.issue) {
-    const { id, name } = failed.folder;
+  return kind === "missing" || kind === "permission" || kind === "failed" ? kind : null;
+}
 
-    const { scanning } = failed.folder;
+function presentNotice(library: MusicLibrary): string | null {
+  const failing = library.sources.filter((source) => folderIssue(source) !== null);
 
-    return failed.issue.kind === "missing"
-      ? {
-          detail: "Its tracks can’t play until it’s back.",
-          kind: "issue",
-          scanning,
-          sourceId: id,
-          title: `${name} isn’t connected`,
-        }
-      : {
-          detail: failed.issue.detail,
-          kind: "issue",
-          scanning,
-          sourceId: id,
-          title: `${name} couldn’t be scanned`,
-        };
+  if (failing.length > 1) return `${failing.length} folders need attention`;
+
+  if (failing.length === 1) {
+    const [source] = failing;
+    const name = getSourceName(source.path);
+
+    return folderIssue(source) === "missing"
+      ? `${name} is unavailable`
+      : `${name} couldn’t be scanned`;
   }
 
-  if (facts.length > 0 && facts.every((fact) => !fact.folder.enabled)) {
-    return { kind: "off", title: "All folders are off" };
+  if (library.sources.length > 0 && library.sources.every(({ status }) => status.kind === "off")) {
+    return "All folders are off";
   }
 
   const missingCount = library.tracks.filter(
@@ -204,38 +157,33 @@ function presentNotice(library: MusicLibrary, facts: readonly FolderFacts[]): So
   ).length;
 
   if (missingCount > 0) {
-    return {
-      detail: "Their files were moved or deleted since the last scan.",
-      kind: "missing-files",
-      scanning: facts.some((fact) => fact.folder.scanning),
-      title: `${missingCount.toLocaleString()} ${missingCount === 1 ? "track is" : "tracks are"} missing`,
-    };
+    return `${missingCount.toLocaleString()} ${missingCount === 1 ? "track is" : "tracks are"} missing`;
   }
 
-  return { kind: "none" };
+  return null;
 }
 
 const AUDIO_FORMAT_LABELS = AUDIO_FORMATS.map(({ label }) => label);
 
 const AUDIO_FORMATS_TEXT = `${AUDIO_FORMAT_LABELS.slice(0, -1).join(", ")} and ${AUDIO_FORMAT_LABELS.at(-1)}`;
 
-function presentEmpty(library: MusicLibrary, facts: readonly FolderFacts[]): SourceEmpty {
+function presentEmpty(library: MusicLibrary, scanning: ReadonlySet<number>): SourceEmpty {
   if (
     libraryRows(library.tracks).length > 0 ||
-    facts.some((fact) => !fact.folder.enabled || fact.issue !== null)
+    library.sources.some((source) => source.status.kind === "off" || folderIssue(source) !== null)
   ) {
     return { kind: "hidden" };
   }
 
-  const scanned = facts.find((fact) => fact.scannedAt !== null);
-  const scanning = facts.some((fact) => fact.folder.scanning);
+  const scanned = library.sources.find((source) => source.status.kind === "scanned");
+  const isScanning = library.sources.some((source) => scanning.has(source.id));
 
   if (!scanned) {
     return {
       chooseLabel: "Choose folder",
       description: "Choose a folder of audio files. Lume plays them where they are.",
       kind: "add",
-      scanning,
+      scanning: isScanning,
       title: "Add your music",
     };
   }
@@ -244,26 +192,12 @@ function presentEmpty(library: MusicLibrary, facts: readonly FolderFacts[]): Sou
     chooseLabel: "Choose another folder",
     description: `Lume plays ${AUDIO_FORMATS_TEXT} files.`,
     kind: "no-audio",
-    scanning,
-    sourceId: scanned.folder.id,
-    title: `No audio in “${scanned.folder.name}”`,
+    scanning: isScanning,
+    sourceId: scanned.id,
+    title: `No audio in “${getSourceName(scanned.path)}”`,
   };
 }
 
 function getSourceName(path: string) {
   return path.split(/[/\\]/).filter(Boolean).at(-1) ?? path;
-}
-
-function formatScanTime(scannedAt: number, now: number) {
-  const minutes = Math.floor((now - scannedAt) / 60_000);
-
-  if (minutes < 1) return "just now";
-
-  if (minutes < 60) return minutes === 1 ? "1 minute ago" : `${minutes} minutes ago`;
-
-  const hours = Math.floor(minutes / 60);
-
-  if (hours < 24) return hours === 1 ? "1 hour ago" : `${hours} hours ago`;
-
-  return formatShortDate(scannedAt, now);
 }
