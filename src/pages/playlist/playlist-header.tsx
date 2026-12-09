@@ -71,12 +71,12 @@ export function PlaylistHeader({
   });
 
   return (
-    <header className="flex shrink-0 items-start gap-5 px-6 pt-1 pb-6">
+    <header className="flex shrink-0 items-start gap-5 px-6 pt-1 pb-6 @max-3xl/page:gap-4 @max-3xl/page:pt-3">
       <PlaylistCoverArtwork
         cover={playlistCover(playlist.imageUrl, trackArtworkUrls)}
         size="header"
       />
-      <div className="flex h-26 min-w-0 flex-1 flex-col gap-1">
+      <div className="flex h-26 min-w-0 flex-1 flex-col gap-1 @max-3xl/page:gap-0.5">
         <h1 className="-mt-1 truncate text-title leading-7 font-bold text-primary">
           {playlist.title}
         </h1>
