@@ -383,7 +383,6 @@ it("targets the whole selection in displayed order when a menu opens inside it",
     entryId: 4,
     namesTarget: false,
     open: true,
-    targetsSelection: true,
   });
 });
 
@@ -398,7 +397,6 @@ it("targets only the row when a menu opens outside the selection, and moves focu
   expect(targetIds(state)).toEqual([4]);
   expect(state.menu).toMatchObject({
     namesTarget: true,
-    targetsSelection: false,
     trigger: "overflow",
   });
   expect(selected(state)).toEqual([1, 2]);
@@ -428,7 +426,7 @@ it("keeps the captured target while the selection, sort and likes change underne
 it("closes only the menu that is open, and forgets it when its row leaves the list", () => {
   const opened = run(createSelection({ context: allTracks, rows: rows(1, 2, 3) }), openMenu(2));
 
-  expect(opened.menu).toMatchObject({ namesTarget: false, targetsSelection: false });
+  expect(opened.menu).toMatchObject({ namesTarget: false });
 
   expect(reduceSelection(opened, { entryId: 1, trigger: "context", type: "closeMenu" })).toBe(
     opened,
@@ -460,7 +458,6 @@ it("opens the selected row's menu at its playlist picker when one row is selecte
     entryId: 2,
     open: true,
     opensPlaylistPicker: true,
-    targetsSelection: true,
     trigger: "overflow",
   });
   expect(run(state, openMenu(2)).menu?.opensPlaylistPicker).toBe(false);

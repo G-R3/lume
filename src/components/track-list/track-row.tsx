@@ -1,5 +1,5 @@
 import { DotsThreeIcon } from "@phosphor-icons/react";
-import { memo, useState } from "react";
+import { type KeyboardEvent, memo, useState } from "react";
 import type { Track } from "@shared/library";
 import { LikeButton } from "@/components/like-button";
 import { PlaybackPhaseIcon, TrackArtwork } from "@/components/track-artwork";
@@ -13,10 +13,15 @@ import {
 import { formatArtists } from "@/lib/format-artist";
 import { formatDuration } from "@/lib/format-duration";
 import { formatShortDate } from "@/lib/format-short-date";
+import { isEditableElement } from "@/lib/keyboard-shortcuts";
 import type { PlaybackPhase } from "@/lib/playback-phase";
 import { TRACK_UNAVAILABLE_LABELS } from "@/lib/source-presentation";
 import { cn } from "@/lib/utils";
-import type { TrackAction } from "@/components/track-list/actions/track-actions";
+import {
+  isSingleTrackAction,
+  type TrackAction,
+} from "@/components/track-list/actions/track-actions";
+import { matchSelectionShortcut } from "@/components/track-list/selection/selection-shortcuts";
 import { TRACK_COLUMNS } from "@/components/track-list/track-columns";
 import { TrackRowMenuItems } from "@/components/track-list/track-row-menu-items";
 import type {
@@ -90,6 +95,46 @@ export const TrackRow = memo(function TrackRow({
     open: menuTarget?.open === true && menuTarget.trigger === trigger,
   });
 
+  const runMenuShortcut = (event: KeyboardEvent<HTMLDivElement>) => {
+    const { target } = event;
+
+    if (
+      !menuTarget ||
+      event.nativeEvent.isComposing ||
+      (target instanceof Element && isEditableElement(target))
+    ) {
+      return;
+    }
+
+    const action = matchSelectionShortcut(event, {
+      playlist: playlistTitle !== null,
+      queue: canQueue,
+    });
+
+    const isModifiedEnter =
+      event.key === "Enter" && (event.altKey || event.ctrlKey || event.metaKey);
+
+    if (action === "commandMenu" || (!action && !isModifiedEnter)) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (!action || event.repeat) return;
+
+    if (action === "addToPlaylist") {
+      setPlaylistPickerOpen(true);
+
+      return;
+    }
+
+    const { entries } = menuTarget.target;
+
+    actions.closeMenu(sourceEntryId, menuTarget.trigger);
+
+    if (!isSingleTrackAction(action)) actions.run({ kind: action, target: menuTarget.target });
+    else if (entries.length === 1) actions.run({ entry: entries[0], kind: action });
+  };
+
   const metadataColor = track.available ? "text-secondary" : "text-disabled";
 
   return (
@@ -102,7 +147,7 @@ export const TrackRow = memo(function TrackRow({
             aria-selected={isSelected}
             className={cn(
               "group/track-row cursor-default rounded-md focus-visible:-outline-offset-1 *:h-12",
-              isSelected ? "*:bg-selected" : "hover:*:bg-hover",
+              isSelected || menuTarget?.open ? "*:bg-selected" : "hover:*:bg-hover",
               (!isSelected || (isSelectionStart && isSelectionEnd)) &&
                 "*:first:rounded-l-md *:last:rounded-r-md",
               isSelectionStart && !isSelectionEnd && "*:first:rounded-tl-lg *:last:rounded-tr-lg",
@@ -226,13 +271,18 @@ export const TrackRow = memo(function TrackRow({
             >
               <DotsThreeIcon aria-hidden="true" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="max-w-80" finalFocus>
+            <DropdownMenuContent
+              align="end"
+              className="w-60"
+              finalFocus
+              onKeyDownCapture={runMenuShortcut}
+            >
               {menuItems}
             </DropdownMenuContent>
           </DropdownMenu>
         </td>
       </ContextMenuTrigger>
-      <ContextMenuContent className="max-w-80" finalFocus>
+      <ContextMenuContent className="w-60" finalFocus onKeyDownCapture={runMenuShortcut}>
         {menuItems}
       </ContextMenuContent>
     </ContextMenu>
