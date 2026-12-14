@@ -94,13 +94,7 @@ export function FirstRunScreen({
         <div className="flex flex-1 items-center justify-center px-6 pb-6">
           <LibraryOnboarding
             actions={
-              <Button
-                busy={isLoading}
-                className="h-7 font-[590]"
-                onClick={onAddSource}
-                type="button"
-                variant="primary"
-              >
+              <Button busy={isLoading} onClick={onAddSource} type="button" variant="primary">
                 Choose folder
               </Button>
             }

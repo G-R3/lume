@@ -18,13 +18,10 @@ export function PlaylistPicker({
   const matches = filterPlaylists(playlists, query);
   const isSearching = query.trim() !== "";
 
-  const separator = <DropdownMenuSeparator className="mx-2 my-[5px]" />;
+  const separator = <DropdownMenuSeparator />;
 
   const createRow = (
-    <DropdownMenuItem
-      className="h-6 shrink-0 [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
-      onClick={onCreate}
-    >
+    <DropdownMenuItem className="shrink-0" onClick={onCreate}>
       <PlusIcon aria-hidden="true" />
       New playlist…
     </DropdownMenuItem>
@@ -49,7 +46,7 @@ export function PlaylistPicker({
         {!isSearching && matches.length > 0 && separator}
         {matches.map(({ playlist, title }) => (
           <DropdownMenuItem
-            className="h-6 shrink-0"
+            className="shrink-0 pr-2"
             key={playlist.id}
             onClick={() => onPick({ playlistId: playlist.id, title: playlist.title })}
           >

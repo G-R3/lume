@@ -108,18 +108,12 @@ function CoverButton({
       >
         {coverWithBadge}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="inset-ring-0">
-        <DropdownMenuItem
-          className="h-6 pr-3 [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
-          onClick={onChooseFile}
-        >
+      <DropdownMenuContent align="start">
+        <DropdownMenuItem onClick={onChooseFile}>
           <ImageIcon aria-hidden="true" />
           Choose image…
         </DropdownMenuItem>
-        <DropdownMenuItem
-          className="h-6 pr-3 [&_svg]:text-inherit data-highlighted:[&_svg]:text-inherit"
-          onClick={onRemove}
-        >
+        <DropdownMenuItem onClick={onRemove}>
           <TrashIcon aria-hidden="true" />
           Remove image
         </DropdownMenuItem>

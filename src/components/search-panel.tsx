@@ -60,10 +60,7 @@ export function SearchPanel({
       }}
       open={open}
     >
-      <DialogContent
-        aria-label="Search"
-        className="top-33 max-h-[calc(100vh-164px)] w-140 translate-y-0 bg-overlay p-0 inset-ring-0 surface-overlay"
-      >
+      <DialogContent aria-label="Search" className="max-h-[calc(100vh-164px)] w-140">
         <SearchPanelContent
           onClose={onClose}
           onQueryChange={onQueryChange}
@@ -193,7 +190,7 @@ function SearchPanelContent({
                       <span className="min-w-0 flex-1 truncate">
                         {GLOBAL_SHORTCUTS[row.command].label}
                       </span>
-                      <Kbd className="px-1.5 font-sans tracking-[0.04em] tabular-nums" size="lg">
+                      <Kbd>
                         <ShortcutKeys chord={GLOBAL_SHORTCUTS[row.command].chord} />
                       </Kbd>
                     </>

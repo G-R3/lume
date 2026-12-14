@@ -169,7 +169,7 @@ export function PlaylistDetailsDialog({
       open={open}
     >
       <DialogContent
-        className="top-33 w-120 translate-y-0 bg-overlay p-0 inset-ring-0 surface-overlay"
+        className="w-120"
         finalFocus={
           mode.kind === "edit"
             ? undefined
@@ -220,7 +220,7 @@ export function PlaylistDetailsDialog({
               aria-describedby={titleError ? "title-error" : undefined}
               aria-invalid={titleError ? true : undefined}
               aria-label="Title"
-              className="h-7 bg-transparent px-0 text-dialog font-bold caret-primary inset-ring-0 hover:not-disabled:bg-transparent"
+              className="h-7 bg-transparent px-0 text-dialog font-bold caret-primary inset-ring-0 outline-none hover:not-disabled:bg-transparent"
               defaultValue={defaultTitle}
               maxLength={PLAYLIST_TITLE_MAX_LENGTH}
               name="title"
@@ -236,7 +236,7 @@ export function PlaylistDetailsDialog({
             <Textarea
               aria-keyshortcuts={ariaKeyShortcuts(DIALOG_CHORDS.submitDescription)}
               aria-label="Description"
-              className="min-h-0 bg-transparent p-0 text-body leading-4.5 caret-primary inset-ring-0 hover:not-disabled:bg-transparent"
+              className="min-h-0 bg-transparent p-0 text-body leading-4.5 caret-primary inset-ring-0 outline-none hover:not-disabled:bg-transparent"
               defaultValue={mode.kind === "edit" ? (mode.playlist.description ?? "") : undefined}
               maxLength={PLAYLIST_DESCRIPTION_MAX_LENGTH}
               name="description"
@@ -250,18 +250,13 @@ export function PlaylistDetailsDialog({
         <div className="flex justify-end px-5 pt-4 pb-5">
           <Button
             busy={submission.isPending}
-            className="h-7 font-semibold has-data-[slot=kbd]:pr-1.5"
             form="playlist-details"
             type="submit"
             variant="primary"
           >
             {mode.kind === "edit" ? "Save" : "Create"}
-            <Kbd
-              aria-hidden="true"
-              className="h-4.5 min-w-4.5 rounded-xs px-0.75 bg-(--color-text-inverse)/10 text-inverse/60"
-              variant="inverse"
-            >
-              <ArrowElbowDownLeftIcon className="size-3" weight="bold" />
+            <Kbd aria-hidden="true" variant="inverse">
+              <ArrowElbowDownLeftIcon className="size-2.5" weight="bold" />
             </Kbd>
           </Button>
         </div>

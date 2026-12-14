@@ -70,7 +70,7 @@ export function SelectionHeader(props: SelectionHeaderProps) {
           </span>
           <button
             aria-keyshortcuts={ariaKeyShortcuts(SELECT_ALL_CHORD)}
-            className="flex cursor-pointer items-center gap-2 font-[510] text-primary"
+            className="flex cursor-pointer items-center gap-2 font-medium text-primary"
             onClick={onSelectAll}
             type="button"
           >
@@ -89,9 +89,7 @@ export function SelectionHeader(props: SelectionHeaderProps) {
       <header className="flex shrink-0 items-start gap-5 px-6 pt-1 pb-6">
         <SelectionCoverStack artworkUrls={artworkUrls} layout="large" />
         <div className="@container/selection-header flex h-26 min-w-0 flex-1 flex-col gap-1">
-          <h1 className="-mt-1 truncate text-title/7 font-bold tracking-[-0.02em] text-primary">
-            {title}
-          </h1>
+          <h1 className="-mt-1 truncate text-title leading-7 font-bold text-primary">{title}</h1>
           {details}
           <div className="mt-auto">
             <SelectionActions {...props} />
@@ -222,7 +220,7 @@ function SelectionActions({
                 render={
                   <Button
                     aria-label="More actions for the selection"
-                    className="inset-ring-0 data-popup-open:bg-control-pressed"
+                    className="ring-0 aria-expanded:bg-control-pressed"
                     size="icon-compact"
                   />
                 }
@@ -235,7 +233,7 @@ function SelectionActions({
             More actions for the selection
           </TooltipContent>
         </Tooltip>
-        <DropdownMenuContent align="end" className="max-w-none inset-ring-0" finalFocus>
+        <DropdownMenuContent align="end" className="max-w-none" finalFocus>
           {canQueue && (
             <>
               <MenuItem action="playNext" label="Play next" onClick={() => onAction("playNext")} />
@@ -252,7 +250,7 @@ function SelectionActions({
             label={allLiked ? "Unlike" : "Like"}
             onClick={() => onAction("like")}
           />
-          <DropdownMenuSeparator className="mx-2 my-[5px]" />
+          <DropdownMenuSeparator />
           <MenuItem
             action="createPlaylist"
             label={`New playlist from ${formatTrackCount(count)}…`}
@@ -260,7 +258,7 @@ function SelectionActions({
           />
           {playlistTitle !== null && (
             <>
-              <DropdownMenuSeparator className="mx-2 my-[5px]" />
+              <DropdownMenuSeparator />
               <MenuItem
                 action="removeFromPlaylist"
                 label={`Remove from ${playlistTitle}`}
@@ -275,7 +273,7 @@ function SelectionActions({
       <Button
         aria-keyshortcuts="Escape"
         aria-label="Done"
-        className="gap-2 pr-2 pl-1.5 text-body font-[590] text-primary"
+        className="gap-2 pr-2 pl-1.5 font-semibold text-primary"
         onClick={onClear}
         size="compact"
         variant="ghost"
@@ -324,7 +322,7 @@ function ActionButton({
         render={
           <Button
             className={cn(
-              "pr-3 pl-2.5 text-body font-[510] inset-ring-0 has-data-[icon=inline-start]:pl-2.5",
+              "pr-3 pl-2.5 ring-0 has-data-[icon=inline-start]:pl-2.5",
               layout === "compact"
                 ? "@max-3xl/selection-header:w-7 @max-3xl/selection-header:px-0"
                 : "@max-xl/selection-header:w-7 @max-xl/selection-header:px-0",
@@ -370,7 +368,7 @@ function MenuItem({
   return (
     <DropdownMenuItem
       aria-keyshortcuts={ariaKeyShortcuts(SELECTION_CHORDS[action])}
-      className="h-6 pr-3 whitespace-nowrap"
+      className="whitespace-nowrap"
       onClick={onClick}
       variant={variant}
     >

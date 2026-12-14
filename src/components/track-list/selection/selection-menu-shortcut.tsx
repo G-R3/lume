@@ -12,12 +12,7 @@ export function SelectionMenuShortcut({ action }: { action: SelectionAction }) {
   const endsWithReturnSymbol = window.lume.isMac && resolveChord(chord).key === "Enter";
 
   return (
-    <DropdownMenuShortcut
-      className={cn(
-        "flex shrink-0 items-center pl-2 font-sans text-body tracking-[0.04em]",
-        endsWithReturnSymbol && "-mr-[1.5px]",
-      )}
-    >
+    <DropdownMenuShortcut className={cn(endsWithReturnSymbol && "-mr-[1.5px]")}>
       <ShortcutKeys chord={chord} />
     </DropdownMenuShortcut>
   );
